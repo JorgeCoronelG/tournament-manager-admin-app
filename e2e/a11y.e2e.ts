@@ -59,7 +59,7 @@ test.describe("accessibility (axe)", () => {
           direction: "ltr",
           style: {
             themeClassName: "app-theme-default",
-            colorScheme: "dark",
+            colorSchemePreference: "dark",
             borderRadius: { value: 0.5, unit: "rem" },
             buttonBorderRadius: null,
           },

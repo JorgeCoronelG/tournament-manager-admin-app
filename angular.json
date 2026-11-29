@@ -25,6 +25,7 @@
             "assets": [
               "src/favicon.png",
               "src/assets",
+              { "glob": "color-scheme-init.js", "input": "src", "output": "" },
               {
                 "glob": "**/*.svg",
                 "input": "node_modules/@material-design-icons/svg/two-tone",
@@ -57,7 +58,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "1.5mb",
+                  "maximumWarning": "1.55mb",
                   "maximumError": "2mb"
                 }
               ],

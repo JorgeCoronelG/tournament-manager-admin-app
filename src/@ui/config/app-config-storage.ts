@@ -1,10 +1,11 @@
 import {
-  AppColorScheme,
+  AppColorSchemePreference,
   AppConfig,
   AppConfigName,
 } from "./app-config.interface";
 import { CSSValue } from "../interfaces/css-value.type";
 
+// `src/color-scheme-init.js` also reads this key and `style.colorSchemePreference`
 const STORAGE_KEY = "app.preferences.v1";
 
 /**
@@ -17,7 +18,7 @@ export interface AppPreferences {
   direction: AppConfig["direction"];
   style: {
     themeClassName: string;
-    colorScheme: AppColorScheme;
+    colorSchemePreference: AppColorSchemePreference;
     borderRadius: CSSValue;
     /** `null` means "inherit the layout's button radius" */
     buttonBorderRadius: CSSValue | null;
@@ -32,7 +33,7 @@ export function toPreferences(config: AppConfig): AppPreferences {
     direction: config.direction,
     style: {
       themeClassName: config.style.themeClassName,
-      colorScheme: config.style.colorScheme,
+      colorSchemePreference: config.style.colorSchemePreference,
       borderRadius: config.style.borderRadius,
       buttonBorderRadius: config.style.button.borderRadius ?? null,
     },
@@ -51,7 +52,7 @@ export function applyPreferences(
     style: {
       ...base.style,
       themeClassName: preferences.style.themeClassName,
-      colorScheme: preferences.style.colorScheme,
+      colorSchemePreference: preferences.style.colorSchemePreference,
       borderRadius: preferences.style.borderRadius,
       button: {
         borderRadius: preferences.style.buttonBorderRadius ?? undefined,
@@ -69,7 +70,9 @@ export function readPreferences(
     const raw = localStorage.getItem(STORAGE_KEY);
     const value: unknown = raw ? JSON.parse(raw) : null;
 
-    return isPreferences(value, validThemes) ? value : null;
+    return isPreferences(value, validThemes)
+      ? withColorSchemePreference(value)
+      : null;
   } catch {
     return null;
   }
@@ -81,6 +84,31 @@ export function writePreferences(preferences: AppPreferences): void {
   } catch {
     // Storage can be unavailable (private mode, quota): preferences just won't persist
   }
+}
+
+/**
+ * Preferences saved before the automatic mode have `colorScheme` instead. It is
+ * ignored on purpose (everybody starts on automatic) and the rest is kept.
+ */
+function withColorSchemePreference({
+  style,
+  ...preferences
+}: AppPreferences): AppPreferences {
+  const stored = style.colorSchemePreference;
+
+  return {
+    ...preferences,
+    style: {
+      themeClassName: style.themeClassName,
+      colorSchemePreference: Object.values(AppColorSchemePreference).includes(
+        stored,
+      )
+        ? stored
+        : AppColorSchemePreference.SYSTEM,
+      borderRadius: style.borderRadius,
+      buttonBorderRadius: style.buttonBorderRadius,
+    },
+  };
 }
 
 function isCssValue(value: unknown): value is CSSValue {
@@ -101,7 +129,6 @@ function isPreferences(
     (p.direction === "ltr" || p.direction === "rtl") &&
     !!p.style &&
     validThemes.includes(p.style.themeClassName) &&
-    Object.values(AppColorScheme).includes(p.style.colorScheme) &&
     isCssValue(p.style.borderRadius) &&
     (p.style.buttonBorderRadius === null ||
       isCssValue(p.style.buttonBorderRadius)) &&

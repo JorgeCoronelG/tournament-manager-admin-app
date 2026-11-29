@@ -1,6 +1,6 @@
 import { mergeDeep } from "../utils/merge-deep";
 import {
-  AppColorScheme,
+  AppColorSchemePreference,
   AppConfig,
   AppConfigName,
   AppConfigs,
@@ -14,7 +14,7 @@ const baseConfig: AppConfig = {
   bodyClass: "app-layout-apollo",
   style: {
     themeClassName: AppTheme.DEFAULT,
-    colorScheme: AppColorScheme.LIGHT,
+    colorSchemePreference: AppColorSchemePreference.SYSTEM,
     borderRadius: {
       value: 0.5,
       unit: "rem",
