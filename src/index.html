@@ -14,13 +14,19 @@
     <script src="color-scheme-init.js"></script>
 
     <style>
+      /*
+       * Splash colors must match the theme: background (gray-100 in light,
+       * #111827 in dark) and loader (primary-600 / primary-400). They rely on
+       * the light/dark class that color-scheme-init.js sets on the body;
+       * without it, light.
+       */
       #app-splash-screen {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background: #111827;
+        background: #f3f4f6;
         z-index: 99999;
         pointer-events: none;
         display: flex;
@@ -37,6 +43,14 @@
         color: #0e7a3d;
         border: 2px solid;
         position: relative;
+      }
+
+      body.dark #app-splash-screen {
+        background: #111827;
+      }
+
+      body.dark .app-splash-screen-loader {
+        color: #599b6a;
       }
 
       .app-splash-screen-loader::before {

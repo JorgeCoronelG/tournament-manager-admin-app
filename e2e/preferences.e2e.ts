@@ -55,6 +55,43 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
+const SPLASH = {
+  light: { background: "rgb(243, 244, 246)", loader: "rgb(14, 122, 61)" },
+  dark: { background: "rgb(17, 24, 39)", loader: "rgb(89, 155, 106)" },
+};
+
+for (const system of ["light", "dark"] as const) {
+  test.describe(`splash screen, ${system} system`, () => {
+    test.use({ colorScheme: system });
+
+    for (const saved of [null, "light", "dark"] as const) {
+      test(`saved preference: ${saved ?? "none"}`, async ({ page }) => {
+        if (saved) {
+          await page.addInitScript((colorSchemePreference) => {
+            localStorage.setItem(
+              "app.preferences.v1",
+              JSON.stringify({ style: { colorSchemePreference } }),
+            );
+          }, saved);
+        }
+        // Without Angular the splash screen stays
+        await page.route(/\/main[^/]*\.js/, (route) => route.abort());
+        await page.goto("/");
+
+        const expected = SPLASH[saved ?? system];
+        await expect(page.locator("#app-splash-screen")).toHaveCSS(
+          "background-color",
+          expected.background,
+        );
+        await expect(page.locator(".app-splash-screen-loader")).toHaveCSS(
+          "color",
+          expected.loader,
+        );
+      });
+    }
+  });
+}
+
 test.describe("color scheme menu", () => {
   test.use({ colorScheme: "dark" });
 
