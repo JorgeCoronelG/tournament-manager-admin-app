@@ -43,22 +43,41 @@
     </div>
 
     <div class="px-1">
+      @let themeLabel =
+        "toolbar.theme.button"
+          | transloco: { name: (selectedColorScheme().label | transloco) };
       <button
-        (click)="toggleDarkMode()"
-        [attr.aria-label]="
-          (isDark() ? 'toolbar.lightMode' : 'toolbar.darkMode') | transloco
-        "
-        [matTooltip]="
-          (isDark() ? 'toolbar.lightMode' : 'toolbar.darkMode') | transloco
-        "
+        [attr.aria-label]="themeLabel"
+        [matMenuTriggerFor]="themeMenu"
+        [matTooltip]="themeLabel"
         mat-icon-button
         type="button"
       >
-        <mat-icon
-          [svgIcon]="isDark() ? 'mat:light_mode' : 'mat:dark_mode'"
-          color="primary"
-        />
+        <mat-icon [svgIcon]="selectedColorScheme().icon" color="primary" />
       </button>
+
+      <mat-menu
+        #themeMenu="matMenu"
+        [aria-label]="'toolbar.theme.menu' | transloco"
+        xPosition="before"
+      >
+        @for (option of colorSchemeOptions; track option.value) {
+          @let checked = option.value === selectedColorScheme().value;
+          <button
+            (click)="selectColorScheme(option.value)"
+            [attr.aria-checked]="checked"
+            mat-menu-item
+            role="menuitemradio"
+            type="button"
+          >
+            <mat-icon [svgIcon]="option.icon" />
+            <span class="flex items-center justify-between gap-6">
+              <span>{{ option.label | transloco }}</span>
+              <mat-icon [class.invisible]="!checked" svgIcon="mat:check" />
+            </span>
+          </button>
+        }
+      </mat-menu>
     </div>
 
     @if (userVisible()) {

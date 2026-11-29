@@ -19,6 +19,7 @@ import {
 import { AppSplashScreenService } from "@ui/services/app-splash-screen.service";
 import { AppLayoutService } from "@ui/services/app-layout.service";
 import { AppPlatformService } from "@ui/services/app-platform.service";
+import { AppConfigService } from "@ui/config/app-config.service";
 import { AppConfig, AppThemeProvider } from "@ui/config/app-config.interface";
 import { APP_CONFIG, APP_THEMES } from "@ui/config/config.token";
 
@@ -69,6 +70,10 @@ export function provideApp(options: {
     }),
     provideEnvironmentInitializer(() => {
       inject(AppPlatformService);
+    }),
+    // Applies the theme and color scheme on every route, also the public ones
+    provideEnvironmentInitializer(() => {
+      inject(AppConfigService);
     }),
   ];
 }

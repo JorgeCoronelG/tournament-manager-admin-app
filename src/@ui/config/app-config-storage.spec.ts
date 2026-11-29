@@ -1,5 +1,8 @@
 import { appConfigs } from "./app-configs";
-import { AppColorScheme, AppConfigName } from "./app-config.interface";
+import {
+  AppColorSchemePreference,
+  AppConfigName,
+} from "./app-config.interface";
 import {
   applyPreferences,
   readPreferences,
@@ -19,7 +22,7 @@ describe("app config storage", () => {
       style: {
         ...appConfigs.hermes.style,
         themeClassName: "app-theme-teal",
-        colorScheme: AppColorScheme.DARK,
+        colorSchemePreference: AppColorSchemePreference.DARK,
         button: { borderRadius: undefined },
       },
     };
@@ -32,9 +35,38 @@ describe("app config storage", () => {
     const applied = applyPreferences(appConfigs.hermes, restored!);
     expect(applied.direction).toBe("rtl");
     expect(applied.style.themeClassName).toBe("app-theme-teal");
-    expect(applied.style.colorScheme).toBe(AppColorScheme.DARK);
+    expect(applied.style.colorSchemePreference).toBe(
+      AppColorSchemePreference.DARK,
+    );
     expect(applied.style.button.borderRadius).toBeUndefined();
     expect(applied.id).toBe(AppConfigName.hermes);
+  });
+
+  it("ignores the old color scheme and keeps the other preferences", () => {
+    const current = toPreferences(appConfigs.hermes);
+    localStorage.setItem(
+      "app.preferences.v1",
+      JSON.stringify({
+        ...current,
+        style: {
+          themeClassName: "app-theme-teal",
+          colorScheme: "dark",
+          borderRadius: { value: 1, unit: "rem" },
+          buttonBorderRadius: null,
+        },
+        footer: { visible: false, fixed: false },
+      }),
+    );
+
+    const restored = readPreferences(themes);
+
+    expect(restored?.style).toEqual({
+      themeClassName: "app-theme-teal",
+      colorSchemePreference: AppColorSchemePreference.SYSTEM,
+      borderRadius: { value: 1, unit: "rem" },
+      buttonBorderRadius: null,
+    });
+    expect(restored?.footer).toEqual({ visible: false, fixed: false });
   });
 
   it("keeps everything else coming from the code", () => {
