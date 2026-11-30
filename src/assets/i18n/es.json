@@ -276,8 +276,13 @@
   },
   "toolbar": {
     "openMenu": "Abrir menú",
-    "darkMode": "Cambiar a modo oscuro",
-    "lightMode": "Cambiar a modo claro"
+    "theme": {
+      "button": "Tema: {{name}}",
+      "menu": "Tema",
+      "system": "Automático",
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
   },
   "user": {
     "guest": "Invitado",

@@ -14,6 +14,14 @@ export enum AppConfigName {
   ikaros = "ikaros",
 }
 
+/** What the user picked. `SYSTEM` follows the device (`prefers-color-scheme`) */
+export enum AppColorSchemePreference {
+  SYSTEM = "system",
+  LIGHT = "light",
+  DARK = "dark",
+}
+
+/** The mode actually applied to the body, resolved from the preference */
 export enum AppColorScheme {
   LIGHT = "light",
   DARK = "dark",
@@ -26,7 +34,7 @@ export interface AppConfig {
   direction: "ltr" | "rtl";
   style: {
     themeClassName: string;
-    colorScheme: AppColorScheme;
+    colorSchemePreference: AppColorSchemePreference;
     borderRadius: CSSValue;
     button: {
       borderRadius: CSSValue | undefined;
