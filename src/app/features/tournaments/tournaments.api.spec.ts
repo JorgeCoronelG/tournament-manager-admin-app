@@ -13,6 +13,7 @@ import {
   TournamentsQuery,
 } from "./tournament.model";
 import { TournamentsApi } from "./tournaments.api";
+import { resourceValue } from "../../core/http/resource-value";
 
 const tournament = (id: number): Tournament => ({
   id,
@@ -166,7 +167,7 @@ describe("TournamentsApi", () => {
       .flush({ data: [2027, 2026] });
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(years.value()?.data).toEqual([2027, 2026]);
+    expect(resourceValue(years)?.data).toEqual([2027, 2026]);
   });
 
   it("waits without a league and requests again when it changes", () => {

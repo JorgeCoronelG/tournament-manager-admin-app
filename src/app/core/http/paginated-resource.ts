@@ -1,6 +1,7 @@
 import { httpResource, HttpResourceRef } from "@angular/common/http";
 import { computed, Signal } from "@angular/core";
 import { PaginatedResponse } from "./paginated-response.model";
+import { resourceValue } from "./resource-value";
 
 /** What every paginated list sends: the page and the order */
 export interface PageQuery {
@@ -55,8 +56,8 @@ export function paginatedResource<
     };
   });
 
-  const rows = computed(() => resource.value()?.data);
-  const total = computed(() => resource.value()?.meta.total ?? 0);
+  const rows = computed(() => resourceValue(resource)?.data);
+  const total = computed(() => resourceValue(resource)?.meta.total ?? 0);
 
   return { resource, rows, total };
 }

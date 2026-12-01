@@ -20,6 +20,7 @@ import { FormSubmitService } from "../../../shared/form-submit/form-submit.servi
 import { GroupsApi } from "../../groups/groups.api";
 import { GenerateResult, estimateGroup } from "../match.model";
 import { MatchesApi } from "../matches.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 export interface GenerateMatchesDialogData {
   tournamentId: number;
@@ -106,7 +107,7 @@ export class GenerateMatchesDialogComponent {
   );
 
   readonly summary = computed(() =>
-    (this.groupsResource.value()?.regular ?? []).map((group) => ({
+    (resourceValue(this.groupsResource)?.regular ?? []).map((group) => ({
       name: group.name,
       teams: group.teams_count,
       /** With an odd number of teams one rests each matchday */

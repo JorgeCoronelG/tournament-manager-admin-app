@@ -647,7 +647,7 @@
     <mat-label>{{ "matches.agenda.field" | transloco }}</mat-label>
     <mat-select (selectionChange)="field.set($event.value)" [value]="field()">
       <mat-option value="">{{ "matches.agenda.all" | transloco }}</mat-option>
-      @for (item of resource.value()?.fields ?? []; track item.id) {
+      @for (item of fieldOptions(); track item.id) {
         <mat-option [value]="item.id">{{ item.name }}</mat-option>
       }
     </mat-select>

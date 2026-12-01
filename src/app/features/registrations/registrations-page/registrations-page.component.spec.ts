@@ -68,7 +68,10 @@ describe("RegistrationsPageComponent", () => {
         {
           provide: GroupsApi,
           useValue: {
-            view: () => ({ value: groups }),
+            view: () => ({
+              value: groups,
+              hasValue: () => groups() !== undefined,
+            }),
           },
         },
         {
@@ -79,6 +82,7 @@ describe("RegistrationsPageComponent", () => {
                 isLoading: signal(false),
                 error: signal(undefined),
                 reload: vi.fn(),
+                hasValue: () => false,
                 value: () => undefined,
               },
               rows,

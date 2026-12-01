@@ -1,4 +1,9 @@
 import { BreakpointObserver } from "@angular/cdk/layout";
+import { provideHttpClient } from "@angular/common/http";
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from "@angular/common/http/testing";
 import { signal, WritableSignal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MatDialog } from "@angular/material/dialog";
@@ -40,7 +45,8 @@ describe("FieldsListComponent", () => {
   let activeLeague: WritableSignal<MyLeague | null>;
   let query: () => FieldsQuery;
 
-  function setup(mobile = false) {
+  /** `realApi`: the actual `FieldsApi` over a testing HTTP backend */
+  function setup(mobile = false, realApi = false) {
     TestBed.configureTestingModule({
       providers: [
         provideTestI18n(),
@@ -55,26 +61,28 @@ describe("FieldsListComponent", () => {
         provideRouter([]),
         provideApp({ config: appConfigs.poseidon, availableThemes: [] }),
         { provide: MatIconRegistry, useClass: FakeMatIconRegistry },
-        {
-          provide: FieldsApi,
-          useValue: {
-            setStatus,
-            remove,
-            list: (q: () => FieldsQuery) => {
-              query = q;
+        realApi
+          ? [provideHttpClient(), provideHttpClientTesting()]
+          : {
+              provide: FieldsApi,
+              useValue: {
+                setStatus,
+                remove,
+                list: (q: () => FieldsQuery) => {
+                  query = q;
 
-              return {
-                resource: {
-                  isLoading: signal(false),
-                  error: failure,
-                  reload,
+                  return {
+                    resource: {
+                      isLoading: signal(false),
+                      error: failure,
+                      reload,
+                    },
+                    rows,
+                    total: signal(rows()?.length ?? 0),
+                  };
                 },
-                rows,
-                total: signal(rows()?.length ?? 0),
-              };
+              },
             },
-          },
-        },
         {
           provide: LeagueContextService,
           useValue: {
@@ -84,6 +92,7 @@ describe("FieldsListComponent", () => {
             isLoading: signal(false),
             error: signal(undefined),
             reload: vi.fn(),
+            leagueApi: (path: string) => `/leagues/3${path}`,
           },
         },
         { provide: MatDialog, useValue: { open } },
@@ -174,6 +183,23 @@ describe("FieldsListComponent", () => {
     );
     fixture.nativeElement.querySelector("[role=alert] button").click();
     expect(reload).toHaveBeenCalled();
+  });
+
+  // The mocked `rows` above cannot catch a `value()` that throws: this one uses the real resource
+  it("shows the error state without throwing when the API fails", async () => {
+    const fixture = setup(false, true);
+    const http = TestBed.inject(HttpTestingController);
+
+    http
+      .expectOne((request) => request.url === "/leagues/3/fields")
+      .error(new ProgressEvent("error"));
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      "No pudimos cargar las canchas",
+    );
+    expect(fixture.componentInstance.rows()).toEqual([]);
+    expect(fixture.componentInstance.total()).toBe(0);
   });
 
   it("tells an empty table from one emptied by the filters", () => {

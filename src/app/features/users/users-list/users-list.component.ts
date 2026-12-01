@@ -46,6 +46,7 @@ import { UserFormDialogComponent } from "../user-form-dialog/user-form-dialog.co
 import { UserStatusChipComponent } from "../user-status-chip/user-status-chip.component";
 import { User, UsersFilters } from "../user.model";
 import { UsersApi } from "../users.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 @Component({
   selector: "app-users-list",
@@ -105,7 +106,8 @@ export class UsersListComponent {
       : [...this.dataColumns, "actions"],
   );
 
-  readonly roles = this.api.roles();
+  private readonly roles = this.api.roles();
+  readonly roleOptions = computed(() => resourceValue(this.roles) ?? []);
 
   // Filters (Signal Forms). The search box waits 300 ms before it reaches the model.
   readonly filters = signal<UsersFilters>({
