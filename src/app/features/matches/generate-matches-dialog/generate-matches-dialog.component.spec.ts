@@ -25,6 +25,7 @@ describe("GenerateMatchesDialogComponent", () => {
           provide: GroupsApi,
           useValue: {
             view: () => ({
+              hasValue: () => true,
               value: signal({ regular: [] }),
               isLoading: signal(false),
             }),

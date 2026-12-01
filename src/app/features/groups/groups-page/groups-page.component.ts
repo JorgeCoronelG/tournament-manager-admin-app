@@ -45,6 +45,7 @@ import {
 } from "../playoff-form-dialog/playoff-form-dialog.component";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { GroupsApi } from "../groups.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 /** How many characters of a group name show on its card */
 const GROUP_NAME_SHOWN = 25;
@@ -183,7 +184,7 @@ export class GroupsPageComponent {
   });
 
   readonly resource = this.api.view(this.tournamentId);
-  readonly view = computed(() => this.resource.value());
+  readonly view = computed(() => resourceValue(this.resource));
 
   readonly regular = computed(() => this.view()?.regular ?? []);
   readonly playoffs = computed(() => this.view()?.playoffs ?? []);

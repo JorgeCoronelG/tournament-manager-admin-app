@@ -29,6 +29,7 @@ import { FormSubmitService } from "../../../shared/form-submit/form-submit.servi
 import { formUnchanged } from "../../../shared/form-unchanged/form-unchanged";
 import { User } from "../user.model";
 import { UsersApi } from "../users.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 interface UserFormModel {
   first_name: string;
@@ -68,9 +69,10 @@ export class UserFormDialogComponent {
   readonly user = inject<User | null>(MAT_DIALOG_DATA, { optional: true });
 
   readonly roles = this.api.roles();
+  readonly roleOptions = computed(() => resourceValue(this.roles) ?? []);
 
   private readonly playerRoleId = computed(
-    () => this.roles.value()?.find((role) => role.code === "player")?.id,
+    () => this.roleOptions().find((role) => role.code === "player")?.id,
   );
 
   private readonly model = signal<UserFormModel>({

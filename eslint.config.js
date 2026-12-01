@@ -42,6 +42,21 @@ module.exports = defineConfig([
     },
   },
   {
+    files: ["src/app/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          // Not `ChainExpression > ...`: that misses longer chains such as `value()?.data.length`
+          selector:
+            "MemberExpression[optional=true] > CallExpression[callee.property.name='value']",
+          message:
+            "resource.value() lanza en error; usa resourceValue(ref) o hasValue()",
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.html"],
     extends: [
       angular.configs.templateRecommended,

@@ -31,6 +31,7 @@ describe("UserFormDialogComponent", () => {
             create,
             update,
             roles: () => ({
+              hasValue: () => true,
               value: signal(ROLES),
               error: signal(undefined),
               reload: vi.fn(),

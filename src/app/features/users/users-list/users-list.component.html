@@ -11,7 +11,7 @@
           <mat-option value="">{{
             "users.filters.allRoles" | transloco
           }}</mat-option>
-          @for (role of roles.value(); track role.id) {
+          @for (role of roleOptions(); track role.id) {
             <mat-option [value]="role.id">{{ role.name }}</mat-option>
           }
         </mat-select>

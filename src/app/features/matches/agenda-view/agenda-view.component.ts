@@ -161,6 +161,7 @@ export class AgendaViewComponent {
   );
 
   readonly days = computed(() => this.agenda()?.days ?? []);
+  readonly fieldOptions = computed(() => this.agenda()?.fields ?? []);
   readonly matches = computed(() => this.days().flatMap((day) => day.matches));
 
   /** Phones: the filters fold into a panel */

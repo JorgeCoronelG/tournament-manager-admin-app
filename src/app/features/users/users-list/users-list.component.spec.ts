@@ -69,6 +69,7 @@ describe("UsersListComponent", () => {
             remove,
             resendInvitation,
             roles: () => ({
+              hasValue: () => true,
               value: signal([{ id: 2, code: "player", name: "Jugador" }]),
             }),
             list: (q: () => UsersQuery) => {

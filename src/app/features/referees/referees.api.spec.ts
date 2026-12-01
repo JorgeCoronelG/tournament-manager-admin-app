@@ -9,6 +9,7 @@ import { PaginatedResponse } from "../../core/http/paginated-response.model";
 import { LeagueContextService } from "../../core/league-context/league-context.service";
 import { Referee, RefereesQuery } from "./referee.model";
 import { RefereesApi } from "./referees.api";
+import { resourceValue } from "../../core/http/resource-value";
 
 const referee = (id: number): Referee => ({
   id,
@@ -145,7 +146,7 @@ describe("RefereesApi", () => {
     });
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(lookup.value()?.user_id).toBe(7);
+    expect(resourceValue(lookup)?.user_id).toBe(7);
   });
 
   it("exposes the lookup's error status", async () => {
