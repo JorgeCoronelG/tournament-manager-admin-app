@@ -10,6 +10,7 @@ import {
 } from "@angular/core";
 import { SettingsService } from "../settings/settings.service";
 import { PaginatedResponse } from "../http/paginated-response.model";
+import { resourceValue } from "../http/resource-value";
 import { CurrentUserService } from "../user/current-user.service";
 import {
   readActiveLeagueId,
@@ -56,7 +57,7 @@ export class LeagueContextService {
   });
 
   private readonly allLeagues = computed(
-    () => this.resource.value()?.data ?? [],
+    () => resourceValue(this.resource)?.data ?? [],
   );
 
   /** Inactive leagues (the superadmin receives them) are not offered nor selectable */
