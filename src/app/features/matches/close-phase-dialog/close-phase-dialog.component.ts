@@ -53,6 +53,7 @@ import {
   tiedSets,
 } from "../playoff.model";
 import { PlayoffsApi } from "../playoffs.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 export interface ClosePhaseDialogData {
   tournamentId: number;
@@ -138,7 +139,7 @@ export class ClosePhaseDialogComponent {
   readonly scheduleWarnings = computed(
     () =>
       this.freshScheduleWarnings() ??
-      this.preview.value()?.schedule_warnings ??
+      resourceValue(this.preview)?.schedule_warnings ??
       [],
   );
 
@@ -186,7 +187,9 @@ export class ClosePhaseDialogComponent {
       });
   }
 
-  readonly blockers = computed(() => this.preview.value()?.blockers ?? []);
+  readonly blockers = computed(
+    () => resourceValue(this.preview)?.blockers ?? [],
+  );
 
   /** The blockers as listed: every tie among a group's positions is one entry, drawn once with all of them */
   readonly shownBlockers = computed(() => {
@@ -281,9 +284,11 @@ export class ClosePhaseDialogComponent {
     return { groups: [...groups.values()] };
   }
 
-  readonly warnings = computed(() => this.preview.value()?.warnings ?? []);
+  readonly warnings = computed(
+    () => resourceValue(this.preview)?.warnings ?? [],
+  );
   private readonly entries = computed(
-    () => this.preview.value()?.playoffs ?? [],
+    () => resourceValue(this.preview)?.playoffs ?? [],
   );
 
   /** Playoffs with a bracket to confirm: only when nothing blocks the closing */

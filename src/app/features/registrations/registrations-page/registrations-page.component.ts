@@ -69,6 +69,7 @@ import {
   TeamChangesDialogData,
 } from "../team-changes-dialog/team-changes-dialog.component";
 import { RegistrationsApi } from "../registrations.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 @Component({
   selector: "app-registrations-page",
@@ -170,7 +171,7 @@ export class RegistrationsPageComponent {
 
   /** Registration id to the name of its group, only with more than one regular group */
   private readonly groupNames = computed(() => {
-    const regular = this.groups.value()?.regular ?? [];
+    const regular = resourceValue(this.groups)?.regular ?? [];
 
     return regular.length > 1
       ? new Map(
@@ -280,15 +281,17 @@ export class RegistrationsPageComponent {
   }).changePage;
 
   /** Totals of the whole tournament, whatever the search or the page */
-  private readonly summary = computed(() => this.resource.value()?.summary);
+  private readonly summary = computed(
+    () => resourceValue(this.resource)?.summary,
+  );
   readonly registeredCount = computed(
     () =>
-      this.resource.value()?.meta.active_count ??
+      resourceValue(this.resource)?.meta.active_count ??
       this.summary()?.["registered"] ??
       this.total(),
   );
   readonly withdrawnCount = computed(
-    () => this.resource.value()?.meta.withdrawn_count ?? 0,
+    () => resourceValue(this.resource)?.meta.withdrawn_count ?? 0,
   );
   readonly bannedCount = computed(() => this.summary()?.["banned"] ?? 0);
   protected readonly isBanned = isBanned;

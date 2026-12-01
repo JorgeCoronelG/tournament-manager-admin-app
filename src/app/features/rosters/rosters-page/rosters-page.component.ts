@@ -60,6 +60,7 @@ import {
   RosterFilters,
 } from "../roster.model";
 import { RostersApi } from "../rosters.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 @Component({
   selector: "app-rosters-page",
@@ -211,7 +212,7 @@ export class RostersPageComponent {
 
   /** Active players against the tournament's maximum, if it has one */
   readonly counter = computed(() => {
-    const summary = this.rosterResource.value()?.summary;
+    const summary = resourceValue(this.rosterResource)?.summary;
 
     return summary
       ? {

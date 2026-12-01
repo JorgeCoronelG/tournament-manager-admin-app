@@ -96,6 +96,7 @@ describe("RostersPageComponent", () => {
                 isLoading: signal(false),
                 error: signal(undefined),
                 reload: vi.fn(),
+                hasValue: () => true,
                 value: () => ({ summary: { active: 1, max_roster_size: 20 } }),
               },
               rows: signal([entry("active")]),

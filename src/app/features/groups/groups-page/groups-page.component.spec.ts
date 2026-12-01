@@ -85,6 +85,7 @@ describe("GroupsPageComponent", () => {
               isLoading: signal(false),
               error: signal(undefined),
               reload: vi.fn(),
+              hasValue: () => true,
               value: signal({ regular, playoffs }),
             }),
           },

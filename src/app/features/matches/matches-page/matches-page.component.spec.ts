@@ -113,7 +113,7 @@ describe("MatchesPageComponent", () => {
         },
         {
           provide: GroupsApi,
-          useValue: { view: () => ({ value: () => ({ playoffs }) }) },
+          useValue: { view: () => resource({ playoffs }) },
         },
         {
           provide: RegistrationsApi,

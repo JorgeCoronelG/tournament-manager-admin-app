@@ -30,6 +30,7 @@ import { LeagueContextService } from "../../../core/league-context/league-contex
 import { GroupsApi } from "../../groups/groups.api";
 import { TournamentStatusChipComponent } from "../tournament-status-chip/tournament-status-chip.component";
 import { TournamentsApi } from "../tournaments.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 /**
  * The detail of a finished tournament, read only: its header and a tab per section,
@@ -95,7 +96,7 @@ export class TournamentHistoryDetailComponent {
     computed(() => this.tournament()?.id),
   );
   protected readonly playoffsCount = computed(
-    () => this.groupsResource.value()?.playoffs.length ?? 0,
+    () => resourceValue(this.groupsResource)?.playoffs.length ?? 0,
   );
   protected readonly hasPlayoffs = computed(() => this.playoffsCount() > 0);
 

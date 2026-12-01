@@ -29,6 +29,7 @@ import { User } from "../../users/user.model";
 import { UsersApi } from "../../users/users.api";
 import { LeagueAdmin } from "../league.model";
 import { LeaguesApi } from "../leagues.api";
+import { resourceValue } from "../../../core/http/resource-value";
 
 /** How long the search waits after the last key before asking the API */
 const SEARCH_DEBOUNCE = 300;
@@ -86,13 +87,15 @@ export class LeagueAdminSelectComponent implements FormValueControl<
 
   readonly roles = this.usersApi.roles();
   private readonly roleId = computed(
-    () => this.roles.value()?.find((role) => role.code === "league_admin")?.id,
+    () =>
+      resourceValue(this.roles)?.find((role) => role.code === "league_admin")
+        ?.id,
   );
   readonly candidates = this.leaguesApi.adminCandidates(
     this.roleId,
     this.search,
   );
-  readonly users = computed(() => this.candidates.value()?.data ?? []);
+  readonly users = computed(() => resourceValue(this.candidates)?.data ?? []);
 
   /** The roles (or the manager role in them) did not load: nothing to search */
   readonly unavailable = computed(

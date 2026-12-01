@@ -98,6 +98,7 @@ import {
   RowActionsComponent,
 } from "../../../shared/row-actions/row-actions.component";
 import { SpinnerComponent } from "../../../shared/spinner/spinner.component";
+import { resourceValue } from "../../../core/http/resource-value";
 
 /** Up to this many matchdays every section starts open; with more, only the first */
 const OPEN_ALL_UP_TO = 4;
@@ -230,7 +231,7 @@ export class MatchesPageComponent {
     ),
   );
   readonly hasPlayoffs = computed(
-    () => (this.groupsResource.value()?.playoffs.length ?? 0) > 0,
+    () => (resourceValue(this.groupsResource)?.playoffs.length ?? 0) > 0,
   );
 
   /** Closing needs a tournament in progress with playoffs to start and a calendar already generated */
@@ -297,8 +298,7 @@ export class MatchesPageComponent {
   readonly withdrawnIds = computed(
     () =>
       new Set(
-        this.registrationsResource
-          .value()
+        resourceValue(this.registrationsResource)
           ?.data.filter((registration) => registration.status === "withdrawn")
           .map((registration) => registration.id) ?? [],
       ),
@@ -379,17 +379,17 @@ export class MatchesPageComponent {
 
   /** Without play days there is nothing to assign matches to */
   readonly hasConfig = computed(
-    () => (this.configResource.value()?.windows.length ?? 0) > 0,
+    () => (resourceValue(this.configResource)?.windows.length ?? 0) > 0,
   );
 
   /** Matches fixed by hand that fall outside the configured hours */
   readonly lockedOutside = computed(
-    () => this.capacityResource.value()?.locked_outside_schedule ?? 0,
+    () => resourceValue(this.capacityResource)?.locked_outside_schedule ?? 0,
   );
 
   /** The assigned hours no longer match the configuration */
   readonly outdated = computed(
-    () => this.capacityResource.value()?.schedule_outdated === true,
+    () => resourceValue(this.capacityResource)?.schedule_outdated === true,
   );
 
   /** Matches of a group still to be played that have no date yet */
