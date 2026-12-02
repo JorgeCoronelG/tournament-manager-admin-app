@@ -47,6 +47,7 @@ import { TournamentStatusChipComponent } from "../tournament-status-chip/tournam
 import {
   TOURNAMENT_GENDERS,
   TOURNAMENT_STATUSES,
+  isPastDate,
   parseDate,
   Tournament,
   TournamentsFilters,
@@ -289,6 +290,13 @@ export class TournamentsListComponent {
   advance(tournament: Tournament): void {
     const starting = tournament.status === "planning";
 
+    // The backend rejects it: say so and offer to fix the date, without asking it
+    if (starting && isPastDate(tournament.start_date)) {
+      this.warnPastStartDate(tournament);
+
+      return;
+    }
+
     this.confirmDialog
       .confirm({
         key: starting ? "tournaments.start" : "tournaments.finish",
@@ -304,6 +312,16 @@ export class TournamentsListComponent {
             ),
             starting ? "tournaments.started" : "tournaments.finished",
           );
+        }
+      });
+  }
+
+  private warnPastStartDate(tournament: Tournament): void {
+    this.confirmDialog
+      .confirm({ key: "tournaments.startPastDate", tone: "primary" })
+      .subscribe((edit) => {
+        if (edit) {
+          this.openForm(tournament);
         }
       });
   }

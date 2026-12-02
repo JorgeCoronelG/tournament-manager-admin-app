@@ -83,7 +83,10 @@ export interface ScheduleConfigDialogData {
   tournamentId: number;
   /** Minutes the tournament says its matches last (read-only here) */
   matchDuration: number | null;
-  /** Y-m-d the tournament starts: the calendar's first date until one is saved */
+  /**
+   * Y-m-d the tournament starts: the earliest date the calendar can start, and
+   * its start date if the backend sends none
+   */
   tournamentStartDate: string;
   /** The tournament is in its playoffs: the title says so */
   playoffs?: boolean;
@@ -137,7 +140,7 @@ type CapacityRow =
 export class ScheduleConfigDialogComponent {
   protected readonly isMobile = injectIsMobile();
 
-  /** Days before today cannot be picked as the calendar's start */
+  /** Days before today cannot be blocked */
   readonly today = new Date();
 
   private readonly api = inject(ScheduleConfigApi);
@@ -147,6 +150,9 @@ export class ScheduleConfigDialogComponent {
   private readonly transloco = inject(TranslocoService);
 
   readonly data = inject<ScheduleConfigDialogData>(MAT_DIALOG_DATA);
+
+  /** The calendar cannot start before the tournament does */
+  readonly minStartDate = parseDate(this.data.tournamentStartDate);
 
   protected readonly weekdays = WEEKDAYS;
   protected readonly validWindow = validWindow;
@@ -199,7 +205,22 @@ export class ScheduleConfigDialogComponent {
     days: [],
     blocks: [],
   });
+  /** The backend's refusal of the start date; it clears once another is picked */
+  private readonly rejectedStart = signal<{
+    date: string;
+    message: string;
+  } | null>(null);
+
   readonly scheduleForm = form(this.model, (schedule) => {
+    validate(schedule.start_date, ({ value }) => {
+      const rejected = this.rejectedStart();
+      const date = value();
+
+      return rejected && date && formatDate(date) === rejected.date
+        ? { kind: "server", message: rejected.message }
+        : undefined;
+    });
+
     applyEach(schedule.blocks, (block) => {
       required(block.date);
       // Without hours the whole day is blocked; with a start, the end is needed
@@ -352,10 +373,9 @@ export class ScheduleConfigDialogComponent {
 
   /** Everything that must be right before saving */
   readonly valid = computed(() => {
-    const { start_date, days, blocks } = this.model();
+    const { days, blocks } = this.model();
 
     return (
-      (start_date !== null || days.length === 0) &&
       days.every(
         (day) =>
           validWindow(dayClocks(day)) &&
@@ -1138,26 +1158,47 @@ export class ScheduleConfigDialogComponent {
 
     return this.formSubmit.submit(this.scheduleForm, {
       errors: "form",
+      ignoreFields: ["schedule_start_date"],
       onFormError: (message) => {
         if (!this.errors().length) {
           this.errors.set(uniqueMessages([message]));
         }
       },
-      send: () =>
-        this.api
-          .save(this.data.tournamentId, toBody(this.model(), formatDate))
-          .pipe(
-            catchError((error: unknown) => {
-              const messages = Object.values(fieldErrors(error) ?? {}).flat();
+      send: () => {
+        const body = toBody(this.model(), formatDate);
 
-              if (messages.length) {
-                this.errors.set(uniqueMessages(messages));
-              }
+        return this.api.save(this.data.tournamentId, body).pipe(
+          catchError((error: unknown) => {
+            this.showSaveErrors(error, body.schedule_start_date);
 
-              return throwError(() => error);
-            }),
-          ),
+            return throwError(() => error);
+          }),
+        );
+      },
       onSuccess: () => this.dialogRef.close(true),
     });
+  }
+
+  /**
+   * The start date's own refusal goes under its field; the rest, in the list at
+   * the top. In the playoffs there is no such field: everything goes to the list.
+   */
+  private showSaveErrors(error: unknown, startDate: string | null): void {
+    const { schedule_start_date: start, ...rest } = fieldErrors(error) ?? {};
+    const underField = !!start && !!startDate && !this.data.playoffs;
+
+    if (underField) {
+      this.rejectedStart.set({ date: startDate, message: start.join(" ") });
+      this.scheduleForm.start_date().markAsTouched();
+    }
+
+    const messages = [
+      ...(underField ? [] : (start ?? [])),
+      ...Object.values(rest).flat(),
+    ];
+
+    if (messages.length) {
+      this.errors.set(uniqueMessages(messages));
+    }
   }
 }
