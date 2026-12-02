@@ -64,7 +64,7 @@
             }
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field [subscriptSizing]="isMobile() ? 'dynamic' : 'fixed'">
             <mat-label>{{
               "tournaments.fields.startDate" | transloco
             }}</mat-label>
@@ -75,6 +75,7 @@
               aria-readonly="true"
               [formField]="tournamentForm.start_date"
               [matDatepicker]="picker"
+              [matDatepickerFilter]="selectableDate"
               autocomplete="off"
               class="cursor-pointer"
               matInput
@@ -84,11 +85,30 @@
               class="[&_.mat-mdc-button-touch-target]:hidden"
               matIconSuffix
             />
+            @if (!isMobile()) {
+              <button
+                [attr.aria-label]="'tournaments.form.startDateHelp' | transloco"
+                [matTooltip]="'tournaments.form.startDateHelp' | transloco"
+                class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+                matIconButton
+                matSuffix
+                type="button"
+              >
+                <mat-icon svgIcon="mat:info" />
+              </button>
+            }
             <mat-datepicker #picker />
-            @if (tournamentForm.start_date().errors().length) {
+            @if (
+              tournamentForm.start_date().touched() &&
+              tournamentForm.start_date().errors().length
+            ) {
               <mat-error>{{
                 errorText(tournamentForm.start_date().errors())
               }}</mat-error>
+            } @else if (isMobile()) {
+              <mat-hint class="mb-2">{{
+                "tournaments.form.startDateHelp" | transloco
+              }}</mat-hint>
             }
           </mat-form-field>
 

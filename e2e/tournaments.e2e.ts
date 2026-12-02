@@ -277,3 +277,86 @@ test.describe("tournaments", () => {
     expect(api.created).toEqual([]);
   });
 });
+
+test.describe("tournament start date", () => {
+  test.beforeEach(async ({ page }) => {
+    await freezeTime(page);
+  });
+
+  const past = () =>
+    makeTournaments(1).map((t) => ({ ...t, start_date: "2026-09-10" }));
+
+  test("a past date is shown but past days cannot be picked", async ({
+    page,
+  }) => {
+    await mockTournamentsApi(page, { tournaments: past() });
+    await gotoApp(page, "/dashboard/torneos");
+
+    await page.getByRole("button", { name: "Editar" }).click();
+    const dialog = page.getByRole("dialog");
+    const date = dialog.getByLabel("Fecha de inicio");
+    await expect(date).toHaveValue("10/09/2026");
+    await expect(
+      dialog.getByRole("button", {
+        name: /Desde esta fecha se cuenta tu mensualidad/,
+      }),
+    ).toBeVisible();
+
+    await date.click();
+    await expect(page.locator("mat-datepicker-content")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+    await expect(
+      page.getByRole("button", { name: "18 de septiembre de 2026" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await expect(
+      page.getByRole("button", { name: "19 de septiembre de 2026" }),
+    ).not.toHaveAttribute("aria-disabled", "true");
+
+    // The saved past date does not block saving another change
+    await page.keyboard.press("Escape");
+    await expect(page.locator("mat-datepicker-content")).toHaveCount(0);
+    await dialog.getByLabel("Nombre").fill("Apertura");
+    await dialog.getByLabel("Nombre").blur();
+    await expect(dialog.locator("mat-error")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Guardar" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("starting with a past date warns and offers to edit, without asking the backend", async ({
+    page,
+  }) => {
+    const api = await mockTournamentsApi(page, { tournaments: past() });
+    await gotoApp(page, "/dashboard/torneos");
+
+    await page.getByRole("button", { name: "Iniciar torneo" }).click();
+    await expect(page.getByRole("dialog")).toContainText(
+      "La fecha de inicio no puede ser anterior a hoy. Actualízala para poder iniciar el torneo.",
+    );
+    await page.getByRole("button", { name: "Editar fecha" }).click();
+
+    await expect(page.getByRole("dialog")).toContainText("Editar torneo");
+    expect(api.statusChanges).toEqual([]);
+  });
+
+  test("shows the backend's message when it rejects the start", async ({
+    page,
+  }) => {
+    const message =
+      "La fecha de inicio no puede ser anterior a hoy. Actualízala para poder iniciar el torneo.";
+    await mockTournamentsApi(page, { tournaments: makeTournaments(1) });
+    await page.route(/\/tournaments\/\d+\/status$/, (route) =>
+      route.fulfill({ status: 422, json: { code: 422, error: message } }),
+    );
+    await gotoApp(page, "/dashboard/torneos");
+
+    await page.getByRole("button", { name: "Iniciar torneo" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Iniciar" })
+      .click();
+
+    await expect(page.getByText(message)).toBeVisible();
+  });
+});

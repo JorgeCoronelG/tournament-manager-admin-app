@@ -38,6 +38,7 @@ import { catchError, throwError } from "rxjs";
 import { fieldErrors } from "../../../core/http/api-errors";
 import { FormSubmitService } from "../../../shared/form-submit/form-submit.service";
 import { formUnchanged } from "../../../shared/form-unchanged/form-unchanged";
+import { injectIsMobile } from "../../../shared/responsive/is-mobile";
 import {
   DEFAULT_MATCH_DURATION,
   DEFAULT_WALKOVER_GOALS,
@@ -50,6 +51,7 @@ import {
   MIN_MATCH_DURATION,
   MIN_WALKOVER_GOALS,
   formatDate,
+  isPastDate,
   parseDate,
   TIEBREAKERS,
   TOURNAMENT_GENDERS,
@@ -120,6 +122,17 @@ export class TournamentFormDialogComponent {
 
   /** 0 is General (required fields), 1 is Configuración (optional ones) */
   readonly selectedTab = signal(0);
+
+  /**
+   * Dates before today cannot be picked. The saved one stays valid even when it
+   * passed: the backend accepts it unchanged. A `[min]` would reject it.
+   */
+  readonly selectableDate = (date: Date | null | undefined): boolean =>
+    !date ||
+    !isPastDate(formatDate(date)) ||
+    formatDate(date) === this.tournament?.start_date;
+
+  readonly isMobile = injectIsMobile();
 
   readonly genders = TOURNAMENT_GENDERS;
   readonly rounds = TOURNAMENT_ROUNDS;
