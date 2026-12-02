@@ -50,7 +50,10 @@
           />
         </mat-form-field>
       } @else {
-        <mat-form-field class="w-full sm:w-72">
+        <!-- The help takes two lines: the space under the field grows with it -->
+        <mat-form-field
+          class="w-full sm:w-72 [&_.mat-mdc-form-field-subscript-wrapper]:!h-auto [&_.mat-mdc-form-field-hint-wrapper]:!static [&_.mat-mdc-form-field-error-wrapper]:!static [&_.mat-mdc-form-field-bottom-align]:before:!hidden"
+        >
           <mat-label>{{ "matches.config.startDate" | transloco }}</mat-label>
           <input
             (beforeinput)="$event.preventDefault()"
@@ -59,7 +62,7 @@
             aria-readonly="true"
             [formField]="scheduleForm.start_date"
             [matDatepicker]="startPicker"
-            [min]="today"
+            [min]="minStartDate"
             autocomplete="off"
             class="cursor-pointer"
             matInput
@@ -70,6 +73,19 @@
             matIconSuffix
           />
           <mat-datepicker #startPicker [touchUi]="isMobile()" />
+          @if (
+            scheduleForm.start_date().touched() &&
+            scheduleForm.start_date().errors().length
+          ) {
+            <mat-error>{{
+              errorText(scheduleForm.start_date().errors())
+            }}</mat-error>
+          } @else {
+            <mat-hint>{{
+              "matches.config.startDateMin"
+                | transloco: { date: (minStartDate | date: "dd/MM/yyyy") }
+            }}</mat-hint>
+          }
         </mat-form-field>
       }
 

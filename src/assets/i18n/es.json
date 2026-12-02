@@ -444,6 +444,11 @@
       "finish": "Finalizar torneo",
       "delete": "Eliminar"
     },
+    "startPastDate": {
+      "title": "No se puede iniciar el torneo",
+      "message": "La fecha de inicio no puede ser anterior a hoy.\nCámbiala para poder iniciar el torneo.",
+      "confirm": "Editar fecha"
+    },
     "start": {
       "title": "¿Iniciar torneo?",
       "message": "¿Quieres iniciar el torneo <b>{{name}}</b>?\n\nUna vez iniciado, solo podrás modificar su nombre. Esta acción no se puede deshacer.",
@@ -483,7 +488,8 @@
       "addTiebreaker": "Agregar {{name}}",
       "removeTiebreaker": "Quitar {{name}}",
       "inProgressNotice": "El torneo está en curso: solo se puede editar su nombre.",
-      "playoffsNotice": "El torneo está en liguilla: solo se puede editar su nombre."
+      "playoffsNotice": "El torneo está en liguilla: solo se puede editar su nombre.",
+      "startDateHelp": "Desde esta fecha se cuenta tu mensualidad. No podrás cambiarla después de iniciar el torneo."
     },
     "limits": {
       "error": "No pudimos cargar el uso de los límites.",
@@ -1252,6 +1258,7 @@
       "saved": "Horarios guardados",
       "loadError": "No pudimos cargar la configuración de horarios.",
       "startDate": "Fecha de inicio del calendario",
+      "startDateMin": "No puede ser anterior a la fecha de inicio del torneo ({{date}}).",
       "durationBefore": "Duración de los partidos:",
       "durationMinutes": "{{minutes}} minutos",
       "durationHint": ", definida en la configuración del torneo.",

@@ -160,6 +160,16 @@ describe("TournamentFormDialogComponent", () => {
     });
   });
 
+  it("only offers today onwards, plus the saved date", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 4, 9, 18) });
+    const { selectableDate } = setup(existing());
+
+    expect(selectableDate(new Date(2026, 4, 9))).toBe(true);
+    expect(selectableDate(new Date(2026, 4, 8))).toBe(false);
+    expect(selectableDate(new Date(2026, 2, 1))).toBe(true);
+    vi.useRealTimers();
+  });
+
   it("keeps the match duration between 20 and 180 minutes", () => {
     const component = setup();
     const { match_duration_minutes } = component.tournamentForm;

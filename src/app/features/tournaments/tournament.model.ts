@@ -144,6 +144,11 @@ export function formatDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** Whether a `Y-m-d` date is before today (local time) */
+export function isPastDate(value: string): boolean {
+  return value < formatDate(new Date());
+}
+
 /** A team as the summary names it */
 export interface SummaryTeam {
   id: number;

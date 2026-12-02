@@ -240,6 +240,36 @@ for (const viewport of viewports) {
       await page.screenshot({ path: `test-results/config-botones-${tag}.png` });
     });
 
+    test("the datepicker does not allow days before the tournament starts", async ({
+      page,
+    }) => {
+      const { dialog } = await openRegular(page);
+      await expect(
+        dialog.getByText(
+          "No puede ser anterior a la fecha de inicio del torneo (02/10/2026).",
+        ),
+      ).toBeVisible();
+
+      await dialog.locator("mat-datepicker-toggle button").click();
+      const picker = page.locator("mat-datepicker-content");
+      // The saved date is in December: the tournament starts in October
+      for (let i = 0; i < 2; i++) {
+        await picker.getByRole("button", { name: "Mes anterior" }).click();
+      }
+      await expect(
+        picker.getByRole("button", {
+          name: "1 de octubre de 2026",
+          exact: true,
+        }),
+      ).toHaveAttribute("aria-disabled", "true");
+      await expect(
+        picker.getByRole("button", {
+          name: "2 de octubre de 2026",
+          exact: true,
+        }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    });
+
     test("shows the start and the duration, and opens the datepicker as a modal", async ({
       page,
     }) => {

@@ -4,6 +4,7 @@ import {
   dayClocks,
   fitsMatch,
   overlappingWindows,
+  toBody,
   toModel,
 } from "./schedule-config.model";
 
@@ -149,5 +150,13 @@ describe("fitsMatch", () => {
   it("does not judge an incomplete window or an unknown duration", () => {
     expect(fitsMatch({ start: "07:00", end: "" }, 60)).toBe(true);
     expect(fitsMatch({ start: "07:00", end: "07:30" }, null)).toBe(true);
+  });
+});
+
+describe("toBody without a start date", () => {
+  it("sends null: the backend uses the tournament's start", () => {
+    const body = toBody({ start_date: null, days: [], blocks: [] }, () => "");
+
+    expect(body.schedule_start_date).toBeNull();
   });
 });

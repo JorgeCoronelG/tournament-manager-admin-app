@@ -1698,7 +1698,7 @@ export async function mockMatchesApi(
   await page.route(/\/tournaments\/\d+\/schedule-config$/, (route) =>
     route.fulfill({
       json: {
-        schedule_start_date: null,
+        schedule_start_date: "2026-10-02",
         windows: [
           {
             weekday: 7,

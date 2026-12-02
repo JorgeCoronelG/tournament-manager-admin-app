@@ -138,7 +138,11 @@ describe("TournamentsListComponent", () => {
 
   const league = (id: number) => ({ id, name: `Liga ${id}` }) as MyLeague;
 
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
+    // The fixtures' start date: a tournament can still be started that day
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 2, 1) });
     for (const fn of [
       setStatus,
       remove,
@@ -296,6 +300,25 @@ describe("TournamentsListComponent", () => {
     expect(setStatus).toHaveBeenCalledWith(1, "in_progress");
     expect(reload).toHaveBeenCalled();
     expect(notifySuccess).toHaveBeenCalledWith("tournaments.started");
+  });
+
+  it("warns instead of starting a tournament whose start date passed", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 2, 2) });
+    const { componentInstance: list } = setup();
+    open.mockReturnValue({ afterClosed: () => of(undefined) });
+
+    confirm.mockReturnValue(of(false));
+    list.advance(tournament(1));
+    expect(open).not.toHaveBeenCalled();
+
+    confirm.mockReturnValue(of(true));
+    list.advance(tournament(1));
+    expect(confirm).toHaveBeenCalledWith({
+      key: "tournaments.startPastDate",
+      tone: "primary",
+    });
+    expect(open).toHaveBeenCalled();
+    expect(setStatus).not.toHaveBeenCalled();
   });
 
   it("finishes a tournament in progress after the user confirms", () => {
