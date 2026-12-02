@@ -21,6 +21,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { MatIconModule } from "@angular/material/icon";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
+import { MatMenuModule } from "@angular/material/menu";
 import { MatSelectModule } from "@angular/material/select";
 import {
   disabled,
@@ -36,6 +37,7 @@ import {
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { catchError, throwError } from "rxjs";
 import { fieldErrors } from "../../../core/http/api-errors";
+import { FieldHelpComponent } from "../../../shared/field-help/field-help.component";
 import { FormSubmitService } from "../../../shared/form-submit/form-submit.service";
 import { formUnchanged } from "../../../shared/form-unchanged/form-unchanged";
 import { injectIsMobile } from "../../../shared/responsive/is-mobile";
@@ -89,6 +91,7 @@ const NAME_MAX = 150;
   templateUrl: "./tournament-form-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FieldHelpComponent,
     FormField,
     MatButtonModule,
     MatDatepickerModule,
@@ -96,6 +99,7 @@ const NAME_MAX = 150;
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatSelectModule,
     MatTabsModule,
     MatTooltipModule,

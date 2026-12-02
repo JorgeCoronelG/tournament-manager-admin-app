@@ -332,7 +332,7 @@ test.describe("tournament start date", () => {
 
     await page.getByRole("button", { name: "Iniciar torneo" }).click();
     await expect(page.getByRole("dialog")).toContainText(
-      "La fecha de inicio no puede ser anterior a hoy. Actualízala para poder iniciar el torneo.",
+      "La fecha de inicio no puede ser anterior a hoy. Cámbiala para poder iniciar el torneo.",
     );
     await page.getByRole("button", { name: "Editar fecha" }).click();
 
