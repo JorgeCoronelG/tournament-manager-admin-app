@@ -74,7 +74,7 @@ test.describe("plans", () => {
     await row.getByRole("button", { name: "Desactivar" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText(
-      "El plan dejará de poder asignarse a nuevas ligas. Los cupos ya asignados no cambian.",
+      "El plan dejará de poder asignarse a nuevas ligas. Los planes ya asignados no cambian.",
     );
     await dialog.getByRole("button", { name: "Desactivar" }).click();
     await expect(row).toContainText("Inactivo");

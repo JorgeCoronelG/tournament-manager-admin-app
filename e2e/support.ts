@@ -2745,7 +2745,7 @@ export async function mockPlansApi(
     return plan;
   };
 
-  await page.route(/\/plans\/\d+\/status$/, (route) => {
+  await page.route(/(?<!\/leagues\/\d+)\/plans\/\d+\/status$/, (route) => {
     const id = Number(route.request().url().split("/").at(-2));
     const { is_active } = route.request().postDataJSON() as {
       is_active: boolean;
@@ -2756,7 +2756,7 @@ export async function mockPlansApi(
     return route.fulfill({ json: find(id) });
   });
 
-  await page.route(/\/plans\/\d+\/duplicate$/, (route) => {
+  await page.route(/(?<!\/leagues\/\d+)\/plans\/\d+\/duplicate$/, (route) => {
     const id = Number(route.request().url().split("/").at(-2));
     api.duplicated.push(id);
     const source = find(id);
@@ -2770,7 +2770,7 @@ export async function mockPlansApi(
     return route.fulfill({ status: 201, json: copy });
   });
 
-  await page.route(/\/plans\/\d+$/, (route) => {
+  await page.route(/(?<!\/leagues\/\d+)\/plans\/\d+$/, (route) => {
     const id = Number(route.request().url().split("/").pop());
     const body = route.request().postDataJSON() as Partial<MockPlan>;
     api.updated.push({ id, body });
@@ -2779,7 +2779,7 @@ export async function mockPlansApi(
     return route.fulfill({ json: find(id) });
   });
 
-  await page.route(/\/plans(\?.*)?$/, (route) => {
+  await page.route(/(?<!\/leagues\/\d+)\/plans(\?.*)?$/, (route) => {
     const request = route.request();
 
     if (request.method() === "POST") {
@@ -2822,6 +2822,101 @@ export async function mockPlansApi(
         },
       },
     });
+  });
+
+  return api;
+}
+
+export interface MockLeaguePlan {
+  id: number;
+  league_id: number;
+  plan_id: number;
+  plan_name: string;
+  max_teams: number;
+  monthly_price: number;
+  quantity: number;
+  occupied: number;
+  available: number;
+  created_at: string;
+}
+
+export function makeLeaguePlan(
+  plan: MockPlan,
+  id: number,
+  quantity: number,
+  occupied = 0,
+): MockLeaguePlan {
+  return {
+    id,
+    league_id: 1,
+    plan_id: plan.id,
+    plan_name: plan.name,
+    max_teams: plan.max_teams,
+    monthly_price: plan.monthly_price,
+    quantity,
+    occupied,
+    available: quantity - occupied,
+    created_at: FIXED_NOW.toISOString(),
+  };
+}
+
+export interface LeaguePlansApi {
+  created: unknown[];
+  updated: { id: number; body: unknown }[];
+  deleted: number[];
+}
+
+/** Stubs the plans of any league; the plans for the selector come from `mockPlansApi` */
+export async function mockLeaguePlansApi(
+  page: Page,
+  {
+    leaguePlans = [],
+    plans = [],
+  }: { leaguePlans?: MockLeaguePlan[]; plans?: MockPlan[] } = {},
+): Promise<LeaguePlansApi> {
+  let state = [...leaguePlans];
+  const api: LeaguePlansApi = { created: [], updated: [], deleted: [] };
+
+  await page.route(/\/leagues\/\d+\/plans\/\d+$/, (route) => {
+    const request = route.request();
+    const id = Number(request.url().split("/").pop());
+
+    if (request.method() === "DELETE") {
+      api.deleted.push(id);
+      state = state.filter((leaguePlan) => leaguePlan.id !== id);
+
+      return route.fulfill({ status: 204 });
+    }
+
+    const body = request.postDataJSON() as { quantity: number };
+    api.updated.push({ id, body });
+    const found = state.find((leaguePlan) => leaguePlan.id === id)!;
+    found.quantity = body.quantity;
+    found.available = body.quantity - found.occupied;
+
+    return route.fulfill({ json: found });
+  });
+
+  await page.route(/\/leagues\/\d+\/plans$/, (route) => {
+    const request = route.request();
+
+    if (request.method() !== "POST") {
+      return route.fulfill({ json: state });
+    }
+
+    const body = request.postDataJSON() as {
+      plan_id: number;
+      quantity: number;
+    };
+    api.created.push(body);
+    const leaguePlan = makeLeaguePlan(
+      plans.find((plan) => plan.id === body.plan_id)!,
+      Math.max(0, ...state.map((s) => s.id)) + 1,
+      body.quantity,
+    );
+    state.push(leaguePlan);
+
+    return route.fulfill({ status: 201, json: leaguePlan });
   });
 
   return api;

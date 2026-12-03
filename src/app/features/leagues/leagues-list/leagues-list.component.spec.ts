@@ -292,8 +292,8 @@ describe("LeaguesListComponent", () => {
     });
 
     it.each([
-      [true, ["Editar", "Desactivar liga", "Eliminar"]],
-      [false, ["Editar", "Activar liga", "Eliminar"]],
+      [true, ["Editar", "Planes", "Desactivar liga", "Eliminar"]],
+      [false, ["Editar", "Planes", "Activar liga", "Eliminar"]],
     ])(
       "offers the right actions when is_active is %s",
       async (active, items) => {

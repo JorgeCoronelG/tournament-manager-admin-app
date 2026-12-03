@@ -147,6 +147,60 @@
     },
     "codeCopied": "Clave copiada"
   },
+  "leaguePlans": {
+    "title": "Planes de {{name}}",
+    "add": "Agregar plan",
+    "edit": "Editar",
+    "removeAction": "Quitar",
+    "added": "Plan agregado",
+    "updated": "Plan actualizado",
+    "removed": "Plan quitado",
+    "error": "No pudimos cargar los planes de la liga.",
+    "empty": "Esta liga todavía no tiene planes asignados.",
+    "emptyHint": "Asigna un plan para que su administrador pueda activar torneos.",
+    "teamsPerTournament": "{{count}} equipos por torneo",
+    "perMonth": "/ mes",
+    "agreedOn": "Pactado el {{date}}",
+    "inUse": "{{occupied}} de {{quantity}} torneos en uso",
+    "inUseShort": "{{occupied}} de {{quantity}} en uso",
+    "menu": "Acciones",
+    "availableOne": "{{count}} disponible",
+    "availableMany": "{{count}} disponibles",
+    "assign": "Asignar plan",
+    "note": "El precio y el tope se guardan al asignar el plan. Si el plan cambia después, los planes ya asignados no se modifican.",
+    "cannotRemove": "No se puede quitar mientras un torneo lo use.",
+    "fields": {
+      "plan": "Plan",
+      "maxTeams": "Tope de equipos",
+      "monthlyPrice": "Precio mensual",
+      "quantity": "Torneos permitidos",
+      "occupied": "Ocupados",
+      "available": "Disponibles"
+    },
+    "remove": {
+      "title": "¿Quitar plan?",
+      "message": "Se quitará este plan de la liga.",
+      "confirm": "Quitar"
+    },
+    "form": {
+      "newTitle": "Agregar plan",
+      "editTitle": "Editar cantidad de torneos",
+      "teams": "{{count}} equipos",
+      "price": "Precio pactado",
+      "inUse": "Torneos en uso",
+      "inUseValue": "{{occupied}} de {{quantity}}",
+      "minInUse": "Mínimo {{min}}, los que ya están en uso.",
+      "priceKept": "El precio ya pactado no cambia.",
+      "belowInUse": "No puede ser menor a los torneos en uso ({{min}}).",
+      "agreedPrice": "Precio que se pactará",
+      "quantityHint": "Cuántos torneos activos puede tener la liga con este plan.",
+      "integer": "Ingresa un número entero.",
+      "min": "La cantidad mínima es {{min}}.",
+      "max": "La cantidad máxima es 65,535.",
+      "noPlans": "No hay planes activos para asignar.",
+      "plansError": "No pudimos cargar los planes."
+    }
+  },
   "leagues": {
     "title": "Ligas",
     "new": "Nueva liga",
@@ -171,6 +225,7 @@
     },
     "actions": {
       "menu": "Acciones",
+      "plans": "Planes",
       "edit": "Editar",
       "activate": "Activar liga",
       "deactivate": "Desactivar liga",
@@ -635,7 +690,7 @@
     },
     "deactivate": {
       "title": "¿Desactivar plan?",
-      "message": "¿Seguro que quieres desactivar el plan <b>{{name}}</b>?\n\nEl plan dejará de poder asignarse a nuevas ligas. Los cupos ya asignados no cambian.",
+      "message": "¿Seguro que quieres desactivar el plan <b>{{name}}</b>?\n\nEl plan dejará de poder asignarse a nuevas ligas. Los planes ya asignados no cambian.",
       "confirm": "Desactivar"
     },
     "form": {

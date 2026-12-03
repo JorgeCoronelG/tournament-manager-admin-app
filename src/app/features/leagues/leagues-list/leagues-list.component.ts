@@ -44,6 +44,7 @@ import {
 import { UserStatusChipComponent } from "../../users/user-status-chip/user-status-chip.component";
 import { LeagueAdminSelectComponent } from "../league-admin-select/league-admin-select.component";
 import { LeagueFormDialogComponent } from "../league-form-dialog/league-form-dialog.component";
+import { LeaguePlansDialogComponent } from "../league-plans-dialog/league-plans-dialog.component";
 import { League, LeaguesFilters } from "../league.model";
 import { LeaguesApi } from "../leagues.api";
 
@@ -167,6 +168,11 @@ export class LeaguesListComponent {
         run: () => this.openForm(league),
       },
       {
+        icon: "mat:sell",
+        labelKey: "leagues.actions.plans",
+        run: () => this.openPlans(league),
+      },
+      {
         icon: league.is_active ? "mat:toggle_on" : "mat:toggle_off",
         labelKey: league.is_active
           ? "leagues.actions.deactivate"
@@ -203,6 +209,15 @@ export class LeaguesListComponent {
           );
         }
       });
+  }
+
+  openPlans(league: League): void {
+    this.dialog.open(LeaguePlansDialogComponent, {
+      data: league,
+      width: "760px",
+      maxWidth: "95vw",
+      autoFocus: "dialog",
+    });
   }
 
   /** Refreshes the table and the toolbar selector, which loads its own list */
