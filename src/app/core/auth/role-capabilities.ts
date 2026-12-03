@@ -3,6 +3,7 @@ import { Role } from "./role.model";
 export const CAPABILITIES = [
   "users.manage",
   "leagues.manage",
+  "plans.manage",
   "leagues.select",
   "tournaments.manage",
   "teams.manage",

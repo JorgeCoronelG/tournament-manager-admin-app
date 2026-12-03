@@ -2,6 +2,7 @@ import { LayoutComponent } from "./layouts/layout/layout.component";
 import { AppRoutes } from "@ui/interfaces/app-route.interface";
 import { fieldsRoutes } from "./features/fields/fields.routes";
 import { leaguesRoutes } from "./features/leagues/leagues.routes";
+import { plansRoutes } from "./features/plans/plans.routes";
 import { playersRoutes } from "./features/players/players.routes";
 import { refereesRoutes } from "./features/referees/referees.routes";
 import { teamsRoutes } from "./features/teams/teams.routes";
@@ -62,6 +63,11 @@ export const appRoutes: AppRoutes = [
         path: "ligas",
         canActivate: [capabilityGuard("leagues.manage")],
         children: leaguesRoutes,
+      },
+      {
+        path: "planes",
+        canActivate: [capabilityGuard("plans.manage")],
+        children: plansRoutes,
       },
       {
         path: "torneos",

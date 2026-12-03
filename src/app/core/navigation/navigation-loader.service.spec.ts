@@ -25,13 +25,15 @@ describe("NavigationLoaderService", () => {
     return TestBed.inject(NavigationLoaderService);
   }
 
-  it("shows the superadmin the dashboard, users, leagues, tournaments, teams, referees and fields", () => {
+  it("shows the superadmin the dashboard, users, leagues, plans, tournaments, teams, referees and fields", () => {
     expect(labels(signInAs("superadmin").items())).toEqual([
       "nav.main",
       "nav.dashboard",
       "nav.users",
       "nav.manage",
       "nav.leagues",
+      "nav.manage",
+      "nav.plans",
       "nav.manage",
       "nav.tournaments",
       "nav.manage",

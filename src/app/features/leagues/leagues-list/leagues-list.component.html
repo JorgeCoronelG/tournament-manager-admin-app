@@ -148,19 +148,6 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="limits">
-            <th
-              *matHeaderCellDef
-              [matTooltip]="'leagues.limits.columnHint' | transloco"
-              mat-header-cell
-            >
-              {{ "leagues.limits.column" | transloco }}
-            </th>
-            <td *matCellDef="let league" mat-cell class="whitespace-nowrap">
-              {{ limitsText(league) }}
-            </td>
-          </ng-container>
-
           <ng-container matColumnDef="status">
             <th *matHeaderCellDef mat-header-cell>
               {{ "leagues.fields.status" | transloco }}
@@ -212,6 +199,16 @@
                 type="button"
               >
                 <mat-icon svgIcon="mat:edit" />
+              </button>
+              <button
+                (click)="openPlans(league)"
+                [attr.aria-label]="'leagues.actions.plans' | transloco"
+                [matTooltip]="'leagues.actions.plans' | transloco"
+                class="app-action-primary"
+                mat-icon-button
+                type="button"
+              >
+                <mat-icon svgIcon="mat:sell" />
               </button>
               <button
                 (click)="toggleActive(league)"

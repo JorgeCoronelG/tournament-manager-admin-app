@@ -1,0 +1,61 @@
+import { HttpClient, HttpContext, httpResource } from "@angular/common/http";
+import { inject, Service } from "@angular/core";
+import { SKIP_ERROR_NOTIFICATION } from "../../core/http/error.interceptor";
+import { PaginatedResponse } from "../../core/http/paginated-response.model";
+import { SettingsService } from "../../core/settings/settings.service";
+import { Plan } from "../plans/plan.model";
+import { NewLeaguePlan, LeaguePlan } from "./league-plan.model";
+
+/** The catalog is small: one page this size holds every active plan */
+const PLAN_OPTIONS = 1000;
+
+/**
+ * Plans of a league (superadmin only; the backend authorizes them). Writes skip
+ * the generic error notification: the dialogs report their own failures.
+ */
+@Service()
+export class LeaguePlansApi {
+  private readonly http = inject(HttpClient);
+  private readonly settings = inject(SettingsService);
+
+  private readonly ownErrors = {
+    context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+  };
+
+  private url(leagueId: number, path = ""): string {
+    return this.settings.authApi(`/leagues/${leagueId}/plans${path}`);
+  }
+
+  /** Every plan of the league (not paginated) */
+  list(leagueId: number) {
+    return httpResource<LeaguePlan[]>(() => this.url(leagueId));
+  }
+
+  /** The plans that can be assigned: only the active ones */
+  activePlans() {
+    return httpResource<PaginatedResponse<Plan>>(() => ({
+      url: this.settings.authApi("/plans"),
+      params: { is_active: "true", per_page: PLAN_OPTIONS },
+    }));
+  }
+
+  create(leagueId: number, leaguePlan: NewLeaguePlan) {
+    return this.http.post<LeaguePlan>(
+      this.url(leagueId),
+      leaguePlan,
+      this.ownErrors,
+    );
+  }
+
+  update(leagueId: number, id: number, quantity: number) {
+    return this.http.put<LeaguePlan>(
+      this.url(leagueId, `/${id}`),
+      { quantity },
+      this.ownErrors,
+    );
+  }
+
+  remove(leagueId: number, id: number) {
+    return this.http.delete<void>(this.url(leagueId, `/${id}`), this.ownErrors);
+  }
+}

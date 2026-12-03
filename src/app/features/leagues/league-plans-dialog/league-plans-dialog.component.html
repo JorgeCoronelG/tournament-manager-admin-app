@@ -1,0 +1,170 @@
+<h2 class="break-words" mat-dialog-title>
+  {{ "leaguePlans.title" | transloco: { name: league.name } }}
+</h2>
+
+<mat-dialog-content class="!pt-2">
+  <mat-progress-bar
+    [class.invisible]="!resource.isLoading()"
+    mode="indeterminate"
+  />
+
+  @if (resource.error()) {
+    <div class="py-8 text-center" role="alert">
+      <p class="text-secondary mb-4">{{ "leaguePlans.error" | transloco }}</p>
+      <button (click)="resource.reload()" mat-stroked-button type="button">
+        {{ "common.retry" | transloco }}
+      </button>
+    </div>
+  } @else if (leaguePlans()?.length === 0) {
+    <div class="flex flex-col items-center px-2 py-4 text-center">
+      <span
+        class="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-hover text-secondary"
+      >
+        <mat-icon svgIcon="mat:sell" />
+      </span>
+      <p class="m-0 font-semibold">{{ "leaguePlans.empty" | transloco }}</p>
+      <p class="mt-1 mb-4 max-w-sm text-sm text-secondary">
+        {{ "leaguePlans.emptyHint" | transloco }}
+      </p>
+      <button
+        (click)="openForm()"
+        color="primary"
+        mat-flat-button
+        type="button"
+      >
+        <mat-icon svgIcon="mat:add" />
+        {{ "leaguePlans.assign" | transloco }}
+      </button>
+    </div>
+  } @else if (leaguePlans()) {
+    <div class="mb-4 flex justify-end">
+      <button
+        (click)="openForm()"
+        class="max-sm:w-full"
+        color="primary"
+        mat-flat-button
+        type="button"
+      >
+        <mat-icon svgIcon="mat:add" />
+        {{ "leaguePlans.add" | transloco }}
+      </button>
+    </div>
+
+    <!--
+      Shows a bit of the next card so it is clear there is more: after one card on
+      phones, after two on wider screens.
+    -->
+    @let count = leaguePlans()?.length ?? 0;
+    <app-scroll-fade
+      [mask]="true"
+      [maxHeight]="
+        count > 2
+          ? 'max-sm:max-h-60 sm:max-h-84'
+          : count === 2
+            ? 'max-sm:max-h-60'
+            : 'max-h-none'
+      "
+      [thin]="true"
+    >
+      <ul
+        class="m-0 flex list-none flex-col gap-3 p-0"
+        [class.max-sm:!pr-3]="count > 1"
+        [class.sm:!pr-3]="count > 2"
+      >
+        @for (leaguePlan of leaguePlans(); track leaguePlan.id) {
+          <li class="rounded-lg border border-divider p-4">
+            <app-league-plan-summary [leaguePlan]="leaguePlan">
+              <app-row-actions
+                [actions]="leaguePlanActions(leaguePlan)"
+                cardMenu
+                class="-mt-2 -mr-2 sm:hidden"
+                labelKey="leaguePlans.menu"
+              />
+            </app-league-plan-summary>
+
+            <div class="mt-3 flex items-center gap-2">
+              <div class="min-w-0 flex-1">
+                <div
+                  class="mb-1 flex flex-wrap justify-between gap-x-2 text-sm"
+                >
+                  <span class="max-sm:hidden">
+                    {{
+                      "leaguePlans.inUse"
+                        | transloco
+                          : {
+                              occupied: leaguePlan.occupied,
+                              quantity: leaguePlan.quantity,
+                            }
+                    }}
+                  </span>
+                  <span class="sm:hidden">
+                    {{
+                      "leaguePlans.inUseShort"
+                        | transloco
+                          : {
+                              occupied: leaguePlan.occupied,
+                              quantity: leaguePlan.quantity,
+                            }
+                    }}
+                  </span>
+                  <span class="font-medium text-primary-600">
+                    {{
+                      (leaguePlan.available === 1
+                        ? "leaguePlans.availableOne"
+                        : "leaguePlans.availableMany"
+                      ) | transloco: { count: leaguePlan.available }
+                    }}
+                  </span>
+                </div>
+                <mat-progress-bar
+                  [attr.aria-label]="leaguePlan.plan_name"
+                  [value]="(leaguePlan.occupied / leaguePlan.quantity) * 100"
+                  class="rounded-full dark:[--mat-progress-bar-track-color:theme(colors.gray.500)]"
+                  mode="determinate"
+                />
+              </div>
+              <button
+                (click)="openForm(leaguePlan)"
+                [attr.aria-label]="'leaguePlans.edit' | transloco"
+                [matTooltip]="'leaguePlans.edit' | transloco"
+                class="app-action-primary max-sm:!hidden"
+                mat-icon-button
+                type="button"
+              >
+                <mat-icon svgIcon="mat:edit" />
+              </button>
+              <button
+                (click)="remove(leaguePlan)"
+                [attr.aria-label]="'leaguePlans.removeAction' | transloco"
+                [disabled]="leaguePlan.occupied > 0"
+                disabledInteractive
+                [matTooltip]="
+                  (leaguePlan.occupied > 0
+                    ? 'leaguePlans.cannotRemove'
+                    : 'leaguePlans.removeAction'
+                  ) | transloco
+                "
+                class="app-action-danger max-sm:!hidden"
+                mat-icon-button
+                type="button"
+              >
+                <mat-icon svgIcon="mat:delete" />
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </app-scroll-fade>
+
+    <p class="mt-3 mb-0 flex items-start gap-2 text-sm text-secondary">
+      <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+      <span>{{ "leaguePlans.note" | transloco }}</span>
+    </p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">
+    {{ "common.close" | transloco }}
+  </button>
+</mat-dialog-actions>

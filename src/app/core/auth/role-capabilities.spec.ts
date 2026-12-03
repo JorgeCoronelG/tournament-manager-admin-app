@@ -22,6 +22,11 @@ describe("capabilitiesFor", () => {
     expect(capabilities.has("leagues.manage")).toBe(false);
   });
 
+  it("keeps the plans catalog for the superadmin only", () => {
+    expect(capabilitiesFor(["superadmin"]).has("plans.manage")).toBe(true);
+    expect(capabilitiesFor(["league_admin"]).has("plans.manage")).toBe(false);
+  });
+
   it("lets the superadmin and the league admin manage fields", () => {
     expect(capabilitiesFor(["superadmin"]).has("fields.manage")).toBe(true);
     expect(capabilitiesFor(["league_admin"]).has("fields.manage")).toBe(true);
