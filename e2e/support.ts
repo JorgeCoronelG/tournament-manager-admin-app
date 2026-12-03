@@ -2688,3 +2688,141 @@ export async function mockRostersApi(
 
   return api;
 }
+
+export interface MockPlan {
+  id: number;
+  name: string;
+  max_teams: number;
+  monthly_price: number;
+  is_active: boolean;
+  in_use: boolean;
+  created_at: string;
+}
+
+/** Deterministic plans; every fourth one is inactive and the first is in use */
+export function makePlans(count: number): MockPlan[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    name: `Hasta ${(i + 1) * 8} equipos`,
+    max_teams: (i + 1) * 8,
+    monthly_price: 299 + i * 100,
+    is_active: i % 4 !== 3,
+    in_use: i === 0,
+    created_at: FIXED_NOW.toISOString(),
+  }));
+}
+
+export interface PlansApi {
+  queries: URLSearchParams[];
+  created: unknown[];
+  updated: { id: number; body: unknown }[];
+  duplicated: number[];
+  statusChanges: { id: number; is_active: boolean }[];
+}
+
+/** Stubs the plans catalog: search, status filter and pagination work like the real one */
+export async function mockPlansApi(
+  page: Page,
+  { plans = [] }: { plans?: MockPlan[] } = {},
+): Promise<PlansApi> {
+  const state = [...plans];
+  const api: PlansApi = {
+    queries: [],
+    created: [],
+    updated: [],
+    duplicated: [],
+    statusChanges: [],
+  };
+  const find = (id: number) => state.find((plan) => plan.id === id)!;
+  const add = (data: Omit<MockPlan, "id" | "created_at">): MockPlan => {
+    const plan = {
+      ...data,
+      id: Math.max(0, ...state.map((p) => p.id)) + 1,
+      created_at: FIXED_NOW.toISOString(),
+    };
+    state.push(plan);
+
+    return plan;
+  };
+
+  await page.route(/\/plans\/\d+\/status$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    const { is_active } = route.request().postDataJSON() as {
+      is_active: boolean;
+    };
+    api.statusChanges.push({ id, is_active });
+    find(id).is_active = is_active;
+
+    return route.fulfill({ json: find(id) });
+  });
+
+  await page.route(/\/plans\/\d+\/duplicate$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    api.duplicated.push(id);
+    const source = find(id);
+    const copy = add({
+      ...source,
+      name: `${source.name} (copia)`,
+      is_active: true,
+      in_use: false,
+    });
+
+    return route.fulfill({ status: 201, json: copy });
+  });
+
+  await page.route(/\/plans\/\d+$/, (route) => {
+    const id = Number(route.request().url().split("/").pop());
+    const body = route.request().postDataJSON() as Partial<MockPlan>;
+    api.updated.push({ id, body });
+    Object.assign(find(id), body);
+
+    return route.fulfill({ json: find(id) });
+  });
+
+  await page.route(/\/plans(\?.*)?$/, (route) => {
+    const request = route.request();
+
+    if (request.method() === "POST") {
+      const body = request.postDataJSON() as Pick<
+        MockPlan,
+        "name" | "max_teams" | "monthly_price"
+      >;
+      api.created.push(body);
+
+      return route.fulfill({
+        status: 201,
+        json: add({ ...body, is_active: true, in_use: false }),
+      });
+    }
+
+    const query = new URL(request.url()).searchParams;
+    api.queries.push(query);
+
+    const search = (query.get("search") ?? "").toLowerCase();
+    const active = query.get("is_active");
+    const perPage = Number(query.get("per_page") ?? 5);
+    const current = Number(query.get("page") ?? 1);
+    const matching = state
+      .filter((plan) => plan.name.toLowerCase().includes(search))
+      .filter((plan) => !active || String(plan.is_active) === active)
+      .sort((a, b) => a.max_teams - b.max_teams);
+    const data = matching.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        data,
+        links: { first: null, last: "x", prev: null, next: null },
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(matching.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: matching.length,
+        },
+      },
+    });
+  });
+
+  return api;
+}

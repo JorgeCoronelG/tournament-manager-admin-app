@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>
+  {{ (plan ? "plans.form.editTitle" : "plans.form.newTitle") | transloco }}
+</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2">
+    @if (inUse) {
+      <div class="mb-2 flex flex-col items-start gap-2">
+        <p class="m-0 flex items-start gap-2 text-sm text-secondary">
+          <mat-icon class="shrink-0" svgIcon="mat:info" />
+          <span>{{ "plans.form.inUse" | transloco }}</span>
+        </p>
+        <button (click)="duplicate()" mat-stroked-button type="button">
+          <mat-icon svgIcon="mat:content_copy" />
+          {{ "plans.actions.duplicate" | transloco }}
+        </button>
+      </div>
+    }
+
+    <mat-form-field>
+      <mat-label>{{ "plans.fields.name" | transloco }}</mat-label>
+      <input [formField]="planForm.name" autocomplete="off" matInput />
+      @if (planForm.name().errors().length) {
+        <mat-error>{{ errorText(planForm.name().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "plans.form.maxTeams" | transloco }}</mat-label>
+      <input
+        [formField]="planForm.max_teams"
+        autocomplete="off"
+        inputmode="numeric"
+        matInput
+        type="number"
+      />
+      @if (planForm.max_teams().errors().length) {
+        <mat-error>{{ errorText(planForm.max_teams().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "plans.form.monthlyPrice" | transloco }}</mat-label>
+      <input
+        [formField]="planForm.monthly_price"
+        autocomplete="off"
+        inputmode="decimal"
+        matInput
+        type="number"
+      />
+      @if (planForm.monthly_price().errors().length) {
+        <mat-error>{{
+          errorText(
+            planForm.monthly_price().errors(),
+            "plans.form.priceOutOfRange"
+          )
+        }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="planForm().submitting() || unchanged()"
+      color="primary"
+      mat-flat-button
+      type="submit"
+    >
+      {{ "common.save" | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>
