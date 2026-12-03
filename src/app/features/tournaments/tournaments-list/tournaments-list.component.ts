@@ -42,6 +42,7 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { LeagueRequiredComponent } from "../../../shared/league-required/league-required.component";
 import { listState } from "../../../shared/list-state/list-state";
+import { ActivateTournamentDialogComponent } from "../activate-tournament-dialog/activate-tournament-dialog.component";
 import { TournamentFormDialogComponent } from "../tournament-form-dialog/tournament-form-dialog.component";
 import { TournamentStatusChipComponent } from "../tournament-status-chip/tournament-status-chip.component";
 import {
@@ -53,7 +54,6 @@ import {
   TournamentsFilters,
 } from "../tournament.model";
 import { LeagueLimitsApi } from "../../leagues/league-limits.api";
-import { tournamentsReached } from "../../leagues/league.model";
 import { TournamentsApi } from "../tournaments.api";
 
 const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
@@ -166,22 +166,15 @@ export class TournamentsListComponent {
   readonly clearFilters = this.mobile.clearFilters;
   readonly changePage = this.mobile.changePage;
 
-  /** What the league uses of its limits; the summary and the start button read it */
+  /** What the league uses of its plans, for the summary */
   readonly limits = this.limitsApi.ofActiveLeague();
   readonly usage = computed(() =>
     this.limits.hasValue() ? this.limits.value() : undefined,
   );
-  /** No new tournament can start: the league already has all the active ones it may */
-  readonly startBlocked = computed(() => {
-    const limits = this.usage();
-
-    return !!limits && tournamentsReached(limits);
-  });
 
   /** The row's actions for the phone menu: the same as the desktop buttons */
   rowActions(tournament: Tournament): RowAction[] {
     const planning = tournament.status === "planning";
-    const blocked = planning && this.startBlocked();
 
     return [
       ...(tournament.status !== "finished"
@@ -197,9 +190,6 @@ export class TournamentsListComponent {
                 ? "tournaments.actions.start"
                 : "tournaments.actions.finish",
               run: () => this.advance(tournament),
-              disabled: blocked,
-              // No tooltips on touch screens: the reason is written in the menu
-              hint: blocked ? this.advanceTip(tournament) : undefined,
             },
           ]
         : []),
@@ -217,19 +207,8 @@ export class TournamentsListComponent {
     ];
   }
 
-  /** Text of the start/finish button; at the limit, why the tournament cannot start */
+  /** Text of the start/finish button */
   advanceTip(tournament: Tournament): string {
-    if (tournament.status === "planning" && this.startBlocked()) {
-      const limit = this.usage()?.max_active_tournaments;
-
-      return this.transloco.translate(
-        limit === 1
-          ? "tournaments.limits.reachedTournamentsOne"
-          : "tournaments.limits.reachedTournaments",
-        { limit },
-      );
-    }
-
     return this.transloco.translate(
       tournament.status === "planning"
         ? "tournaments.actions.start"
@@ -288,30 +267,48 @@ export class TournamentsListComponent {
 
   /** Starts a planned tournament or finishes one in progress; neither can be undone */
   advance(tournament: Tournament): void {
-    const starting = tournament.status === "planning";
-
-    // The backend rejects it: say so and offer to fix the date, without asking it
-    if (starting && isPastDate(tournament.start_date)) {
-      this.warnPastStartDate(tournament);
+    if (tournament.status === "planning") {
+      this.start(tournament);
 
       return;
     }
 
     this.confirmDialog
       .confirm({
-        key: starting ? "tournaments.start" : "tournaments.finish",
+        key: "tournaments.finish",
         params: { name: tournament.name },
-        tone: starting ? "primary" : "danger",
+        tone: "danger",
       })
       .subscribe((confirmed) => {
         if (confirmed) {
           this.run(
-            this.api.setStatus(
-              tournament.id,
-              starting ? "in_progress" : "finished",
-            ),
-            starting ? "tournaments.started" : "tournaments.finished",
+            this.api.setStatus(tournament.id, "finished"),
+            "tournaments.finished",
           );
+        }
+      });
+  }
+
+  /** Starting takes a plan of the league: the dialog asks which one */
+  private start(tournament: Tournament): void {
+    // The backend rejects it: say so and offer to fix the date, without asking it
+    if (isPastDate(tournament.start_date)) {
+      this.warnPastStartDate(tournament);
+
+      return;
+    }
+
+    this.dialog
+      .open<ActivateTournamentDialogComponent, Tournament, boolean>(
+        ActivateTournamentDialogComponent,
+        { data: tournament, width: "520px", maxWidth: "95vw" },
+      )
+      .afterClosed()
+      .subscribe((started) => {
+        if (started) {
+          this.resource.reload();
+          this.limits.reload();
+          this.snackbar.notifySuccess("tournaments.started");
         }
       });
   }

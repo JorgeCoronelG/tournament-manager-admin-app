@@ -1,4 +1,3 @@
-import { CurrencyPipe, DatePipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,6 +22,7 @@ import {
   RowActionsComponent,
 } from "../../../shared/row-actions/row-actions.component";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
+import { LeaguePlanSummaryComponent } from "../league-plan-summary/league-plan-summary.component";
 import { League } from "../league.model";
 import { LeaguePlan } from "../league-plan.model";
 import {
@@ -37,8 +37,7 @@ import { LeaguePlansApi } from "../league-plans.api";
   templateUrl: "./league-plans-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CurrencyPipe,
-    DatePipe,
+    LeaguePlanSummaryComponent,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,
@@ -111,6 +110,11 @@ export class LeaguePlansDialogComponent {
   }
 
   remove(leaguePlan: LeaguePlan): void {
+    // The button stays interactive for its tooltip, so it can still be clicked
+    if (leaguePlan.occupied > 0) {
+      return;
+    }
+
     this.confirmDialog
       .confirm({ key: "leaguePlans.remove" })
       .subscribe((confirmed) => {

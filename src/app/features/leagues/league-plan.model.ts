@@ -20,6 +20,8 @@ export interface LeaguePlan {
   available: number;
   /** ISO 8601 date */
   created_at: string;
+  /** Y-m-d it was agreed */
+  pactado_at?: string;
 }
 
 /** Body of POST /leagues/{id}/plans; an update only sends the quantity */

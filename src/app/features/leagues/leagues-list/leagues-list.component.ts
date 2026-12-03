@@ -89,13 +89,7 @@ export class LeaguesListComponent {
 
   readonly isMobile = injectIsMobile();
 
-  private readonly dataColumns = [
-    "name",
-    "admin",
-    "limits",
-    "status",
-    "created_at",
-  ];
+  private readonly dataColumns = ["name", "admin", "status", "created_at"];
 
   /** Desktop: icon buttons in a sticky last column. Phones: a "⋮" menu as the first one. */
   readonly columns = computed(() =>
@@ -142,20 +136,6 @@ export class LeaguesListComponent {
   readonly activeFilters = this.mobile.activeFilters;
   readonly clearFilters = this.mobile.clearFilters;
   readonly changePage = this.mobile.changePage;
-
-  /** "1 torneo", "3 torneos" or "Sin límite" */
-  limitsText(league: League): string {
-    const max = league.max_active_tournaments;
-
-    return max === null
-      ? this.transloco.translate("leagues.limits.none")
-      : this.transloco.translate(
-          max === 1
-            ? "leagues.limits.tournamentsOne"
-            : "leagues.limits.tournamentsMany",
-          { count: max },
-        );
-  }
 
   readonly crumbs = computed(() => [this.transloco.translate("nav.leagues")]);
 

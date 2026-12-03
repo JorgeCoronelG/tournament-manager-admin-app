@@ -1,0 +1,168 @@
+<h2 mat-dialog-title>
+  {{ "tournaments.activate.title" | transloco }}
+  <span class="block text-sm leading-snug text-secondary break-words">
+    {{ tournament.name }}
+    @if (teams() !== undefined) {
+      ·
+      {{
+        (teams() === 1
+          ? "tournaments.activate.teamsOne"
+          : "tournaments.activate.teamsMany"
+        ) | transloco: { count: teams() }
+      }}
+    }
+    · {{ "tournaments.activate.startsOn" | transloco: { date: startDate } }}
+  </span>
+</h2>
+
+<mat-dialog-content class="!pt-2">
+  <mat-progress-bar [class.invisible]="!loading()" mode="indeterminate" />
+
+  @if (error()) {
+    <p class="mt-0 mb-3 text-sm text-red-700 dark:text-red-400" role="alert">
+      {{ error() }}
+    </p>
+  }
+
+  @if (failed()) {
+    <div class="py-6 text-center" role="alert">
+      <p class="text-secondary mb-4">
+        {{ "tournaments.activate.loadError" | transloco }}
+      </p>
+      <button (click)="reload()" mat-stroked-button type="button">
+        {{ "common.retry" | transloco }}
+      </button>
+    </div>
+  } @else if (hasNoPlans() || options()?.length === 0) {
+    <div
+      class="flex items-start gap-3 p-3 rounded border border-amber-500 bg-amber-50 text-amber-900 dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-200"
+      role="status"
+    >
+      <mat-icon class="shrink-0" svgIcon="mat:info" />
+      <p class="m-0 text-sm">
+        {{
+          (hasNoPlans()
+            ? "tournaments.activate.noPlans"
+            : "tournaments.activate.noRoom"
+          ) | transloco
+        }}
+      </p>
+    </div>
+  } @else if (options()) {
+    <!-- The radios are only for the keyboard and screen readers: the card shows the choice -->
+    <fieldset class="m-0 border-0 p-0">
+      <legend class="mb-2 p-0 text-sm text-secondary">
+        {{ "tournaments.activate.legend" | transloco }} *
+      </legend>
+
+      <!-- From the third plan on: two cards and a bit of the next one -->
+      <app-scroll-fade
+        [mask]="true"
+        [maxHeight]="(options()?.length ?? 0) > 2 ? 'max-h-40' : 'max-h-none'"
+        [thin]="true"
+      >
+        <div
+          [class.pr-3]="(options()?.length ?? 0) > 2"
+          class="flex flex-col gap-3"
+        >
+          @for (plan of options(); track plan.id) {
+            @let fitting = fits(plan);
+            <label
+              [class.border-divider]="selected() !== plan.id"
+              [class.border-primary-600]="selected() === plan.id"
+              [class.bg-hover]="selected() === plan.id"
+              [class.ring-1]="selected() === plan.id"
+              [class.ring-inset]="selected() === plan.id"
+              [class.ring-primary-600]="selected() === plan.id"
+              [class.cursor-pointer]="fitting"
+              class="relative block rounded-lg border px-4 py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary-600"
+            >
+              <input
+                (change)="choose(plan)"
+                [checked]="selected() === plan.id"
+                [disabled]="!fitting"
+                [value]="plan.id"
+                class="sr-only"
+                name="leaguePlan"
+                type="radio"
+              />
+              <span
+                [class.opacity-60]="!fitting"
+                class="flex items-center justify-between gap-3"
+              >
+                <span class="block min-w-0">
+                  <span class="block font-semibold break-words">
+                    {{ plan.plan_name }}
+                  </span>
+                  <span class="block text-xs text-secondary">
+                    {{
+                      (plan.available === 1
+                        ? "tournaments.activate.leftOne"
+                        : "tournaments.activate.leftMany"
+                      ) | transloco: { count: plan.available }
+                    }}
+                  </span>
+                </span>
+                <span class="shrink-0 text-base font-semibold">
+                  {{
+                    plan.monthly_price
+                      | currency
+                        : "MXN"
+                        : "symbol-narrow"
+                        : (plan.monthly_price % 1 ? "1.2-2" : "1.0-0")
+                  }}
+                  {{ "leaguePlans.perMonth" | transloco }}
+                </span>
+              </span>
+              @if (!fitting) {
+                <!-- Same text size as the plan's name -->
+                <span
+                  class="mt-1 flex items-start gap-2 text-red-700 dark:text-red-400"
+                >
+                  <mat-icon
+                    class="shrink-0 !size-4 !text-base"
+                    svgIcon="mat:error"
+                  />
+                  <span>
+                    {{
+                      "tournaments.activate.overCap"
+                        | transloco: { teams: teams(), max: plan.max_teams }
+                    }}
+                  </span>
+                </span>
+              }
+            </label>
+          }
+        </div>
+      </app-scroll-fade>
+    </fieldset>
+
+    @if (noneFits()) {
+      <p class="mt-3 mb-0 text-sm text-secondary">
+        {{ "tournaments.activate.needsCap" | transloco: { teams: teams() } }}
+      </p>
+    } @else {
+      <p class="mt-3 mb-0 flex items-start gap-2 text-sm text-secondary">
+        <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+        <span>{{ "tournaments.activate.billing" | transloco }}</span>
+      </p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">
+    {{ "common.cancel" | transloco }}
+  </button>
+  @if (options()?.length) {
+    <button
+      (click)="activate()"
+      [disabled]="selected() === undefined || saving()"
+      color="primary"
+      mat-flat-button
+      type="button"
+    >
+      {{ "tournaments.activate.confirm" | transloco }}
+    </button>
+  }
+</mat-dialog-actions>

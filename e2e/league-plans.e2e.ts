@@ -46,8 +46,9 @@ test.describe("league plans", () => {
     await expect(dialog).toContainText("Planes de Liga 01");
     await expect(dialog.getByRole("listitem")).toContainText("$299");
     await expect(dialog.getByRole("button", { name: "Quitar" })).toBeDisabled();
-    await expect(dialog).toContainText(
-      "No se puede quitar mientras un torneo lo use.",
+    await dialog.getByRole("button", { name: "Quitar" }).hover();
+    await expect(page.locator(".mat-mdc-tooltip")).toContainText(
+      "No se puede eliminar mientras tenga torneos en uso.",
     );
 
     await dialog.getByRole("button", { name: "Editar" }).click();

@@ -83,10 +83,8 @@ describe("LeaguePlansDialogComponent", () => {
     expect(element.textContent).toContain("Planes de Liga A");
     expect(free.textContent).toContain("$399");
     expect(removeButton(free)?.disabled).toBe(false);
-    expect(removeButton(used)?.disabled).toBe(true);
-    expect(used.textContent).toContain(
-      "No se puede quitar mientras un torneo lo use.",
-    );
+    // Disabled for assistive tech, but hoverable so its tooltip says why
+    expect(removeButton(used)?.getAttribute("aria-disabled")).toBe("true");
   });
 
   it("says so when the league has no plans", () => {
@@ -107,6 +105,12 @@ describe("LeaguePlansDialogComponent", () => {
     component.remove(leaguePlan(1));
     expect(remove).toHaveBeenCalledWith(3, 1);
     expect(notifySuccess).toHaveBeenCalledWith("leaguePlans.removed");
+  });
+
+  it("does not remove a league plan in use", () => {
+    setup().componentInstance.remove(leaguePlan(1, 1));
+
+    expect(confirm).not.toHaveBeenCalled();
   });
 
   it("reloads after saving from the form", () => {

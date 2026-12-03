@@ -168,7 +168,7 @@
     "availableMany": "{{count}} disponibles",
     "assign": "Asignar plan",
     "note": "El precio y el tope se guardan al asignar el plan. Si el plan cambia después, los planes ya asignados no se modifican.",
-    "cannotRemove": "No se puede quitar mientras un torneo lo use.",
+    "cannotRemove": "No se puede eliminar mientras tenga torneos en uso.",
     "fields": {
       "plan": "Plan",
       "maxTeams": "Tope de equipos",
@@ -251,20 +251,6 @@
       "title": "¿Eliminar liga?",
       "message": "¿Seguro que quieres eliminar la liga <b>{{name}}</b>?\n\nEsta acción no se puede deshacer.",
       "confirm": "Eliminar"
-    },
-    "limits": {
-      "title": "Límites de uso",
-      "tournaments": "Torneos activos permitidos",
-      "limited": "Con límite",
-      "unlimited": "Sin límite",
-      "help": "Solo cuentan los torneos en curso o en liguilla. Los torneos en planeación no cuentan.",
-      "exceeded": "La liga ya supera este límite; no se quitará nada, pero no podrá iniciar torneos nuevos hasta quedar dentro.",
-      "positiveInteger": "Ingresa un número entero de 1 o más.",
-      "column": "Límites de torneos",
-      "columnHint": "Máximo de torneos simultáneos en curso o liguilla. Los torneos en planeación no cuentan.",
-      "tournamentsOne": "1 torneo",
-      "tournamentsMany": "{{count}} torneos",
-      "none": "Sin límite"
     },
     "form": {
       "newTitle": "Nueva liga",
@@ -505,11 +491,6 @@
       "message": "La fecha de inicio no puede ser anterior a hoy.\nCámbiala para poder iniciar el torneo.",
       "confirm": "Editar fecha"
     },
-    "start": {
-      "title": "¿Iniciar torneo?",
-      "message": "¿Quieres iniciar el torneo <b>{{name}}</b>?\n\nUna vez iniciado, solo podrás modificar su nombre. Esta acción no se puede deshacer.",
-      "confirm": "Iniciar"
-    },
     "finish": {
       "title": "¿Finalizar torneo?",
       "message": "¿Estás seguro de que deseas finalizar <b>{{name}}</b>?\n\nUna vez finalizado, no podrás modificar sus partidos, resultados ni configuraciones. Esta acción no se puede deshacer.",
@@ -547,12 +528,25 @@
       "playoffsNotice": "El torneo está en liguilla: solo se puede editar su nombre.",
       "startDateHelp": "Desde esta fecha se cuenta tu mensualidad. No podrás cambiarla después de iniciar el torneo."
     },
-    "limits": {
-      "error": "No pudimos cargar el uso de los límites.",
-      "usageTournaments": "Torneos activos {{used}} de {{max}}",
-      "unlimitedTournaments": "Sin límite de torneos activos",
-      "reachedTournamentsOne": "Esta liga permite tener 1 torneo activo a la vez. Finaliza uno o solicita ampliar el límite a soporte.",
-      "reachedTournaments": "Esta liga permite tener {{limit}} torneos activos a la vez. Finaliza uno o solicita ampliar el límite a soporte."
+    "plans": {
+      "error": "No pudimos cargar el uso de los planes.",
+      "usage": "{{used}} de {{total}} torneos en uso"
+    },
+    "activate": {
+      "title": "Iniciar torneo",
+      "confirm": "Iniciar torneo",
+      "legend": "Plan para usar",
+      "loadError": "No pudimos cargar los planes de la liga.",
+      "noPlans": "Tu liga no tiene planes asignados. Contacta al administrador de Velto.",
+      "noRoom": "No tienes lugares disponibles. Contacta al administrador de Velto.",
+      "overCap": "Este plan permite {{max}} equipos y el torneo tiene {{teams}}.",
+      "billing": "Se cobra desde el inicio del torneo. Una vez iniciado, no podrás cambiar el plan.",
+      "teamsOne": "{{count}} equipo",
+      "teamsMany": "{{count}} equipos",
+      "startsOn": "inicia el {{date}}",
+      "leftOne": "Queda {{count}} torneo",
+      "leftMany": "Quedan {{count}} torneos",
+      "needsCap": "Para iniciar este torneo necesitas un plan de al menos {{teams}} equipos. Pide a Velto que te asigne uno, o reduce los equipos del torneo."
     }
   },
   "datepicker": {

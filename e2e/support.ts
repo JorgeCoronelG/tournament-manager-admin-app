@@ -67,7 +67,8 @@ async function mockLeagueLimits(page: Page): Promise<void> {
   await page.route(/\/leagues\/\d+\/limits$/, (route) =>
     route.fulfill({
       json: {
-        max_active_tournaments: 3,
+        plans: [],
+        totals: { quantity_total: 3, occupied_total: 1, available_total: 2 },
         usage: { active_tournaments: 1, tournaments: [] },
       },
     }),
@@ -332,7 +333,7 @@ export interface TournamentsApi {
   /** Ids of the tournaments deleted so far */
   deleted: number[];
   /** `{ id, status }` of every `PATCH /status` so far */
-  statusChanges: { id: number; status: string }[];
+  statusChanges: { id: number; status: string; league_plan_id?: number }[];
   /** Bodies of the `POST /tournaments` so far */
   created: unknown[];
 }
@@ -352,8 +353,12 @@ export async function mockTournamentsApi(
 
   await page.route(/\/tournaments\/\d+\/status$/, (route) => {
     const id = Number(route.request().url().split("/").at(-2));
-    const { status } = route.request().postDataJSON() as { status: string };
-    api.statusChanges.push({ id, status });
+    const body = route.request().postDataJSON() as {
+      status: string;
+      league_plan_id?: number;
+    };
+    const { status } = body;
+    api.statusChanges.push({ id, ...body });
     const found = state.find((t) => t.id === id);
 
     if (found) {
@@ -2118,7 +2123,6 @@ export interface MockLeague {
   };
   status: "active" | "inactive";
   is_active: boolean;
-  max_active_tournaments: number | null;
   created_at: string;
 }
 
@@ -2140,7 +2144,6 @@ export function makeLeagues(count: number): MockLeague[] {
       },
       status: active ? "active" : "inactive",
       is_active: active,
-      max_active_tournaments: i % 3 === 0 ? null : 2,
       created_at: new Date(
         FIXED_NOW.getTime() - (i + 1) * 86_400_000,
       ).toISOString(),
@@ -2838,6 +2841,7 @@ export interface MockLeaguePlan {
   occupied: number;
   available: number;
   created_at: string;
+  pactado_at?: string;
 }
 
 export function makeLeaguePlan(
@@ -2920,4 +2924,14 @@ export async function mockLeaguePlansApi(
   });
 
   return api;
+}
+
+/** A league with one plan and room: starting a tournament preselects it */
+export async function mockActivationPlans(page: Page): Promise<void> {
+  const [plan] = makePlans(1);
+
+  await mockLeaguePlansApi(page, {
+    leaguePlans: [makeLeaguePlan(plan, 1, 2)],
+    plans: [plan],
+  });
 }

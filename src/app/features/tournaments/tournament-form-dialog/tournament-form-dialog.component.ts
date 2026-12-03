@@ -1,3 +1,4 @@
+import { CurrencyPipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   afterNextRender,
@@ -91,6 +92,7 @@ const NAME_MAX = 150;
   templateUrl: "./tournament-form-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CurrencyPipe,
     FieldHelpComponent,
     FormField,
     MatButtonModule,

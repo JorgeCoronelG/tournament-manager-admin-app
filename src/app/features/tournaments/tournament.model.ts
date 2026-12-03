@@ -83,6 +83,10 @@ export interface Tournament {
   status: TournamentStatus;
   /** ISO 8601 date */
   created_at: string;
+  /** The plan it was activated with; absent or null in planning and older tournaments */
+  plan_name?: string | null;
+  max_teams?: number | null;
+  monthly_price?: number | null;
 }
 
 /** Body of POST and PUT /tournaments; the status changes with PATCH /status */
