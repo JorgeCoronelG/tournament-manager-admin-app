@@ -35,6 +35,7 @@
     "manage": "Gestión",
     "home": "Inicio",
     "leagues": "Ligas",
+    "plans": "Planes",
     "tournaments": "Torneos",
     "referees": "Árbitros",
     "fields": "Canchas",
@@ -146,6 +147,60 @@
     },
     "codeCopied": "Clave copiada"
   },
+  "leaguePlans": {
+    "title": "Planes de {{name}}",
+    "add": "Agregar plan",
+    "edit": "Editar",
+    "removeAction": "Quitar",
+    "added": "Plan agregado",
+    "updated": "Plan actualizado",
+    "removed": "Plan quitado",
+    "error": "No pudimos cargar los planes de la liga.",
+    "empty": "Esta liga todavía no tiene planes asignados.",
+    "emptyHint": "Asigna un plan para que su administrador pueda activar torneos.",
+    "teamsPerTournament": "{{count}} equipos por torneo",
+    "perMonth": "/ mes",
+    "agreedOn": "Pactado el {{date}}",
+    "inUse": "{{occupied}} de {{quantity}} torneos en uso",
+    "inUseShort": "{{occupied}} de {{quantity}} en uso",
+    "menu": "Acciones",
+    "availableOne": "{{count}} disponible",
+    "availableMany": "{{count}} disponibles",
+    "assign": "Asignar plan",
+    "note": "El precio y el tope se guardan al asignar el plan. Si el plan cambia después, los planes ya asignados no se modifican.",
+    "cannotRemove": "No se puede eliminar mientras tenga torneos en uso.",
+    "fields": {
+      "plan": "Plan",
+      "maxTeams": "Tope de equipos",
+      "monthlyPrice": "Precio mensual",
+      "quantity": "Torneos permitidos",
+      "occupied": "Ocupados",
+      "available": "Disponibles"
+    },
+    "remove": {
+      "title": "¿Quitar plan?",
+      "message": "Se quitará este plan de la liga.",
+      "confirm": "Quitar"
+    },
+    "form": {
+      "newTitle": "Agregar plan",
+      "editTitle": "Editar cantidad de torneos",
+      "teams": "{{count}} equipos",
+      "price": "Precio pactado",
+      "inUse": "Torneos en uso",
+      "inUseValue": "{{occupied}} de {{quantity}}",
+      "minInUse": "Mínimo {{min}}, los que ya están en uso.",
+      "priceKept": "El precio ya pactado no cambia.",
+      "belowInUse": "No puede ser menor a los torneos en uso ({{min}}).",
+      "agreedPrice": "Precio que se pactará",
+      "quantityHint": "Cuántos torneos activos puede tener la liga con este plan.",
+      "integer": "Ingresa un número entero.",
+      "min": "La cantidad mínima es {{min}}.",
+      "max": "La cantidad máxima es 65,535.",
+      "noPlans": "No hay planes activos para asignar.",
+      "plansError": "No pudimos cargar los planes."
+    }
+  },
   "leagues": {
     "title": "Ligas",
     "new": "Nueva liga",
@@ -170,6 +225,7 @@
     },
     "actions": {
       "menu": "Acciones",
+      "plans": "Planes",
       "edit": "Editar",
       "activate": "Activar liga",
       "deactivate": "Desactivar liga",
@@ -195,20 +251,6 @@
       "title": "¿Eliminar liga?",
       "message": "¿Seguro que quieres eliminar la liga <b>{{name}}</b>?\n\nEsta acción no se puede deshacer.",
       "confirm": "Eliminar"
-    },
-    "limits": {
-      "title": "Límites de uso",
-      "tournaments": "Torneos activos permitidos",
-      "limited": "Con límite",
-      "unlimited": "Sin límite",
-      "help": "Solo cuentan los torneos en curso o en liguilla. Los torneos en planeación no cuentan.",
-      "exceeded": "La liga ya supera este límite; no se quitará nada, pero no podrá iniciar torneos nuevos hasta quedar dentro.",
-      "positiveInteger": "Ingresa un número entero de 1 o más.",
-      "column": "Límites de torneos",
-      "columnHint": "Máximo de torneos simultáneos en curso o liguilla. Los torneos en planeación no cuentan.",
-      "tournamentsOne": "1 torneo",
-      "tournamentsMany": "{{count}} torneos",
-      "none": "Sin límite"
     },
     "form": {
       "newTitle": "Nueva liga",
@@ -449,11 +491,6 @@
       "message": "La fecha de inicio no puede ser anterior a hoy.\nCámbiala para poder iniciar el torneo.",
       "confirm": "Editar fecha"
     },
-    "start": {
-      "title": "¿Iniciar torneo?",
-      "message": "¿Quieres iniciar el torneo <b>{{name}}</b>?\n\nUna vez iniciado, solo podrás modificar su nombre. Esta acción no se puede deshacer.",
-      "confirm": "Iniciar"
-    },
     "finish": {
       "title": "¿Finalizar torneo?",
       "message": "¿Estás seguro de que deseas finalizar <b>{{name}}</b>?\n\nUna vez finalizado, no podrás modificar sus partidos, resultados ni configuraciones. Esta acción no se puede deshacer.",
@@ -491,12 +528,25 @@
       "playoffsNotice": "El torneo está en liguilla: solo se puede editar su nombre.",
       "startDateHelp": "Desde esta fecha se cuenta tu mensualidad. No podrás cambiarla después de iniciar el torneo."
     },
-    "limits": {
-      "error": "No pudimos cargar el uso de los límites.",
-      "usageTournaments": "Torneos activos {{used}} de {{max}}",
-      "unlimitedTournaments": "Sin límite de torneos activos",
-      "reachedTournamentsOne": "Esta liga permite tener 1 torneo activo a la vez. Finaliza uno o solicita ampliar el límite a soporte.",
-      "reachedTournaments": "Esta liga permite tener {{limit}} torneos activos a la vez. Finaliza uno o solicita ampliar el límite a soporte."
+    "plans": {
+      "error": "No pudimos cargar el uso de los planes.",
+      "usage": "{{used}} de {{total}} torneos en uso"
+    },
+    "activate": {
+      "title": "Iniciar torneo",
+      "confirm": "Iniciar torneo",
+      "legend": "Plan para usar",
+      "loadError": "No pudimos cargar los planes de la liga.",
+      "noPlans": "Tu liga no tiene planes asignados. Contacta al administrador de Velto.",
+      "noRoom": "No tienes lugares disponibles. Contacta al administrador de Velto.",
+      "overCap": "Este plan permite {{max}} equipos y el torneo tiene {{teams}}.",
+      "billing": "Se cobra desde el inicio del torneo. Una vez iniciado, no podrás cambiar el plan.",
+      "teamsOne": "{{count}} equipo",
+      "teamsMany": "{{count}} equipos",
+      "startsOn": "inicia el {{date}}",
+      "leftOne": "Queda {{count}} torneo",
+      "leftMany": "Quedan {{count}} torneos",
+      "needsCap": "Para iniciar este torneo necesitas un plan de al menos {{teams}} equipos. Pide a Velto que te asigne uno, o reduce los equipos del torneo."
     }
   },
   "datepicker": {
@@ -590,6 +640,63 @@
     "edit": {
       "title": "Editar árbitro",
       "rejected": "No se pudo guardar. Si el árbitro pertenece a otras ligas, solo él puede cambiar sus datos."
+    }
+  },
+  "plans": {
+    "title": "Planes",
+    "add": "Nuevo plan",
+    "search": "Buscar planes",
+    "created": "Plan creado",
+    "updated": "Plan actualizado",
+    "duplicated": "Plan duplicado",
+    "activated": "Plan activado",
+    "deactivated": "Plan desactivado",
+    "error": "No pudimos cargar los planes.",
+    "inUse": "En uso",
+    "fields": {
+      "name": "Nombre",
+      "maxTeams": "Tope de equipos",
+      "monthlyPrice": "Precio mensual",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "active": "{{count}} activos",
+      "allStatuses": "Todos los estados"
+    },
+    "actions": {
+      "menu": "Acciones",
+      "edit": "Editar",
+      "duplicate": "Duplicar",
+      "activate": "Activar",
+      "deactivate": "Desactivar"
+    },
+    "activate": {
+      "title": "¿Activar plan?",
+      "message": "¿Seguro que quieres activar el plan <b>{{name}}</b>?\n\nPodrá asignarse a nuevas ligas.",
+      "confirm": "Activar"
+    },
+    "deactivate": {
+      "title": "¿Desactivar plan?",
+      "message": "¿Seguro que quieres desactivar el plan <b>{{name}}</b>?\n\nEl plan dejará de poder asignarse a nuevas ligas. Los planes ya asignados no cambian.",
+      "confirm": "Desactivar"
+    },
+    "form": {
+      "newTitle": "Nuevo plan",
+      "editTitle": "Editar plan",
+      "maxTeams": "Tope de equipos por torneo",
+      "monthlyPrice": "Precio mensual (MXN)",
+      "inUse": "Este plan ya está en uso. Para cambiar el tope o el precio, duplícalo como plan nuevo.",
+      "integer": "Ingresa un número entero.",
+      "decimals": "Usa máximo 2 decimales.",
+      "outOfRange": "Ingresa un número entre 2 y 65,535.",
+      "priceOutOfRange": "Ingresa un valor entre 0 y 99,999,999.99"
     }
   },
   "fields": {

@@ -4,6 +4,7 @@ import {
   gotoApp,
   makeTournaments,
   mockTournamentsApi,
+  mockActivationPlans,
 } from "./support";
 
 const viewports = [
@@ -27,7 +28,7 @@ for (const viewport of viewports) {
       });
       await gotoApp(page, "/dashboard/torneos");
       await expect(page.locator("tr[mat-row]")).toHaveCount(10);
-      await expect(page.getByText("Torneos activos 1 de 3")).toBeVisible();
+      await expect(page.getByText("1 de 3 torneos en uso")).toBeVisible();
 
       const sizes = await page.evaluate(() => {
         const scroll = document.querySelector(".app-table-scroll");
@@ -69,6 +70,7 @@ for (const viewport of viewports) {
       const api = await mockTournamentsApi(page, {
         tournaments: makeTournaments(3),
       });
+      await mockActivationPlans(page);
       await gotoApp(page, "/dashboard/torneos");
 
       const rows = page.locator("tr[mat-row]");
@@ -86,10 +88,12 @@ for (const viewport of viewports) {
       await page.getByRole("menuitem", { name: "Iniciar torneo" }).click();
       await page
         .getByRole("dialog")
-        .getByRole("button", { name: "Iniciar" })
+        .getByRole("button", { name: "Iniciar torneo" })
         .click();
       await expect(rows.first()).toContainText("En curso");
-      expect(api.statusChanges).toEqual([{ id: 1, status: "in_progress" }]);
+      expect(api.statusChanges).toEqual([
+        { id: 1, status: "in_progress", league_plan_id: 1 },
+      ]);
 
       await rows.first().getByRole("button", { name: "Acciones" }).click();
       await expect(

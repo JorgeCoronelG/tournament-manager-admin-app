@@ -44,6 +44,7 @@ import {
 import { UserStatusChipComponent } from "../../users/user-status-chip/user-status-chip.component";
 import { LeagueAdminSelectComponent } from "../league-admin-select/league-admin-select.component";
 import { LeagueFormDialogComponent } from "../league-form-dialog/league-form-dialog.component";
+import { LeaguePlansDialogComponent } from "../league-plans-dialog/league-plans-dialog.component";
 import { League, LeaguesFilters } from "../league.model";
 import { LeaguesApi } from "../leagues.api";
 
@@ -88,13 +89,7 @@ export class LeaguesListComponent {
 
   readonly isMobile = injectIsMobile();
 
-  private readonly dataColumns = [
-    "name",
-    "admin",
-    "limits",
-    "status",
-    "created_at",
-  ];
+  private readonly dataColumns = ["name", "admin", "status", "created_at"];
 
   /** Desktop: icon buttons in a sticky last column. Phones: a "⋮" menu as the first one. */
   readonly columns = computed(() =>
@@ -142,20 +137,6 @@ export class LeaguesListComponent {
   readonly clearFilters = this.mobile.clearFilters;
   readonly changePage = this.mobile.changePage;
 
-  /** "1 torneo", "3 torneos" or "Sin límite" */
-  limitsText(league: League): string {
-    const max = league.max_active_tournaments;
-
-    return max === null
-      ? this.transloco.translate("leagues.limits.none")
-      : this.transloco.translate(
-          max === 1
-            ? "leagues.limits.tournamentsOne"
-            : "leagues.limits.tournamentsMany",
-          { count: max },
-        );
-  }
-
   readonly crumbs = computed(() => [this.transloco.translate("nav.leagues")]);
 
   /** The row's actions for the phone menu: the same as the desktop buttons */
@@ -165,6 +146,11 @@ export class LeaguesListComponent {
         icon: "mat:edit",
         labelKey: "leagues.actions.edit",
         run: () => this.openForm(league),
+      },
+      {
+        icon: "mat:sell",
+        labelKey: "leagues.actions.plans",
+        run: () => this.openPlans(league),
       },
       {
         icon: league.is_active ? "mat:toggle_on" : "mat:toggle_off",
@@ -203,6 +189,15 @@ export class LeaguesListComponent {
           );
         }
       });
+  }
+
+  openPlans(league: League): void {
+    this.dialog.open(LeaguePlansDialogComponent, {
+      data: league,
+      width: "760px",
+      maxWidth: "95vw",
+      autoFocus: "dialog",
+    });
   }
 
   /** Refreshes the table and the toolbar selector, which loads its own list */

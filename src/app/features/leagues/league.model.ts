@@ -18,10 +18,6 @@ export interface League {
   admin: LeagueAdmin;
   status: LeagueStatus;
   is_active: boolean;
-  /** Tournaments in progress or in their playoffs at once; null for no limit */
-  max_active_tournaments: number | null;
-  /** Not used by the interface */
-  max_teams_per_tournament?: number | null;
   /** ISO 8601 date */
   created_at: string;
 }
@@ -30,15 +26,28 @@ export interface League {
 export interface NewLeague {
   name: string;
   admin_user_id: number;
-  max_active_tournaments: number | null;
 }
 
-/** `GET /leagues/{id}/limits`: the limits and what the league uses of them */
+/** `GET /leagues/{id}/limits`: the league's plans and what it uses of them */
 export interface LeagueLimits {
-  max_active_tournaments: number | null;
+  plans: Array<{
+    id: number;
+    plan_name: string;
+    max_teams: number;
+    monthly_price: number;
+    quantity: number;
+    occupied: number;
+    available: number;
+  }>;
+  totals: {
+    quantity_total: number;
+    occupied_total: number;
+    available_total: number;
+  };
   usage: {
     /** Tournaments in progress or in their playoffs (planning ones do not count) */
     active_tournaments: number;
+    /** The planned and ongoing ones, with the teams that count for a cap */
     tournaments: Array<{
       id: number;
       name: string;
@@ -46,22 +55,6 @@ export interface LeagueLimits {
       active_registrations: number;
     }>;
   };
-}
-
-/** A new tournament cannot start: the league already has all the active ones it may */
-export function tournamentsReached(limits: LeagueLimits): boolean {
-  return (
-    limits.max_active_tournaments !== null &&
-    limits.usage.active_tournaments >= limits.max_active_tournaments
-  );
-}
-
-/** The usage is over the limit being set (it was lowered below what the league has) */
-export function exceedsLimit(
-  usage: LeagueLimits["usage"],
-  maxTournaments: number | null,
-): boolean {
-  return maxTournaments !== null && usage.active_tournaments > maxTournaments;
 }
 
 export interface LeaguesFilters {

@@ -204,10 +204,13 @@ describe("TournamentsApi", () => {
     expect(request.request.body).toEqual(body);
     request.flush(tournament(1));
 
-    api.setStatus(1, "in_progress").subscribe();
+    api.setStatus(1, "in_progress", 7).subscribe();
     request = controller.expectOne("/api/leagues/3/tournaments/1/status");
     expect(request.request.method).toBe("PATCH");
-    expect(request.request.body).toEqual({ status: "in_progress" });
+    expect(request.request.body).toEqual({
+      status: "in_progress",
+      league_plan_id: 7,
+    });
     request.flush(tournament(1));
 
     api.remove(1).subscribe();

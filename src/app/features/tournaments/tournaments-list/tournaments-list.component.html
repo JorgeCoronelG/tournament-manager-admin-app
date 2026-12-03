@@ -112,7 +112,7 @@
 
       @if (limits.error()) {
         <p class="m-0 mb-3 text-sm text-secondary">
-          {{ "tournaments.limits.error" | transloco }}
+          {{ "tournaments.plans.error" | transloco }}
           <button
             (click)="limits.reload()"
             class="underline cursor-pointer bg-transparent border-0 p-0 text-primary-600 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
@@ -123,18 +123,14 @@
         </p>
       } @else if (usage(); as limits) {
         <p class="m-0 mb-3 text-sm text-secondary">
-          @if (limits.max_active_tournaments === null) {
-            {{ "tournaments.limits.unlimitedTournaments" | transloco }}
-          } @else {
-            {{
-              "tournaments.limits.usageTournaments"
-                | transloco
-                  : {
-                      used: limits.usage.active_tournaments,
-                      max: limits.max_active_tournaments,
-                    }
-            }}
-          }
+          {{
+            "tournaments.plans.usage"
+              | transloco
+                : {
+                    used: limits.totals.occupied_total,
+                    total: limits.totals.quantity_total,
+                  }
+          }}
         </p>
       }
 
@@ -238,40 +234,32 @@
                   >
                     <mat-icon svgIcon="mat:edit" />
                   </button>
-                  <!-- A disabled button gets no pointer events: the tooltip lives on its wrapper -->
-                  <span
+                  <button
+                    (click)="advance(tournament)"
+                    [attr.aria-label]="
+                      (tournament.status === 'planning'
+                        ? 'tournaments.actions.start'
+                        : 'tournaments.actions.finish'
+                      ) | transloco
+                    "
+                    [class.app-action-primary]="
+                      tournament.status === 'planning'
+                    "
+                    [class.app-action-success]="
+                      tournament.status !== 'planning'
+                    "
                     [matTooltip]="advanceTip(tournament)"
-                    class="inline-flex"
+                    mat-icon-button
+                    type="button"
                   >
-                    <button
-                      (click)="advance(tournament)"
-                      [attr.aria-label]="
-                        (tournament.status === 'planning'
-                          ? 'tournaments.actions.start'
-                          : 'tournaments.actions.finish'
-                        ) | transloco
-                      "
-                      [class.app-action-primary]="
+                    <mat-icon
+                      [svgIcon]="
                         tournament.status === 'planning'
+                          ? 'mat:play_circle'
+                          : 'mat:check_circle'
                       "
-                      [class.app-action-success]="
-                        tournament.status !== 'planning'
-                      "
-                      [disabled]="
-                        tournament.status === 'planning' && startBlocked()
-                      "
-                      mat-icon-button
-                      type="button"
-                    >
-                      <mat-icon
-                        [svgIcon]="
-                          tournament.status === 'planning'
-                            ? 'mat:play_circle'
-                            : 'mat:check_circle'
-                        "
-                      />
-                    </button>
-                  </span>
+                    />
+                  </button>
                 }
                 @if (tournament.status === "planning") {
                   <button

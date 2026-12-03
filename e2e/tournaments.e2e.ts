@@ -4,6 +4,7 @@ import {
   gotoApp,
   makeTournaments,
   mockTournamentsApi,
+  mockActivationPlans,
 } from "./support";
 
 /**
@@ -92,6 +93,7 @@ test.describe("tournaments", () => {
     const api = await mockTournamentsApi(page, {
       tournaments: makeTournaments(1),
     });
+    await mockActivationPlans(page);
     await gotoApp(page, "/dashboard/torneos");
 
     await page
@@ -100,7 +102,7 @@ test.describe("tournaments", () => {
       .getByRole("button", { name: "Iniciar torneo" })
       .click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("no se puede deshacer");
+    await expect(dialog).toContainText("no podrás cambiar el plan");
     await dialog.getByRole("button", { name: "Cancelar" }).click();
     await expect(dialog).toBeHidden();
     expect(api.statusChanges).toEqual([]);
@@ -112,10 +114,12 @@ test.describe("tournaments", () => {
       .click();
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "Iniciar" })
+      .getByRole("button", { name: "Iniciar torneo" })
       .click();
     await expect(page.locator("tr[mat-row]").first()).toContainText("En curso");
-    expect(api.statusChanges).toEqual([{ id: 1, status: "in_progress" }]);
+    expect(api.statusChanges).toEqual([
+      { id: 1, status: "in_progress", league_plan_id: 1 },
+    ]);
   });
 
   test("a planned tournament can be deleted after confirming", async ({
@@ -346,6 +350,7 @@ test.describe("tournament start date", () => {
     const message =
       "La fecha de inicio no puede ser anterior a hoy. Actualízala para poder iniciar el torneo.";
     await mockTournamentsApi(page, { tournaments: makeTournaments(1) });
+    await mockActivationPlans(page);
     await page.route(/\/tournaments\/\d+\/status$/, (route) =>
       route.fulfill({ status: 422, json: { code: 422, error: message } }),
     );
@@ -354,7 +359,7 @@ test.describe("tournament start date", () => {
     await page.getByRole("button", { name: "Iniciar torneo" }).click();
     await page
       .getByRole("dialog")
-      .getByRole("button", { name: "Iniciar" })
+      .getByRole("button", { name: "Iniciar torneo" })
       .click();
 
     await expect(page.getByText(message)).toBeVisible();

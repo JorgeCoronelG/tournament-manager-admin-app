@@ -154,10 +154,14 @@ export class TournamentsApi {
   }
 
   /** Only forward: planning → in_progress → finished */
-  setStatus(id: number, status: TournamentStatus) {
+  setStatus(id: number, status: TournamentStatus, leaguePlanId?: number) {
     return this.http.patch<Tournament>(
       this.url(`/${id}/status`),
-      { status },
+      {
+        status,
+        // Only starting a tournament takes a plan of the league
+        ...(leaguePlanId === undefined ? {} : { league_plan_id: leaguePlanId }),
+      },
       this.ownErrors,
     );
   }

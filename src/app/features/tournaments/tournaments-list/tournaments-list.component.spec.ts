@@ -17,6 +17,7 @@ import { CurrentUserService } from "../../../core/user/current-user.service";
 import { ConfirmDialogService } from "../../../shared/confirm-dialog/confirm-dialog.service";
 import { Tournament, TournamentsQuery } from "../tournament.model";
 import { TournamentsApi } from "../tournaments.api";
+import { ActivateTournamentDialogComponent } from "../activate-tournament-dialog/activate-tournament-dialog.component";
 import { TournamentsListComponent } from "./tournaments-list.component";
 
 const tournament = (
@@ -283,21 +284,21 @@ describe("TournamentsListComponent", () => {
     expect(query()).toMatchObject({ page: 0, pageSize: 10 });
   });
 
-  it("starts a planned tournament only after the user confirms", () => {
+  it("starts a planned tournament from the dialog that chooses its plan", () => {
     const { componentInstance: list } = setup();
 
-    confirm.mockReturnValue(of(false));
+    open.mockReturnValue({ afterClosed: () => of(undefined) });
     list.advance(tournament(1));
-    expect(setStatus).not.toHaveBeenCalled();
+    expect(notifySuccess).not.toHaveBeenCalled();
 
-    confirm.mockReturnValue(of(true));
+    open.mockReturnValue({ afterClosed: () => of(true) });
     list.advance(tournament(1));
-    expect(confirm).toHaveBeenCalledWith({
-      key: "tournaments.start",
-      params: { name: "Torneo 1" },
-      tone: "primary",
+    expect(open).toHaveBeenLastCalledWith(ActivateTournamentDialogComponent, {
+      data: tournament(1),
+      width: "520px",
+      maxWidth: "95vw",
     });
-    expect(setStatus).toHaveBeenCalledWith(1, "in_progress");
+    expect(setStatus).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalled();
     expect(notifySuccess).toHaveBeenCalledWith("tournaments.started");
   });
@@ -358,7 +359,7 @@ describe("TournamentsListComponent", () => {
     confirm.mockReturnValue(of(true));
     const { componentInstance: list } = setup();
 
-    list.advance(tournament(1));
+    list.advance(tournament(2, "in_progress"));
 
     expect(notifyFailure).toHaveBeenCalled();
     expect(notifySuccess).not.toHaveBeenCalled();
@@ -374,23 +375,16 @@ describe("TournamentsListComponent", () => {
     expect(notifySuccess).toHaveBeenCalledWith("tournaments.created");
   });
 
-  it("shows the usage when the league has a limit and says so when it has none", () => {
+  it("shows how many places of the league's plans are in use", () => {
     limitsValue = {
-      max_active_tournaments: 3,
+      plans: [],
+      totals: { quantity_total: 3, occupied_total: 2, available_total: 1 },
       usage: { active_tournaments: 2, tournaments: [] },
     };
-    expect(setup().nativeElement.textContent).toContain(
-      "Torneos activos 2 de 3",
-    );
 
-    TestBed.resetTestingModule();
-    limitsValue = {
-      max_active_tournaments: null,
-      usage: { active_tournaments: 2, tournaments: [] },
-    };
-    const text = setup().nativeElement.textContent;
-    expect(text).toContain("Sin límite de torneos activos");
-    expect(text).not.toContain("∞");
+    expect(setup().nativeElement.textContent).toContain(
+      "2 de 3 torneos en uso",
+    );
   });
 
   describe("on phones", () => {
@@ -506,23 +500,17 @@ describe("TournamentsListComponent", () => {
       expect(rowsEl[0].querySelector("app-row-actions")).not.toBeNull();
     });
 
-    it("disables start at the limit and says why inside the menu", async () => {
+    it("keeps start enabled with no room left: its dialog explains it", async () => {
       limitsValue = {
-        max_active_tournaments: 1,
+        plans: [],
+        totals: { quantity_total: 1, occupied_total: 1, available_total: 0 },
         usage: { active_tournaments: 1, tournaments: [] },
       };
-      const fixture = setup(true);
-      const panel = await openMenu(fixture, 0);
+      const panel = await openMenu(setup(true), 0);
       const start =
         panel.querySelectorAll<HTMLButtonElement>("[mat-menu-item]")[1];
 
-      expect(start.disabled).toBe(true);
-      expect(start.getAttribute("aria-disabled")).toBe("true");
-      expect(start.textContent).toContain("Iniciar torneo");
-      expect(start.textContent).toContain(
-        fixture.componentInstance.advanceTip(tournament(1)).trim(),
-      );
-      expect(start.textContent).not.toBe("Iniciar torneo");
+      expect(start.disabled).toBe(false);
     });
 
     it("pages by 10 and hides the page size and first/last buttons", () => {

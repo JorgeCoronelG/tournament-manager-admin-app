@@ -30,6 +30,36 @@
       </div>
     }
 
+    @if (
+      (tournament?.status === "in_progress" ||
+        tournament?.status === "playoffs") &&
+      tournament?.plan_name
+    ) {
+      <div
+        class="mb-2 flex flex-wrap items-center justify-between gap-x-3 rounded bg-hover px-3 py-2 text-sm"
+      >
+        <span class="text-secondary">
+          {{ "leaguePlans.fields.plan" | transloco }}
+        </span>
+        <span class="ml-auto text-right">
+          <span class="font-semibold">{{ tournament?.plan_name }}</span>
+          @if (tournament?.monthly_price; as price) {
+            <span class="text-secondary">
+              ·
+              {{
+                price
+                  | currency
+                    : "MXN"
+                    : "symbol-narrow"
+                    : (price % 1 ? "1.2-2" : "1.0-0")
+              }}
+              {{ "leaguePlans.perMonth" | transloco }}
+            </span>
+          }
+        </span>
+      </div>
+    }
+
     <mat-tab-group [(selectedIndex)]="selectedTab" animationDuration="0ms">
       <mat-tab [label]="'tournaments.form.tabGeneral' | transloco">
         <div class="flex flex-col gap-2 pt-4">

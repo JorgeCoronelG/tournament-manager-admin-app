@@ -1,0 +1,170 @@
+<h2 mat-dialog-title>
+  {{
+    (leaguePlan ? "leaguePlans.form.editTitle" : "leaguePlans.form.newTitle")
+      | transloco
+  }}
+  @if (leaguePlan) {
+    <span class="block text-sm leading-snug text-secondary break-words">
+      {{ leagueName }}
+    </span>
+  }
+</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <!-- The bottom padding holds a hint of two lines: without it the content scrolls -->
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2 max-sm:!pb-4">
+    @if (formError()) {
+      <p class="m-0 mb-2 text-sm text-red-700 dark:text-red-400" role="alert">
+        {{ formError() }}
+      </p>
+    }
+
+    @if (leaguePlan) {
+      <dl
+        class="m-0 mb-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded bg-hover px-3 py-2 text-sm"
+      >
+        <dt class="text-secondary">
+          {{ "leaguePlans.fields.plan" | transloco }}
+        </dt>
+        <dd class="m-0 text-right font-semibold break-words">
+          {{ leaguePlan.plan_name }}
+        </dd>
+        <dt class="text-secondary">
+          {{ "leaguePlans.form.price" | transloco }}
+        </dt>
+        <dd class="m-0 text-right font-semibold">
+          {{
+            leaguePlan.monthly_price
+              | currency
+                : "MXN"
+                : "symbol-narrow"
+                : (leaguePlan.monthly_price % 1 ? "1.2-2" : "1.0-0")
+          }}
+          {{ "leaguePlans.perMonth" | transloco }}
+        </dd>
+        <dt class="text-secondary">
+          {{ "leaguePlans.form.inUse" | transloco }}
+        </dt>
+        <dd class="m-0 text-right">
+          {{
+            "leaguePlans.form.inUseValue"
+              | transloco: { occupied: occupied, quantity: leaguePlan.quantity }
+          }}
+        </dd>
+      </dl>
+    } @else if (plansResource) {
+      <mat-progress-bar
+        [class.invisible]="!plansResource.isLoading()"
+        mode="indeterminate"
+      />
+
+      @if (plansResource.error()) {
+        <div class="mb-2 text-sm" role="alert">
+          <p class="m-0 mb-2 text-secondary">
+            {{ "leaguePlans.form.plansError" | transloco }}
+          </p>
+          <button
+            (click)="plansResource.reload()"
+            mat-stroked-button
+            type="button"
+          >
+            {{ "common.retry" | transloco }}
+          </button>
+        </div>
+      } @else if (!plansResource.isLoading() && plans().length === 0) {
+        <p class="m-0 mb-2 text-sm text-secondary">
+          {{ "leaguePlans.form.noPlans" | transloco }}
+        </p>
+      }
+
+      <mat-form-field>
+        <mat-label>{{ "leaguePlans.fields.plan" | transloco }}</mat-label>
+        <mat-select [formField]="leaguePlanForm.plan_id">
+          <!-- The closed select shows only the name -->
+          <mat-select-trigger>{{ selectedPlan()?.name }}</mat-select-trigger>
+          @for (plan of plans(); track plan.id) {
+            <mat-option [value]="plan.id" class="!py-2">
+              <span class="flex flex-col leading-snug">
+                <span class="font-semibold">{{ plan.name }}</span>
+                <span class="text-xs text-secondary">
+                  {{
+                    "leaguePlans.teamsPerTournament"
+                      | transloco: { count: plan.max_teams }
+                  }}
+                  ·
+                  {{
+                    plan.monthly_price
+                      | currency
+                        : "MXN"
+                        : "symbol-narrow"
+                        : (plan.monthly_price % 1 ? "1.2-2" : "1.0-0")
+                  }}
+                  {{ "leaguePlans.perMonth" | transloco }}
+                </span>
+              </span>
+            </mat-option>
+          }
+        </mat-select>
+        @if (leaguePlanForm.plan_id().errors().length) {
+          <mat-error>{{
+            errorText(leaguePlanForm.plan_id().errors())
+          }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (selectedPlan(); as plan) {
+        <!-- Phones: same space above and below (not over a server error) -->
+        <div
+          [class.max-sm:-mt-6]="!leaguePlanForm.plan_id().errors().length"
+          class="mb-4 flex flex-wrap items-center justify-between gap-x-3 rounded bg-hover px-3 py-2"
+        >
+          <span class="text-sm text-secondary">
+            {{ "leaguePlans.form.agreedPrice" | transloco }}
+          </span>
+          <span class="text-lg font-semibold">
+            {{
+              plan.monthly_price
+                | currency
+                  : "MXN"
+                  : "symbol-narrow"
+                  : (plan.monthly_price % 1 ? "1.2-2" : "1.0-0")
+            }}
+            {{ "leaguePlans.perMonth" | transloco }}
+          </span>
+        </div>
+      }
+    }
+
+    <mat-form-field>
+      <mat-label>{{ "leaguePlans.fields.quantity" | transloco }}</mat-label>
+      <input
+        (input)="leaguePlanForm.quantity().markAsTouched()"
+        [formField]="leaguePlanForm.quantity"
+        autocomplete="off"
+        inputmode="numeric"
+        matInput
+        type="number"
+      />
+      <mat-hint>{{ quantityHint() }}</mat-hint>
+      @if (leaguePlanForm.quantity().errors().length) {
+        <mat-error>{{
+          errorText(leaguePlanForm.quantity().errors())
+        }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="leaguePlanForm().submitting() || unchanged()"
+      color="primary"
+      mat-flat-button
+      type="submit"
+    >
+      {{ (leaguePlan ? "common.save" : "leaguePlans.assign") | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

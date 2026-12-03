@@ -28,7 +28,6 @@ const league = (id: number): League => ({
   },
   status: "active",
   is_active: true,
-  max_active_tournaments: 1,
   created_at: "2026-01-01T00:00:00.000Z",
 });
 
@@ -292,8 +291,8 @@ describe("LeaguesListComponent", () => {
     });
 
     it.each([
-      [true, ["Editar", "Desactivar liga", "Eliminar"]],
-      [false, ["Editar", "Activar liga", "Eliminar"]],
+      [true, ["Editar", "Planes", "Desactivar liga", "Eliminar"]],
+      [false, ["Editar", "Planes", "Activar liga", "Eliminar"]],
     ])(
       "offers the right actions when is_active is %s",
       async (active, items) => {
