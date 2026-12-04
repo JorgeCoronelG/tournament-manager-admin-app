@@ -58,7 +58,13 @@
       <!-- From the third plan on: two cards and a bit of the next one -->
       <app-scroll-fade
         [mask]="true"
-        [maxHeight]="(options()?.length ?? 0) > 2 ? 'max-h-40' : 'max-h-none'"
+        [maxHeight]="
+          (options()?.length ?? 0) > 2
+            ? hasDiscounts()
+              ? 'max-sm:max-h-64 sm:max-h-52'
+              : 'max-h-40'
+            : 'max-h-none'
+        "
         [thin]="true"
       >
         <div
@@ -86,8 +92,13 @@
                 name="leaguePlan"
                 type="radio"
               />
+              @let discount = discounted(plan);
+              <!-- On phones the texts of a discount do not fit next to the name -->
               <span
                 [class.opacity-60]="!fitting"
+                [class.max-sm:flex-col]="!!discount"
+                [class.max-sm:!items-start]="!!discount"
+                [class.max-sm:gap-2]="!!discount"
                 class="flex items-center justify-between gap-3"
               >
                 <span class="block min-w-0">
@@ -102,16 +113,62 @@
                       ) | transloco: { count: plan.available }
                     }}
                   </span>
+                  @if (plan.discount_available && plan.discount) {
+                    <app-discount-chip
+                      [discount]="plan.discount"
+                      class="mt-1 block"
+                    />
+                  }
                 </span>
-                <span class="shrink-0 text-base font-semibold">
-                  {{
-                    plan.monthly_price
-                      | currency
-                        : "MXN"
-                        : "symbol-narrow"
-                        : (plan.monthly_price % 1 ? "1.2-2" : "1.0-0")
-                  }}
-                  {{ "leaguePlans.perMonth" | transloco }}
+                <span
+                  [class.max-sm:text-left]="!!discount"
+                  class="shrink-0 text-right"
+                >
+                  @if (discount?.free) {
+                    <s class="block text-xs text-secondary">
+                      {{
+                        plan.monthly_price
+                          | currency
+                            : "MXN"
+                            : "symbol-narrow"
+                            : digits(plan.monthly_price)
+                      }}
+                      {{ "leaguePlans.perMonth" | transloco }}
+                    </s>
+                    <span class="block text-base font-semibold">
+                      {{ 0 | currency: "MXN" : "symbol-narrow" : "1.0-0" }}
+                      {{ "leaguePlans.perMonth" | transloco }}
+                    </span>
+                    <span class="block text-xs text-secondary">
+                      {{ "leaguePlans.form.freeWholeTournament" | transloco }}
+                    </span>
+                  } @else {
+                    <span class="block text-base font-semibold">
+                      {{
+                        plan.monthly_price
+                          | currency
+                            : "MXN"
+                            : "symbol-narrow"
+                            : digits(plan.monthly_price)
+                      }}
+                      {{ "leaguePlans.perMonth" | transloco }}
+                    </span>
+                    @if (discount) {
+                      <span class="block text-xs text-secondary">
+                        {{
+                          discount.durationKey.key
+                            | transloco: discount.durationKey.params
+                        }}:
+                        {{
+                          discount.price
+                            | currency
+                              : "MXN"
+                              : "symbol-narrow"
+                              : digits(discount.price)
+                        }}
+                      </span>
+                    }
+                  }
                 </span>
               </span>
               @if (!fitting) {

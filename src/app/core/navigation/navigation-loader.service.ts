@@ -61,6 +61,19 @@ const NAVIGATION: NavigationItem[] = [
       },
       {
         type: "dropdown",
+        label: "nav.discounts",
+        icon: "mat:percent",
+        capability: "discounts.manage",
+        children: [
+          {
+            type: "link",
+            label: "nav.manage",
+            route: "/dashboard/descuentos",
+          },
+        ],
+      },
+      {
+        type: "dropdown",
         label: "nav.tournaments",
         icon: "mat:emoji_events",
         capability: "tournaments.manage",

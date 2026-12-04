@@ -56,6 +56,8 @@ export class FieldHelpComponent {
 
   /** Translation key of the explanation */
   readonly key = input.required<string>();
+  /** Values the explanation needs */
+  readonly params = input<Record<string, unknown>>();
 
   protected readonly isMobile = injectIsMobile();
 
@@ -67,6 +69,6 @@ export class FieldHelpComponent {
   protected readonly text = computed(() => {
     this.lang();
 
-    return this.transloco.translate<string>(this.key());
+    return this.transloco.translate<string>(this.key(), this.params());
   });
 }

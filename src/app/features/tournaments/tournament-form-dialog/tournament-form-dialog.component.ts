@@ -1,3 +1,4 @@
+import { discountDuration } from "../../discounts/discount-duration";
 import { CurrencyPipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -122,6 +123,18 @@ export class TournamentFormDialogComponent {
   readonly tournament = inject<Tournament | null>(MAT_DIALOG_DATA, {
     optional: true,
   });
+
+  /** The discount the tournament was activated with; null when it got none */
+  readonly appliedDiscount = this.tournament?.discount_name
+    ? {
+        name: this.tournament.discount_name,
+        percentage: this.tournament.discount_percentage,
+        duration: discountDuration({
+          duration_type: this.tournament.discount_duration_type ?? "months",
+          duration_months: this.tournament.discount_duration_months ?? null,
+        }),
+      }
+    : null;
 
   private readonly tiebreakersError =
     viewChild<ElementRef<HTMLElement>>("tiebreakersError");

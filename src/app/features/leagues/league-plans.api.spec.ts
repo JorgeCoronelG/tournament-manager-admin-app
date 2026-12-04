@@ -39,8 +39,8 @@ describe("LeaguePlansApi", () => {
   });
 
   it("writes under the league's plans, updating only the quantity", () => {
-    api.create(3, { plan_id: 2, quantity: 4 }).subscribe();
-    api.update(3, 7, 5).subscribe();
+    api.create(3, { plan_id: 2, quantity: 4, discount_id: 1 }).subscribe();
+    api.update(3, 7, { quantity: 5, discount_id: null }).subscribe();
     api.remove(3, 7).subscribe();
 
     http.expectOne({ method: "POST", url: "/leagues/3/plans" }).flush({});
@@ -48,7 +48,7 @@ describe("LeaguePlansApi", () => {
       method: "PUT",
       url: "/leagues/3/plans/7",
     });
-    expect(update.request.body).toEqual({ quantity: 5 });
+    expect(update.request.body).toEqual({ quantity: 5, discount_id: null });
     update.flush({});
     http.expectOne({ method: "DELETE", url: "/leagues/3/plans/7" }).flush(null);
   });

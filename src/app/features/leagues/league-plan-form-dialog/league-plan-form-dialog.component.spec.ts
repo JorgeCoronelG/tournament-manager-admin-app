@@ -27,6 +27,7 @@ describe("LeaguePlanFormDialogComponent", () => {
   const update = vi.fn();
   const close = vi.fn();
   const activePlans = vi.fn();
+  const activeDiscounts = vi.fn();
 
   function setup(editing: LeaguePlan | null = null) {
     TestBed.configureTestingModule({
@@ -34,7 +35,7 @@ describe("LeaguePlanFormDialogComponent", () => {
         provideTestI18n(),
         {
           provide: LeaguePlansApi,
-          useValue: { create, update, activePlans },
+          useValue: { create, update, activePlans, activeDiscounts },
         },
         { provide: MatDialogRef, useValue: { close } },
         {
@@ -66,6 +67,10 @@ describe("LeaguePlanFormDialogComponent", () => {
       hasValue: () => true,
       value: signal({ data: [] }),
     });
+    activeDiscounts.mockReset().mockReturnValue({
+      hasValue: () => true,
+      value: signal({ data: [{ id: 4, name: "Otro" }] }),
+    });
   });
 
   it("requires a plan and a whole quantity of at least one", async () => {
@@ -91,11 +96,15 @@ describe("LeaguePlanFormDialogComponent", () => {
 
     await component.save();
 
-    expect(create).toHaveBeenCalledWith(3, { plan_id: 2, quantity: 4 });
+    expect(create).toHaveBeenCalledWith(3, {
+      plan_id: 2,
+      quantity: 4,
+      discount_id: null,
+    });
     expect(close).toHaveBeenCalledWith(leaguePlan);
   });
 
-  it("only changes the quantity, never below the occupied ones", async () => {
+  it("changes the quantity, never below the occupied ones", async () => {
     const component = setup(leaguePlan);
     component.leaguePlanForm.quantity().value.set(1);
 
@@ -109,9 +118,99 @@ describe("LeaguePlanFormDialogComponent", () => {
     component.leaguePlanForm.quantity().value.set(2);
     await component.save();
 
-    expect(update).toHaveBeenCalledWith(3, 7, 2);
+    expect(update).toHaveBeenCalledWith(3, 7, {
+      quantity: 2,
+      discount_id: null,
+    });
     expect(activePlans).not.toHaveBeenCalled();
   });
+
+  it("keeps the agreed discount as an option and warns before restarting its count", async () => {
+    const component = setup({
+      ...leaguePlan,
+      discount: {
+        id: 1,
+        name: "Primer torneo",
+        percentage: 50,
+        duration_type: "months",
+        duration_months: 1,
+      },
+      discount_uses: 1,
+    });
+
+    expect(component.discounts().map(({ id }) => id)).toEqual([1, 4]);
+    expect(component.restartsCount()).toBe(false);
+
+    component.leaguePlanForm.discount_id().value.set(4);
+    expect(component.restartsCount()).toBe(true);
+    await component.save();
+
+    expect(update).toHaveBeenCalledWith(3, 7, { quantity: 5, discount_id: 4 });
+  });
+
+  it("says a new discount applies to the next tournament only with tournaments in use", () => {
+    const component = setup(leaguePlan);
+    expect(component.appliesToNext()).toBe(false);
+
+    component.leaguePlanForm.discount_id().value.set(4);
+    expect(component.appliesToNext()).toBe(true);
+    expect(component.noRoomForNext()).toBe(false);
+
+    component.leaguePlanForm.quantity().value.set(leaguePlan.occupied);
+    expect(component.noRoomForNext()).toBe(true);
+  });
+
+  it("does not say it when no tournament uses the league plan", () => {
+    const component = setup({ ...leaguePlan, occupied: 0, available: 5 });
+    component.leaguePlanForm.discount_id().value.set(4);
+
+    expect(component.appliesToNext()).toBe(false);
+  });
+
+  const agreed = {
+    id: 1,
+    name: "Primer torneo 50%",
+    percentage: 50,
+    duration_type: "months" as const,
+    duration_months: 1,
+  };
+  const NONE = 0;
+  const A = 1;
+  const B = 2;
+
+  // [case, has A, uses, occupied, chosen, notice, no free place]
+  it.each([
+    [1, true, 1, 1, [B], "restart", false],
+    [2, true, 0, 0, [B], null, false],
+    [3, true, 1, 1, [NONE], "removed", false],
+    [4, true, 1, 1, [A], null, false],
+    [5, false, 0, 1, [A], "next", false],
+    [6, false, 0, 2, [A], "next", true],
+    [7, false, 0, 0, [A], null, false],
+    [8, true, 1, 1, [B, A], null, false],
+  ] as const)(
+    "case %i: shows the notice that corresponds to the discount chosen",
+    (_case, hasA, uses, occupied, choices, notice, noRoom) => {
+      const component = setup({
+        ...leaguePlan,
+        quantity: 2,
+        occupied,
+        available: 2 - occupied,
+        discount: hasA ? agreed : null,
+        discount_uses: uses,
+      });
+
+      for (const choice of choices) {
+        component.leaguePlanForm.discount_id().value.set(choice);
+      }
+
+      expect(component.notice()).toBe(notice);
+
+      if (notice === "next") {
+        expect(component.noRoomForNext()).toBe(noRoom);
+      }
+    },
+  );
 
   it("puts a 422 on its field", async () => {
     update.mockReturnValue(failure({ quantity: ["Cantidad no válida."] }));

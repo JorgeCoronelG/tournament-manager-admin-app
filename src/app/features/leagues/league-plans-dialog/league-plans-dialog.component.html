@@ -59,9 +59,13 @@
       [mask]="true"
       [maxHeight]="
         count > 2
-          ? 'max-sm:max-h-60 sm:max-h-84'
+          ? hasDiscounts()
+            ? 'max-sm:max-h-68 sm:max-h-96'
+            : 'max-sm:max-h-60 sm:max-h-84'
           : count === 2
-            ? 'max-sm:max-h-60'
+            ? hasDiscounts()
+              ? 'max-sm:max-h-68'
+              : 'max-sm:max-h-60'
             : 'max-h-none'
       "
       [thin]="true"

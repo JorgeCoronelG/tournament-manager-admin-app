@@ -1,3 +1,4 @@
+import { DiscountDurationType } from "../discounts/discount.model";
 import { PageQuery } from "../../core/http/paginated-resource";
 
 export type TournamentGender = "male" | "female" | "mixed";
@@ -87,6 +88,11 @@ export interface Tournament {
   plan_name?: string | null;
   max_teams?: number | null;
   monthly_price?: number | null;
+  /** The discount it was activated with, if it got one */
+  discount_name?: string | null;
+  discount_percentage?: number | null;
+  discount_duration_type?: DiscountDurationType | null;
+  discount_duration_months?: number | null;
 }
 
 /** Body of POST and PUT /tournaments; the status changes with PATCH /status */

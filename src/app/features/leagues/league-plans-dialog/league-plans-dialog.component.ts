@@ -59,6 +59,10 @@ export class LeaguePlansDialogComponent {
 
   readonly resource = this.api.list(this.league.id);
   readonly leaguePlans = computed(() => resourceValue(this.resource));
+  /** The cards with a discount are taller: the list shows a bit more */
+  readonly hasDiscounts = computed(
+    () => !!this.leaguePlans()?.some((leaguePlan) => leaguePlan.discount),
+  );
 
   /** The "⋮" menu of a card on phones, where the icon buttons do not fit */
   leaguePlanActions(leaguePlan: LeaguePlan): RowAction[] {

@@ -99,12 +99,6 @@
             </th>
             <td *matCellDef="let plan" mat-cell>
               <span class="font-medium">{{ plan.name }}</span>
-              @if (plan.in_use) {
-                <span
-                  class="ml-2 inline-block whitespace-nowrap rounded-full bg-blue-600/10 px-2 py-0.5 text-xs font-medium text-blue-800 dark:text-blue-400"
-                  >{{ "plans.inUse" | transloco }}</span
-                >
-              }
             </td>
           </ng-container>
 
@@ -132,6 +126,46 @@
             </th>
             <td *matCellDef="let plan" mat-cell>
               <app-plan-status-chip [active]="plan.is_active" />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="leagues_count">
+            <th *matHeaderCellDef mat-header-cell>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                {{ "plans.fields.leagues" | transloco }}
+                <app-field-help
+                  class="[&_button]:!flex [&_button]:!size-5 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-4 [&_mat-icon]:!text-base"
+                  key="plans.help.leagues"
+                />
+              </span>
+            </th>
+            <td *matCellDef="let plan" class="whitespace-nowrap" mat-cell>
+              {{
+                (plan.leagues_count === 1
+                  ? "plans.count.leaguesOne"
+                  : "plans.count.leaguesMany"
+                ) | transloco: { count: plan.leagues_count }
+              }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="tournaments_count">
+            <th *matHeaderCellDef mat-header-cell>
+              <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                {{ "plans.fields.tournaments" | transloco }}
+                <app-field-help
+                  class="[&_button]:!flex [&_button]:!size-5 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-4 [&_mat-icon]:!text-base"
+                  key="plans.help.tournaments"
+                />
+              </span>
+            </th>
+            <td *matCellDef="let plan" class="whitespace-nowrap" mat-cell>
+              {{
+                (plan.tournaments_count === 1
+                  ? "plans.count.tournamentsOne"
+                  : "plans.count.tournamentsMany"
+                ) | transloco: { count: plan.tournaments_count }
+              }}
             </td>
           </ng-container>
 

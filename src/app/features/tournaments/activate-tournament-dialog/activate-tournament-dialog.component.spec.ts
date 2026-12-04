@@ -186,4 +186,28 @@ describe("ActivateTournamentDialogComponent", () => {
     expect(close).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalled();
   });
+
+  it("shows the discount only when the tournament would get it", () => {
+    const discount = {
+      id: 1,
+      name: "Primer torneo",
+      percentage: 50,
+      duration_type: "months" as const,
+      duration_months: 1,
+    };
+    const { element } = setup([
+      { ...plan(1), discount, discount_available: true },
+      { ...plan(2), discount, discount_available: false },
+    ]);
+    const [available, used] = Array.from<HTMLElement>(
+      element.querySelectorAll("label"),
+    );
+
+    expect(available.textContent).toContain(
+      "Primer torneo · 50% el primer mes",
+    );
+    expect(available.textContent).toContain("Primer mes: $199.50");
+    expect(used.querySelector("app-discount-chip")).toBeNull();
+    expect(used.textContent).not.toContain("Primer mes:");
+  });
 });

@@ -22,6 +22,8 @@ const plan = (id: number, changes: Partial<Plan> = {}): Plan => ({
   monthly_price: 399,
   is_active: true,
   in_use: false,
+  leagues_count: 0,
+  tournaments_count: 0,
   created_at: "2026-01-01T00:00:00.000Z",
   ...changes,
 });
@@ -88,19 +90,24 @@ describe("PlansListComponent", () => {
     duplicate.mockReturnValue(of(plan(3, { name: "Plan 1 (copia)" })));
     open.mockReturnValue({ afterClosed: () => of(undefined) });
     confirm.mockReturnValue(of(true));
-    rows = signal([plan(1, { in_use: true }), plan(2, { is_active: false })]);
+    rows = signal([
+      plan(1, { in_use: true, leagues_count: 1, tournaments_count: 3 }),
+      plan(2, { is_active: false }),
+    ]);
   });
 
-  it("shows the price in pesos, the status and the in use mark", () => {
+  it("shows the price in pesos, the status and where it is used", () => {
     const [first, second] = Array.from<HTMLElement>(
       setup().nativeElement.querySelectorAll("tr[mat-row]"),
     );
 
     expect(first.textContent).toContain("$399.00");
     expect(first.textContent).toContain("Activo");
-    expect(first.textContent).toContain("En uso");
+    expect(first.textContent).toContain("1 liga");
+    expect(first.textContent).toContain("3 torneos");
     expect(second.textContent).toContain("Inactivo");
-    expect(second.textContent).not.toContain("En uso");
+    expect(second.textContent).toContain("0 ligas");
+    expect(second.textContent).toContain("0 torneos");
   });
 
   it("asks before activating and deactivating", () => {

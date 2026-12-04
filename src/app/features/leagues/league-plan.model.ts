@@ -1,3 +1,5 @@
+import { DiscountTerms } from "../discounts/discount.model";
+
 /** Limits of the backend */
 export const LEAGUE_PLAN_MIN_QUANTITY = 1;
 export const LEAGUE_PLAN_MAX_QUANTITY = 65_535;
@@ -22,10 +24,25 @@ export interface LeaguePlan {
   created_at: string;
   /** Y-m-d it was agreed */
   pactado_at?: string;
+  /** The terms agreed when it was assigned; `id` is the one of the catalog */
+  discount?: LeaguePlanDiscount | null;
+  /** Tournaments that already got the discount */
+  discount_uses?: number;
+  /** The next tournament would still get the discount */
+  discount_available?: boolean;
 }
 
-/** Body of POST /leagues/{id}/plans; an update only sends the quantity */
-export interface NewLeaguePlan {
-  plan_id: number;
+export interface LeaguePlanDiscount extends DiscountTerms {
+  id: number;
+}
+
+/** Body of PUT /leagues/{id}/plans/{id}; a null discount removes it */
+export interface LeaguePlanChanges {
   quantity: number;
+  discount_id: number | null;
+}
+
+/** Body of POST /leagues/{id}/plans */
+export interface NewLeaguePlan extends LeaguePlanChanges {
+  plan_id: number;
 }

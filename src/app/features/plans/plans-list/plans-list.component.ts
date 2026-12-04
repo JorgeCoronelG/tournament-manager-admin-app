@@ -35,6 +35,7 @@ import {
   mobileList,
   mobilePageSize,
 } from "../../../shared/responsive/mobile-list";
+import { FieldHelpComponent } from "../../../shared/field-help/field-help.component";
 import {
   RowAction,
   RowActionsComponent,
@@ -58,6 +59,7 @@ import { PlansApi } from "../plans.api";
     AppPageLayoutContentDirective,
     AppSecondaryToolbarComponent,
     CurrencyPipe,
+    FieldHelpComponent,
     FiltersPanelComponent,
     FiltersToggleComponent,
     FormField,
@@ -90,6 +92,8 @@ export class PlansListComponent {
     "max_teams",
     "monthly_price",
     "status",
+    "leagues_count",
+    "tournaments_count",
   ];
 
   /** Desktop: icon buttons in a sticky last column. Phones: a "⋮" menu as the first one. */

@@ -57,6 +57,17 @@
             </span>
           }
         </span>
+        @if (appliedDiscount; as discount) {
+          <span class="flex w-full flex-wrap justify-between gap-x-3">
+            <span class="text-secondary">
+              {{ "leaguePlans.form.discount" | transloco }}
+            </span>
+            <span class="ml-auto text-right break-words">
+              {{ discount.name }} · {{ discount.percentage }}%
+              {{ discount.duration.key | transloco: discount.duration.params }}
+            </span>
+          </span>
+        }
       </div>
     }
 

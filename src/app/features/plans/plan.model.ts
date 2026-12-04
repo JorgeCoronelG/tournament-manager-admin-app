@@ -19,8 +19,12 @@ export interface Plan {
   /** MXN */
   monthly_price: number;
   is_active: boolean;
-  /** Assigned to some league: its teams limit and price can no longer change */
+  /** Assigned or used by a tournament: its teams limit and price can no longer change */
   in_use: boolean;
+  /** Leagues that have it assigned today */
+  leagues_count: number;
+  /** Tournaments that started with it */
+  tournaments_count: number;
   /** ISO 8601 date */
   created_at: string;
 }
