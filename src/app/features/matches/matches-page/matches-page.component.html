@@ -607,7 +607,7 @@
 
                   @if (match.status === "scheduled" || match.referee) {
                     <span
-                      [class.opacity-60]="!match.referee"
+                      [class.text-secondary]="!match.referee"
                       class="text-xs text-secondary"
                     >
                       {{
@@ -726,7 +726,7 @@
                       }
                       @if (match.status === "scheduled" || match.referee) {
                         <span
-                          [class.opacity-60]="!match.referee"
+                          [class.text-secondary]="!match.referee"
                           class="truncate max-w-full"
                         >
                           {{

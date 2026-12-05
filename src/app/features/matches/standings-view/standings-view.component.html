@@ -166,13 +166,13 @@
             <span class="flex flex-wrap gap-1 empty:hidden sm:contents">
               @if (row.withdrawn) {
                 <span
-                  class="inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-gray-500/10 text-gray-600 dark:text-gray-400"
+                  class="inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-gray-500/10 text-gray-600 dark:text-gray-300"
                   >{{ "matches.standings.withdrawn" | transloco }}</span
                 >
               }
               @if (isTied(group, row)) {
                 <span
-                  class="inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-800 dark:text-amber-400"
+                  class="inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-400"
                   >{{ "matches.standings.tie" | transloco }}</span
                 >
               }
@@ -221,7 +221,7 @@
       <tr
         *matRowDef="let row; columns: columns"
         [class.bg-amber-500/10]="isTied(group, row)"
-        [class.opacity-60]="row.withdrawn"
+        [class.app-muted]="row.withdrawn"
         class="max-sm:!h-11"
         mat-row
       ></tr>

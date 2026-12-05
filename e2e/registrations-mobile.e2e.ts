@@ -144,7 +144,7 @@ for (const viewport of viewports) {
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
 
       // Row 5 (index 4) is withdrawn: dimmed, and no "Dar de baja" in its menu
-      await expect(rows.nth(4).locator("td").nth(1)).toHaveClass(/opacity-60/);
+      await expect(rows.nth(4).locator("td").nth(1)).toHaveClass(/app-muted/);
       await rows.nth(4).getByRole("button", { name: "Acciones" }).click();
       await expect(page.getByRole("menuitem")).toHaveText([
         "Reemplazar equipo",

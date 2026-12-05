@@ -222,7 +222,7 @@
                   </span>
                 } @else if (canProgram(match)) {
                   <mat-icon
-                    class="!size-5 text-primary-600"
+                    class="!size-5 text-primary-600 dark:text-primary-400"
                     svgIcon="mat:calendar_month"
                   />
                 }
@@ -294,7 +294,7 @@
                   <span>{{
                     match.field?.name ?? ("matches.agenda.noField" | transloco)
                   }}</span>
-                  <span [class.opacity-60]="!match.referee" class="text-xs">
+                  <span [class.text-secondary]="!match.referee" class="text-xs">
                     {{
                       match.referee
                         ? ("matches.referee"
@@ -410,7 +410,7 @@
                   </span>
                 } @else if (canProgram(match)) {
                   <span
-                    class="flex size-4 items-center justify-center text-primary-600"
+                    class="flex size-4 items-center justify-center text-primary-600 dark:text-primary-400"
                   >
                     <mat-icon class="!size-4" svgIcon="mat:calendar_month" />
                   </span>
@@ -494,7 +494,7 @@
                 }}
               </td>
               <td
-                [class.opacity-60]="!match.referee"
+                [class.text-secondary]="!match.referee"
                 class="py-3 pr-4 align-top"
               >
                 {{
@@ -583,7 +583,7 @@
       <span class="block truncate text-secondary">
         {{ match.tournament.name }} · {{ match.round_label }}
       </span>
-      <span [class.opacity-60]="!match.referee" class="block truncate">
+      <span [class.text-secondary]="!match.referee" class="block truncate">
         {{
           match.referee
             ? ("matches.referee"
@@ -600,7 +600,7 @@
       </span>
     } @else if (canProgram(match)) {
       <span
-        class="pointer-events-none absolute right-2 top-1.5 flex size-6 items-center justify-center rounded-full text-primary-600"
+        class="pointer-events-none absolute right-2 top-1.5 flex size-6 items-center justify-center rounded-full text-primary-600 dark:text-primary-400"
       >
         <mat-icon class="!size-4" svgIcon="mat:calendar_month" />
       </span>

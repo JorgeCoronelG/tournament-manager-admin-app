@@ -48,7 +48,7 @@ let nextId = 0;
         />
       } @else {
         <mat-icon
-          class="!w-8 !h-8 text-primary-600"
+          class="!w-8 !h-8 text-primary-600 dark:text-primary-400"
           svgIcon="mat:cloud_upload"
         />
       }

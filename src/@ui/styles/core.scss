@@ -3,7 +3,6 @@
 
 // Styles / CSS Variables
 @use "partials/styles/style-dark";
-@use "partials/styles/style-light";
 @use "partials/styles/style-default";
 
 @use "themes";
@@ -15,14 +14,8 @@
 @use "partials/horizontal";
 @use "partials/misc";
 @use "partials/table-actions";
-@use "partials/vertical";
 @use "partials/print";
 @use "partials/plugins/@angular/material/index";
 
-// Layouts
-@use "partials/layouts/layout-apollo";
-@use "partials/layouts/layout-ares";
-@use "partials/layouts/layout-hermes";
-@use "partials/layouts/layout-ikaros";
+// Layout
 @use "partials/layouts/layout-poseidon";
-@use "partials/layouts/layout-zeus";

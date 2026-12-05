@@ -399,7 +399,7 @@
             @if (tournamentForm.tiebreakers().errors().length) {
               <p
                 #tiebreakersError
-                class="m-0 mt-1 text-xs text-red-600"
+                class="m-0 mt-1 text-xs text-red-600 dark:text-red-400"
                 role="alert"
               >
                 {{ errorText(tournamentForm.tiebreakers().errors()) }}

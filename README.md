@@ -34,7 +34,7 @@ Tournament Manager se compone de tres partes:
 ## Stack del panel
 
 - Signals, `OnPush` y detección de cambios **zoneless** (sin `zone.js`); Signal Forms.
-- Seis layouts (vertical/horizontal), modo claro/oscuro, temas de color y preferencias que se guardan en el navegador.
+- Un layout con menú lateral, modo claro/oscuro en el verde de Velto y preferencias que se guardan en el navegador.
 - i18n con Transloco (textos en español), entornos y configuración en runtime, capa HTTP con manejo de errores.
 - Docker (nginx sin privilegios, cabeceras de seguridad, healthcheck), ESLint, Prettier, Vitest, Playwright (e2e, regresión visual y accesibilidad), CI y Dependabot.
 - Autenticación con token Bearer: login, recuperación y activación de cuenta, guards por sesión y por rol/capacidad (`core/auth/`).
@@ -154,7 +154,7 @@ tailwind.config.ts (themes) ──plugin──▶ variables CSS (--app-color-*, 
 
 Cambiar de tema o de esquema en runtime solo intercambia variables CSS.
 
-- **Agregar un tema:** entrada en `themes` y en `availableThemes` de `src/app/app.config.ts`.
+- **Un solo tema:** el verde de Velto (`themes.default`).
 - **Marca:** título en `src/@ui/config/app-configs.ts`, logo/favicon en `src/assets/img/logo/logo.png` y `src/favicon.png`, título en `src/index.html`.
 - **Tailwind 4 con config JS:** se carga con `@config` desde `src/@ui/styles/tailwind.css`, que importa todo **sin `layer()`** a propósito: las utilidades sin capa (junto con `important: ":root"`) son las que ganan a Angular Material. Los SCSS que usan `@apply` o `theme()` llevan `@reference` a ese archivo.
 - **Material 3:** solo `primary` viene de serie; `color="accent"`/`"warn"` se mantienen para botones e iconos (`_button.scss`, `_icon.scss`). Los overrides de tokens (`mat.*-overrides`) van en `body`, no en `:root`.

@@ -44,9 +44,7 @@ export class LayoutComponent {
     () => !this.layoutService.isDesktop(),
   );
   readonly sidenavMode = computed<MatDrawerMode>(() =>
-    !this.layoutService.isDesktop() || this.config().layout === "vertical"
-      ? "over"
-      : "side",
+    this.layoutService.isDesktop() ? "side" : "over",
   );
   readonly sidenavOpen = this.layoutService.sidenavOpen;
 

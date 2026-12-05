@@ -1066,7 +1066,7 @@ export class MatchesPageComponent {
 
     const won = side === "home" ? home > away : away > home;
 
-    return won ? "font-bold" : "font-medium text-gray-400 dark:text-gray-500";
+    return won ? "font-bold" : "font-medium text-secondary";
   }
 
   /** Like `resultClass`, but in a draw the score is the one in bold */

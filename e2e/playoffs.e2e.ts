@@ -845,8 +845,8 @@ test.describe("playoffs", () => {
     await expect(rows.nth(0)).toContainText("Grupo B");
     await expect(rows.nth(0)).toContainText("Clasifica");
     await expect(rows.nth(1)).not.toContainText("Clasifica");
-    await expect(rows.nth(1)).toHaveClass(/opacity-70/);
-    await expect(rows.nth(0)).not.toHaveClass(/opacity-70/);
+    await expect(rows.nth(1)).toHaveClass(/app-muted/);
+    await expect(rows.nth(0)).not.toHaveClass(/app-muted/);
   });
 
   test("tied teams look alike: not highlighted as qualified nor dimmed as out", async ({
@@ -860,10 +860,10 @@ test.describe("playoffs", () => {
     for (const tied of [0, 1]) {
       await expect(rows.nth(tied)).toContainText("Empate");
       await expect(rows.nth(tied)).not.toContainText("Clasifica");
-      await expect(rows.nth(tied)).not.toHaveClass(/opacity-70/);
+      await expect(rows.nth(tied)).not.toHaveClass(/app-muted/);
     }
     // Clearly out of the cut: dimmed, without badges
-    await expect(rows.nth(2)).toHaveClass(/opacity-70/);
+    await expect(rows.nth(2)).toHaveClass(/app-muted/);
     await expect(rows.nth(2)).not.toContainText("Empate");
   });
 
