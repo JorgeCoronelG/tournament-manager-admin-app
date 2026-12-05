@@ -2,6 +2,7 @@ import { LayoutComponent } from "./layouts/layout/layout.component";
 import { AppRoutes } from "@ui/interfaces/app-route.interface";
 import { fieldsRoutes } from "./features/fields/fields.routes";
 import { leaguesRoutes } from "./features/leagues/leagues.routes";
+import { billingRoutes } from "./features/billing/billing.routes";
 import { discountsRoutes } from "./features/discounts/discounts.routes";
 import { plansRoutes } from "./features/plans/plans.routes";
 import { playersRoutes } from "./features/players/players.routes";
@@ -74,6 +75,11 @@ export const appRoutes: AppRoutes = [
         path: "descuentos",
         canActivate: [capabilityGuard("discounts.manage")],
         children: discountsRoutes,
+      },
+      {
+        path: "facturacion",
+        canActivate: [capabilityGuard("billing.view")],
+        children: billingRoutes,
       },
       {
         path: "torneos",

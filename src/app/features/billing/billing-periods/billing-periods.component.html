@@ -1,0 +1,289 @@
+<ng-template #chip let-discount>
+  <span
+    class="inline-block whitespace-nowrap rounded-xl bg-green-600/10 px-2 py-0.5 text-xs font-medium text-green-800 dark:text-green-400"
+  >
+    {{ discount.percentage }}%
+    @if (duration(discount); as text) {
+      {{ text.key | transloco: text.params }}
+    }
+  </span>
+</ng-template>
+
+<ng-template #state let-period>
+  @if (stateOf(period); as tag) {
+    <span
+      [class]="tag.class"
+      class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium"
+    >
+      {{ tag.key | transloco }}
+    </span>
+  }
+</ng-template>
+
+<!-- Desktop and tablet -->
+<app-scroll-fade
+  [mask]="true"
+  [maxHeight]="maxHeight()"
+  [thin]="true"
+  class="max-sm:!hidden"
+>
+  <table
+    (matSortChange)="sortChange.emit($event)"
+    [dataSource]="periods()"
+    class="w-full max-sm:!hidden [&_.mat-mdc-cell]:!px-3 [&_.mat-mdc-header-cell]:!px-3"
+    mat-table
+    matSort
+    [matSortActive]="sort().active"
+    [matSortDirection]="sort().direction"
+  >
+    <ng-container matColumnDef="league">
+      <th
+        *matHeaderCellDef
+        mat-header-cell
+        mat-sort-header
+        [disabled]="!sortable()"
+      >
+        {{ "billing.fields.league" | transloco }}
+      </th>
+      <td *matCellDef="let period" class="min-w-44" mat-cell>
+        {{ period.league.name }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="tournament">
+      <th
+        *matHeaderCellDef
+        mat-header-cell
+        mat-sort-header
+        [disabled]="!sortable()"
+      >
+        {{ "billing.fields.tournament" | transloco }}
+      </th>
+      <td *matCellDef="let period" mat-cell>
+        <span class="font-medium">{{ period.tournament.name }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="plan">
+      <th *matHeaderCellDef class="whitespace-nowrap" mat-header-cell>
+        {{ "billing.fields.plan" | transloco }}
+      </th>
+      <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
+        {{ period.plan_name }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="period">
+      <th
+        *matHeaderCellDef
+        mat-header-cell
+        mat-sort-header
+        [disabled]="!sortable()"
+      >
+        {{ "billing.fields.period" | transloco }}
+      </th>
+      <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
+        <span class="block font-medium">{{
+          "billing.periodNumber" | transloco: { number: period.number }
+        }}</span>
+        <span class="block text-xs text-secondary">
+          {{ date(period.starts_on) }} – {{ date(period.ends_on) }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="list_price">
+      <th
+        *matHeaderCellDef
+        class="whitespace-nowrap !text-right"
+        mat-header-cell
+      >
+        {{ "billing.fields.listPrice" | transloco }}
+      </th>
+      <td
+        *matCellDef="let period"
+        class="whitespace-nowrap !text-right"
+        mat-cell
+      >
+        {{ period.list_price | currency: "MXN" : "symbol-narrow" }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="discount">
+      <th *matHeaderCellDef mat-header-cell>
+        {{ "billing.fields.discount" | transloco }}
+      </th>
+      <td *matCellDef="let period" mat-cell>
+        @if (period.discount; as discount) {
+          <ng-container
+            *ngTemplateOutlet="chip; context: { $implicit: discount }"
+          />
+        } @else {
+          <span class="text-secondary">—</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="amount">
+      <th
+        *matHeaderCellDef
+        class="whitespace-nowrap !text-right"
+        mat-header-cell
+        mat-sort-header
+        [disabled]="!sortable()"
+        arrowPosition="before"
+      >
+        {{ amountKey() | transloco }}
+      </th>
+      <td
+        *matCellDef="let period"
+        class="whitespace-nowrap !text-right"
+        mat-cell
+      >
+        <span class="font-semibold">{{
+          period.amount | currency: "MXN" : "symbol-narrow"
+        }}</span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th
+        *matHeaderCellDef
+        mat-header-cell
+        mat-sort-header
+        [disabled]="!sortable()"
+      >
+        {{ "billing.fields.status" | transloco }}
+      </th>
+      <td *matCellDef="let period" mat-cell>
+        <ng-container
+          *ngTemplateOutlet="state; context: { $implicit: period }"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th *matHeaderCellDef mat-header-cell>
+        <span class="sr-only">{{ "billing.fields.actions" | transloco }}</span>
+      </th>
+      <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
+        <button
+          (click)="open(period)"
+          [attr.aria-label]="'billing.viewTournament' | transloco"
+          [matTooltip]="'billing.viewTournament' | transloco"
+          class="app-action-primary"
+          mat-icon-button
+          type="button"
+        >
+          <mat-icon svgIcon="mat:visibility" />
+        </button>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="columns(); sticky: true" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: columns()" mat-row></tr>
+  </table>
+</app-scroll-fade>
+
+<!-- Phones: one card per period; outside the dialog the whole card opens it -->
+<ul
+  [class.p-3]="withTournament()"
+  class="m-0 flex list-none flex-col gap-3 p-0 sm:hidden"
+>
+  @for (period of periods(); track $index) {
+    <li class="relative rounded-lg border border-divider p-4 text-sm">
+      <div class="mb-3 flex items-start gap-2">
+        <div class="min-w-0 flex-1 break-words">
+          @if (withTournament()) {
+            <span class="block text-base font-semibold leading-snug">{{
+              period.tournament?.name
+            }}</span>
+            <span class="block text-xs text-secondary">{{
+              period.league?.name
+            }}</span>
+          } @else {
+            <span class="block font-semibold">{{
+              "billing.periodNumber" | transloco: { number: period.number }
+            }}</span>
+            <span class="block text-xs text-secondary">
+              {{ date(period.starts_on) }} – {{ date(period.ends_on) }}
+            </span>
+          }
+        </div>
+        <ng-container
+          *ngTemplateOutlet="state; context: { $implicit: period }"
+        />
+        @if (withTournament()) {
+          <!-- Its ::after covers the card, so a tap anywhere opens it -->
+          <button
+            (click)="open(period)"
+            [attr.aria-label]="
+              ('billing.viewTournament' | transloco) +
+              ': ' +
+              period.tournament?.name
+            "
+            class="flex shrink-0 cursor-pointer border-0 bg-transparent p-0 text-secondary after:absolute after:inset-0 after:rounded-lg"
+            type="button"
+          >
+            <mat-icon svgIcon="mat:chevron_right" />
+          </button>
+        }
+      </div>
+
+      <!-- Each row on its own: a long chip does not squeeze the other labels -->
+      <dl class="m-0 flex flex-col gap-1.5 [&_dt]:whitespace-nowrap">
+        @if (withTournament()) {
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
+            <dt class="text-secondary">
+              {{ "billing.fields.plan" | transloco }}
+            </dt>
+            <dd class="m-0 ml-auto text-right font-medium break-words">
+              {{ period.plan_name }}
+            </dd>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
+            <dt class="text-secondary">
+              {{ "billing.fields.period" | transloco }}
+            </dt>
+            <dd class="m-0 ml-auto text-right font-medium">
+              {{
+                "billing.periodNumber" | transloco: { number: period.number }
+              }}
+            </dd>
+            <dd class="m-0 w-full whitespace-nowrap text-right text-secondary">
+              {{ date(period.starts_on) }} – {{ date(period.ends_on) }}
+            </dd>
+          </div>
+        }
+        <div class="flex flex-wrap items-center justify-between gap-x-3">
+          <dt class="text-secondary">
+            {{ "billing.fields.listPrice" | transloco }}
+          </dt>
+          <dd class="m-0 ml-auto text-right font-medium">
+            {{ period.list_price | currency: "MXN" : "symbol-narrow" }}
+          </dd>
+        </div>
+        @if (showDiscount() ? period.discount : null; as discount) {
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
+            <dt class="text-secondary">
+              {{ "billing.fields.discount" | transloco }}
+            </dt>
+            <dd class="m-0 ml-auto text-right">
+              <ng-container
+                *ngTemplateOutlet="chip; context: { $implicit: discount }"
+              />
+            </dd>
+          </div>
+        }
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-3 font-semibold"
+        >
+          <dt>{{ amountKey() | transloco }}</dt>
+          <dd class="m-0 ml-auto text-right">
+            {{ period.amount | currency: "MXN" : "symbol-narrow" }}
+          </dd>
+        </div>
+      </dl>
+    </li>
+  }
+</ul>

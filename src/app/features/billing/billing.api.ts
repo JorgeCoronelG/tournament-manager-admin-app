@@ -1,0 +1,104 @@
+import { HttpContext, httpResource } from "@angular/common/http";
+import { inject, Service, Signal } from "@angular/core";
+import { SKIP_ERROR_NOTIFICATION } from "../../core/http/error.interceptor";
+import { paginatedResource } from "../../core/http/paginated-resource";
+import { SettingsService } from "../../core/settings/settings.service";
+import {
+  BillingLeague,
+  BillingQuery,
+  BillingRow,
+  BillingScope,
+  BillingTournament,
+  MonthlyBilling,
+  TournamentBilling,
+  UpcomingBilling,
+} from "./billing.model";
+
+/** The `league_id` and `tournament_id` params of the chosen filters */
+function scopeParams({
+  leagueId,
+  tournamentId,
+}: BillingScope): Record<string, number> {
+  return {
+    ...(leagueId !== "" ? { league_id: leagueId } : {}),
+    ...(tournamentId !== "" ? { tournament_id: tournamentId } : {}),
+  };
+}
+
+/**
+ * This endpoint takes the order as `sort` and `direction`, not as the `-field`
+ * of the other lists. Nothing for the default order.
+ */
+function sortParams(sort: string): Record<string, string> {
+  if (!sort) {
+    return {};
+  }
+
+  const descending = sort.startsWith("-");
+
+  return {
+    sort: descending ? sort.slice(1) : sort,
+    direction: descending ? "desc" : "asc",
+  };
+}
+
+/** Informative billing (superadmin only; the backend authorizes it) */
+@Service()
+export class BillingApi {
+  private readonly settings = inject(SettingsService);
+
+  /** A page of the periods that start in a month */
+  month(query: Signal<BillingQuery>, ready: () => boolean = () => true) {
+    return paginatedResource<BillingRow, BillingQuery, MonthlyBilling>(
+      () => (ready() ? this.settings.authApi("/billing") : undefined),
+      query,
+      (filters) => ({
+        month: filters.month,
+        ...scopeParams(filters),
+        ...(filters.status !== "" ? { status: filters.status } : {}),
+        ...sortParams(filters.sort),
+      }),
+    );
+  }
+
+  /** The next charge of every active tournament, all at once */
+  upcoming(scope: Signal<BillingScope>, ready: () => boolean = () => true) {
+    return httpResource<UpcomingBilling>(() =>
+      ready()
+        ? {
+            url: this.settings.authApi("/billing/upcoming"),
+            params: scopeParams(scope()),
+          }
+        : undefined,
+    );
+  }
+
+  /** The tournaments of a league that have billing; waits for a league */
+  tournaments(leagueId: Signal<number | "">) {
+    return httpResource<BillingTournament[]>(() => {
+      const id = leagueId();
+
+      return id === ""
+        ? undefined
+        : {
+            url: this.settings.authApi("/billing/tournaments"),
+            params: { league_id: id },
+          };
+    });
+  }
+
+  /** Every period of a tournament. The dialog reports its own failure. */
+  tournament(id: number) {
+    return httpResource<TournamentBilling>(() => ({
+      url: this.settings.authApi(`/tournaments/${id}/billing`),
+      context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+    }));
+  }
+
+  /** The leagues with something to bill, inactive ones too */
+  leagues() {
+    return httpResource<BillingLeague[]>(() => ({
+      url: this.settings.authApi("/billing/leagues"),
+    }));
+  }
+}

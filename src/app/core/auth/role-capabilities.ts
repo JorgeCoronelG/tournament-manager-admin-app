@@ -5,6 +5,7 @@ export const CAPABILITIES = [
   "leagues.manage",
   "plans.manage",
   "discounts.manage",
+  "billing.view",
   "leagues.select",
   "tournaments.manage",
   "teams.manage",

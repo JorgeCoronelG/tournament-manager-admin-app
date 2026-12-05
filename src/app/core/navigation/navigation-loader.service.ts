@@ -74,6 +74,25 @@ const NAVIGATION: NavigationItem[] = [
       },
       {
         type: "dropdown",
+        label: "nav.billing",
+        icon: "mat:receipt_long",
+        capability: "billing.view",
+        children: [
+          {
+            type: "link",
+            label: "nav.manage",
+            route: "/dashboard/facturacion",
+            routerLinkActiveOptions: { exact: true },
+          },
+          {
+            type: "link",
+            label: "nav.upcoming",
+            route: "/dashboard/facturacion/proximos",
+          },
+        ],
+      },
+      {
+        type: "dropdown",
         label: "nav.tournaments",
         icon: "mat:emoji_events",
         capability: "tournaments.manage",

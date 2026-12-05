@@ -48,7 +48,9 @@
     "rosters": "Plantillas",
     "players": "Jugadores",
     "list": "Listado",
-    "discounts": "Descuentos"
+    "discounts": "Descuentos",
+    "billing": "Facturación",
+    "upcoming": "Próximos cobros"
   },
   "dashboard": {
     "title": "Panel",
@@ -2032,5 +2034,62 @@
       "plans": "Planes asignados que hoy tienen este descuento.",
       "tournaments": "Torneos que han usado este descuento en total, aunque su porcentaje haya cambiado después."
     }
+  },
+  "billing": {
+    "title": "Facturación",
+    "allLeagues": "Todas las ligas",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "notice": "Se muestran los periodos que inician en este mes. Los importes son informativos.",
+    "empty": "No hay periodos de facturación en {{month}}.",
+    "error": "No pudimos cargar la facturación.",
+    "viewTournament": "Ver torneo",
+    "periodNumber": "Periodo {{number}}",
+    "summary": {
+      "total": "Total a facturar del mes",
+      "discounts": "Descuentos",
+      "subtotal": "Subtotal"
+    },
+    "fields": {
+      "league": "Liga",
+      "tournament": "Torneo",
+      "plan": "Plan",
+      "period": "Periodo",
+      "listPrice": "Precio de lista",
+      "discount": "Descuento",
+      "amount": "Importe final",
+      "status": "Estado",
+      "actions": "Acciones",
+      "expectedAmount": "Importe esperado",
+      "month": "Mes"
+    },
+    "status": {
+      "started": "Iniciado",
+      "upcoming": "Por iniciar"
+    },
+    "detail": {
+      "title": "Facturación del torneo",
+      "startedCount": "Periodos iniciados",
+      "totalToDate": "Total a la fecha",
+      "next": "Próxima facturación",
+      "finished": "Torneo finalizado",
+      "planPrice": "{{plan}} · {{price}} / mes"
+    },
+    "allTournaments": "Todos los torneos",
+    "paymentStatus": {
+      "pending": "Pendiente",
+      "paid": "Pagado",
+      "no_charge": "Sin cobro"
+    },
+    "upcoming": {
+      "title": "Próximos cobros",
+      "total": "Total esperado",
+      "count": "Torneos con próximo cobro",
+      "notice": "Se muestra el siguiente periodo de cada torneo activo. Si el torneo finaliza antes de que inicie ese periodo, no se cobra.",
+      "empty": "No hay cobros próximos."
+    },
+    "inactive": "(inactiva)",
+    "noActivePlans": "{{name}} no tiene planes activos. Mostrando todas las ligas.",
+    "allStatuses": "Todos los estados"
   }
 }

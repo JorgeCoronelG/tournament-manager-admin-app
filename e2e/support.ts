@@ -3143,3 +3143,230 @@ export async function mockDiscountsApi(
 
   return api;
 }
+
+export interface MockBillingPeriod {
+  number: number;
+  starts_on: string;
+  ends_on: string;
+  list_price: number;
+  discount: { name: string; percentage: number } | null;
+  discount_amount: number;
+  amount: number;
+  status: "started" | "upcoming";
+  payment_status: "pending" | "paid" | "no_charge" | null;
+}
+
+export interface MockBillingRow extends MockBillingPeriod {
+  league: { id: number; name: string };
+  tournament: { id: number; name: string; status: string };
+  plan_name: string;
+}
+
+export function makeBillingPeriod(
+  number: number,
+  changes: Partial<MockBillingPeriod> = {},
+): MockBillingPeriod {
+  return {
+    number,
+    starts_on: "2026-09-03",
+    ends_on: "2026-10-02",
+    list_price: 399,
+    discount: null,
+    discount_amount: 0,
+    amount: 399,
+    status: "started",
+    payment_status: "pending",
+    ...changes,
+  };
+}
+
+const HALF = {
+  discount: { name: "Primer torneo", percentage: 50 },
+  discount_amount: 199.5,
+  amount: 199.5,
+};
+
+export function makeBillingRow(
+  id: number,
+  changes: Partial<MockBillingPeriod> = {},
+  league = id,
+): MockBillingRow {
+  return {
+    ...makeBillingPeriod(1, changes),
+    league: { id: league, name: `Liga 0${league}` },
+    tournament: {
+      id,
+      name: `Torneo ${String(id).padStart(2, "0")}`,
+      status: "in_progress",
+    },
+    plan_name: "Hasta 16 equipos",
+  };
+}
+
+/** September 2026 (the frozen month): one row with a discount, one free */
+export function makeBillingRows(): MockBillingRow[] {
+  return [
+    makeBillingRow(1, HALF),
+    makeBillingRow(2, {
+      number: 3,
+      discount: { name: "Piloto gratis", percentage: 100 },
+      discount_amount: 399,
+      amount: 0,
+      payment_status: "no_charge",
+    }),
+  ];
+}
+
+/**
+ * Stubs the billing: `months` holds the rows of each Y-m (paginated like the
+ * backend) and `upcoming` the next charges. Tournament 1 has a discount and a
+ * next period; the others finished.
+ */
+export async function mockBillingApi(
+  page: Page,
+  {
+    months = {},
+    upcoming = [],
+    leagues,
+  }: {
+    months?: Record<string, MockBillingRow[]>;
+    upcoming?: MockBillingRow[];
+    /** Options of the league filter; by default, those of the rows */
+    leagues?: { id: number; name: string; is_active: boolean }[];
+  } = {},
+): Promise<{ queries: URLSearchParams[] }> {
+  const api = { queries: [] as URLSearchParams[] };
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const filtered = (rows: MockBillingRow[], query: URLSearchParams) =>
+    rows.filter(
+      (row) =>
+        (!query.get("league_id") ||
+          row.league.id === Number(query.get("league_id"))) &&
+        (!query.get("tournament_id") ||
+          row.tournament.id === Number(query.get("tournament_id"))),
+    );
+  const everyRow = [...Object.values(months).flat(), ...upcoming];
+
+  await page.route(/\/billing\/leagues$/, (route) => {
+    const options = new Map(
+      everyRow.map((row) => [
+        row.league.id,
+        { ...row.league, is_active: true },
+      ]),
+    );
+
+    return route.fulfill({ json: leagues ?? [...options.values()] });
+  });
+
+  await page.route(/\/billing\/tournaments\?.*$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const options = new Map(
+      filtered(everyRow, query).map((row) => [
+        row.tournament.id,
+        row.tournament,
+      ]),
+    );
+
+    return route.fulfill({ json: [...options.values()] });
+  });
+
+  await page.route(/\/billing\/upcoming(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    api.queries.push(query);
+    const data = filtered(upcoming, query);
+
+    return route.fulfill({
+      json: {
+        data,
+        totals: {
+          total_amount: sum(data.map((row) => row.amount)),
+          count: data.length,
+        },
+      },
+    });
+  });
+
+  await page.route(/\/tournaments\/\d+\/billing$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    const finished = id !== 1;
+
+    return route.fulfill({
+      json: {
+        plan_name: "Hasta 16 equipos",
+        monthly_price: 399,
+        discount: finished
+          ? null
+          : {
+              name: "Primer torneo",
+              percentage: 50,
+              duration_type: "months",
+              duration_months: 1,
+            },
+        started_count: finished ? 2 : 1,
+        total_amount_to_date: finished ? 798 : 199.5,
+        next_period: finished ? null : { starts_on: "2026-10-03", amount: 399 },
+        periods: finished
+          ? [makeBillingPeriod(1), makeBillingPeriod(2)]
+          : [
+              makeBillingPeriod(1, HALF),
+              makeBillingPeriod(2, {
+                status: "upcoming",
+                payment_status: null,
+                starts_on: "2026-10-03",
+                ends_on: "2026-11-02",
+              }),
+            ],
+      },
+    });
+  });
+
+  await page.route(/(?<!\/tournaments\/\d+)\/billing(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    api.queries.push(query);
+    const all = filtered(months[query.get("month") ?? ""] ?? [], query).filter(
+      (row) =>
+        !query.get("status") || row.payment_status === query.get("status"),
+    );
+    const current = Number(query.get("page") ?? 1);
+    const perPage = Number(query.get("per_page") ?? 5);
+    const sortValue: Record<string, (row: MockBillingRow) => string | number> =
+      {
+        league: (row) => row.league.name,
+        tournament: (row) => row.tournament.name,
+        period: (row) => row.starts_on,
+        amount: (row) => row.amount,
+        status: (row) => row.payment_status ?? "",
+      };
+    const value = sortValue[query.get("sort") ?? ""];
+    const sign = query.get("direction") === "desc" ? -1 : 1;
+    const ordered = value
+      ? [...all].sort((a, b) =>
+          value(a) < value(b) ? -sign : value(a) > value(b) ? sign : 0,
+        )
+      : all;
+    const data = ordered.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        month: query.get("month"),
+        data,
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(all.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: all.length,
+        },
+        totals: {
+          total_amount: sum(all.map((row) => row.amount)),
+          total_list_price: sum(all.map((row) => row.list_price)),
+          total_discount: sum(all.map((row) => row.discount_amount)),
+          count: all.length,
+        },
+      },
+    });
+  });
+
+  return api;
+}
