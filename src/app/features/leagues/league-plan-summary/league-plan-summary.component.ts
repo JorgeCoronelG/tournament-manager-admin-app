@@ -17,13 +17,13 @@ import { LeaguePlan } from "../league-plan.model";
     @let plan = leaguePlan();
     <span class="block min-w-0 max-sm:flex-1">
       <span class="block font-semibold break-words">{{ plan.plan_name }}</span>
-      <span class="block text-xs text-secondary">
-        {{
-          "leaguePlans.teamsPerTournament"
-            | transloco: { count: plan.max_teams }
-        }}
-      </span>
-      @if (plan.discount; as discount) {
+      @let cap =
+        (forOwner() ? "myPlans.upToTeams" : "leaguePlans.teamsPerTournament")
+          | transloco: { count: plan.max_teams };
+      @if (!sameText(plan.plan_name, cap)) {
+        <span class="block text-xs text-secondary">{{ cap }}</span>
+      }
+      @if (forOwner() ? null : plan.discount; as discount) {
         <span class="mt-1 block">
           <app-discount-chip
             [discount]="discount"
@@ -53,19 +53,28 @@ import { LeaguePlan } from "../league-plan.model";
           {{ "leaguePlans.perMonth" | transloco }}
         </span>
       </span>
-      <span class="block text-xs text-secondary">
-        {{
-          "leaguePlans.agreedOn"
-            | transloco
-              : {
-                  date:
-                    (plan.pactado_at ?? plan.created_at | date: "dd/MM/yyyy"),
-                }
-        }}
-      </span>
+      @if (!forOwner()) {
+        <span class="block text-xs text-secondary">
+          {{
+            "leaguePlans.agreedOn"
+              | transloco
+                : {
+                    date:
+                      (plan.pactado_at ?? plan.created_at | date: "dd/MM/yyyy"),
+                  }
+          }}
+        </span>
+      }
     </span>
   `,
 })
 export class LeaguePlanSummaryComponent {
   readonly leaguePlan = input.required<LeaguePlan>();
+  /** Without the date it was agreed nor the discount, told apart by "Mis planes" */
+  readonly forOwner = input(false);
+
+  /** A plan named after its teams limit does not say it twice */
+  sameText(name: string, cap: string): boolean {
+    return name.trim().toLowerCase() === cap.toLowerCase();
+  }
 }

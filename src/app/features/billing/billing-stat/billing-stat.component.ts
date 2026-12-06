@@ -31,6 +31,13 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
         class="block break-words text-2xl font-semibold"
         >{{ value() }}</span
       >
+      @if (detail(); as text) {
+        <span
+          [class.max-sm:text-end]="inline()"
+          class="block w-full text-sm text-secondary"
+          >{{ text }}</span
+        >
+      }
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +57,8 @@ import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 export class BillingStatComponent {
   readonly label = input.required<string>();
   readonly value = input.required<string | number | null>();
+  /** A line under the figure */
+  readonly detail = input<string | null>(null);
   /** Marks the figure that matters most */
   readonly highlighted = input(false);
   /** The amount is money not charged: shown in green */

@@ -80,7 +80,10 @@
         mat-sort-header
         [disabled]="!sortable()"
       >
-        {{ "billing.fields.period" | transloco }}
+        {{
+          (forLeague() ? "billing.fields.nextPeriod" : "billing.fields.period")
+            | transloco
+        }}
       </th>
       <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
         <span class="block font-medium">{{
@@ -198,9 +201,11 @@
             <span class="block text-base font-semibold leading-snug">{{
               period.tournament?.name
             }}</span>
-            <span class="block text-xs text-secondary">{{
-              period.league?.name
-            }}</span>
+            @if (period.league; as league) {
+              <span class="block text-xs text-secondary">{{
+                league.name
+              }}</span>
+            }
           } @else {
             <span class="block font-semibold">{{
               "billing.periodNumber" | transloco: { number: period.number }
@@ -213,7 +218,7 @@
         <ng-container
           *ngTemplateOutlet="state; context: { $implicit: period }"
         />
-        @if (withTournament()) {
+        @if (openable()) {
           <!-- Its ::after covers the card, so a tap anywhere opens it -->
           <button
             (click)="open(period)"
@@ -243,7 +248,12 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-x-3">
             <dt class="text-secondary">
-              {{ "billing.fields.period" | transloco }}
+              {{
+                (forLeague()
+                  ? "billing.fields.nextPeriod"
+                  : "billing.fields.period"
+                ) | transloco
+              }}
             </dt>
             <dd class="m-0 ml-auto text-right font-medium">
               {{
@@ -263,6 +273,14 @@
             {{ period.list_price | currency: "MXN" : "symbol-narrow" }}
           </dd>
         </div>
+        @if (forLeague() && !period.discount) {
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
+            <dt class="text-secondary">
+              {{ "billing.fields.discount" | transloco }}
+            </dt>
+            <dd class="m-0 ml-auto text-secondary">—</dd>
+          </div>
+        }
         @if (showDiscount() ? period.discount : null; as discount) {
           <div class="flex flex-wrap items-center justify-between gap-x-3">
             <dt class="text-secondary">

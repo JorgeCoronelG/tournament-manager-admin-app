@@ -1,0 +1,55 @@
+<app-secondary-toolbar [current]="'myPlans.title' | transloco">
+  <app-breadcrumbs [crumbs]="crumbs()" [homeLabel]="'nav.home' | transloco" />
+</app-secondary-toolbar>
+
+<app-page-layout>
+  <app-page-layout-content>
+    @if (!leagueContext.activeLeague()) {
+      <app-league-required />
+    } @else {
+      <section aria-labelledby="my-plans-heading">
+        <h2 class="mt-0 mb-3 text-lg font-semibold" id="my-plans-heading">
+          {{ "myPlans.assigned" | transloco }}
+        </h2>
+        <mat-progress-bar
+          [class.invisible]="!plansResource.isLoading()"
+          mode="indeterminate"
+        />
+
+        @if (plansResource.error()) {
+          <div class="py-8 px-6 text-center" role="alert">
+            <p class="text-secondary mb-4">
+              {{ "myPlans.plansError" | transloco }}
+            </p>
+            <button
+              (click)="plansResource.reload()"
+              mat-stroked-button
+              type="button"
+            >
+              {{ "common.retry" | transloco }}
+            </button>
+          </div>
+        } @else if (plans()?.length === 0) {
+          <app-empty-state
+            [message]="'myPlans.empty' | transloco"
+            [title]="'myPlans.emptyTitle' | transloco"
+            icon="mat:sell"
+          />
+        } @else {
+          <ul
+            class="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
+          >
+            @for (plan of plans(); track plan.id) {
+              <li class="grid">
+                <app-my-plan-card [leaguePlan]="plan" />
+              </li>
+            }
+          </ul>
+          @if (plans()?.length) {
+            <app-next-charge-card class="mt-6" />
+          }
+        }
+      </section>
+    }
+  </app-page-layout-content>
+</app-page-layout>

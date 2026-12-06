@@ -50,7 +50,34 @@
     "list": "Listado",
     "discounts": "Descuentos",
     "billing": "Facturación",
-    "upcoming": "Próximos cobros"
+    "upcoming": "Próximos cobros",
+    "myPlans": "Mis planes"
+  },
+  "myPlans": {
+    "title": "Mis planes",
+    "assigned": "Planes asignados",
+    "assignedOn": "Asignado el {{date}}",
+    "nextCharge": "Próximo cobro estimado",
+    "chargedOne": "{{count}} torneo con cobro · al cierre del periodo en curso",
+    "chargedMany": "{{count}} torneos con cobro · al cierre del periodo en curso",
+    "seeUpcoming": "Ver próximos cobros",
+    "upToTeams": "Hasta {{count}} equipos",
+    "discountApplied": "Aplicado en {{used}} de {{quantity}} torneos",
+    "noDiscount": "Sin descuento",
+    "emptyTitle": "Aún no tienes planes asignados",
+    "empty": "Para iniciar torneos necesitas un plan. Contacta al administrador de Velto para que te asigne uno.",
+    "plansError": "No pudimos cargar tus planes."
+  },
+  "myBilling": {
+    "support": "Lo que se cobrará en el siguiente periodo de cada torneo activo",
+    "notice": "Importes informativos. El siguiente cobro solo aplica si el torneo sigue activo en esa fecha; si lo finalizas antes, no se cobra ese periodo.",
+    "noPlans": "Sin un plan no hay cobros que mostrar. Contacta al administrador de Velto para que te asigne uno.",
+    "chargedOf": "{{charged}} de {{total}} torneos con cobro",
+    "chargedOfOne": "{{charged}} de {{total}} torneo con cobro",
+    "noChargesTitle": "No hay cobros próximos",
+    "noCharges": "Cuando inicies un torneo con uno de tus planes, aquí verás lo que se cobrará en su siguiente periodo.",
+    "goTournaments": "Ir a Torneos",
+    "error": "No pudimos cargar los próximos cobros."
   },
   "dashboard": {
     "title": "Panel",
@@ -2060,6 +2087,7 @@
       "amount": "Importe final",
       "status": "Estado",
       "actions": "Acciones",
+      "nextPeriod": "Siguiente periodo",
       "expectedAmount": "Importe esperado",
       "month": "Mes"
     },

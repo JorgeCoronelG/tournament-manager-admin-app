@@ -36,10 +36,12 @@ export type BillingPeriodItem = Omit<
   > & { plan_name: string | null };
 
 /**
- * `month` shows the payment status, `upcoming` the expected amount and
- * `tournament` (the dialog) whether each period started
+ * `month` shows the payment status, `upcoming` the expected amount,
+ * `tournament` (the dialog) whether each period started and `league` the next
+ * charges as the league admin reads them: nothing to open, no payments
  */
-export type BillingPeriodsVariant = "month" | "upcoming" | "tournament";
+export type BillingPeriodsVariant =
+  "month" | "upcoming" | "tournament" | "league";
 
 /**
  * Billing periods: a table, or one card each on phones. Outside the dialog
@@ -85,6 +87,11 @@ export class BillingPeriodsComponent {
   }
 
   readonly withTournament = computed(() => this.variant() !== "tournament");
+  readonly forLeague = computed(() => this.variant() === "league");
+  /** The superadmin's lists open the billing of the tournament */
+  readonly openable = computed(
+    () => this.withTournament() && !this.forLeague(),
+  );
   readonly amountKey = computed(() =>
     this.variant() === "upcoming"
       ? "billing.fields.expectedAmount"
@@ -104,13 +111,14 @@ export class BillingPeriodsComponent {
   );
 
   readonly columns = computed(() => [
-    ...(this.withTournament() ? ["league", "tournament", "plan"] : []),
+    ...(this.openable() ? ["league"] : []),
+    ...(this.withTournament() ? ["tournament", "plan"] : []),
     "period",
     "list_price",
     ...(this.showDiscount() ? ["discount"] : []),
     "amount",
-    ...(this.variant() === "upcoming" ? [] : ["status"]),
-    ...(this.withTournament() ? ["actions"] : []),
+    ...(this.variant() === "upcoming" || this.forLeague() ? [] : ["status"]),
+    ...(this.openable() ? ["actions"] : []),
   ]);
 
   /** From four periods on, the dialog's table scrolls inside its own box */
@@ -122,7 +130,7 @@ export class BillingPeriodsComponent {
 
   /** The chip of a period: its payment in a month, its start in the dialog */
   stateOf(period: BillingPeriodItem): { key: string; class: string } | null {
-    if (this.variant() === "upcoming") {
+    if (this.variant() === "upcoming" || this.forLeague()) {
       return null;
     }
 

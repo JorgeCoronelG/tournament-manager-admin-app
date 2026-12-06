@@ -53,14 +53,14 @@ describe("UpcomingPageComponent", () => {
     expect(component.total()).toBe(7);
     expect(component.rows()).toHaveLength(5);
 
-    component.changePage({ pageIndex: 1, pageSize: 5, length: 7 });
+    component.changePage({ pageIndex: 1, pageSize: 5 });
 
     expect(component.rows().map((row) => row.number)).toEqual([6, 7]);
   });
 
   it("goes back to the first page when a filter changes", () => {
     const component = setup();
-    component.changePage({ pageIndex: 1, pageSize: 5, length: 7 });
+    component.changePage({ pageIndex: 1, pageSize: 5 });
 
     component.scope.leagueField().value.set(2);
 

@@ -6,6 +6,8 @@ export const CAPABILITIES = [
   "plans.manage",
   "discounts.manage",
   "billing.view",
+  "myPlans.view",
+  "myBilling.view",
   "leagues.select",
   "tournaments.manage",
   "teams.manage",
@@ -20,14 +22,25 @@ export const CAPABILITIES = [
 
 export type Capability = (typeof CAPABILITIES)[number];
 
+/** The league admin's views of its own account, never for a superadmin */
+const LEAGUE_ADMIN_ONLY: readonly Capability[] = [
+  "myPlans.view",
+  "myBilling.view",
+];
+
 /**
  * What each role can do in the web panel. The menu and the route guards read
  * from here. It only drives the UI: the backend authorizes every endpoint.
  */
 export const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
-  superadmin: CAPABILITIES,
+  // The superadmin has the whole plans and billing instead of those views
+  superadmin: CAPABILITIES.filter(
+    (capability) => !LEAGUE_ADMIN_ONLY.includes(capability),
+  ),
   league_admin: [
     "leagues.select",
+    "myPlans.view",
+    "myBilling.view",
     "tournaments.manage",
     "teams.manage",
     "registrations.manage",
@@ -47,5 +60,14 @@ export const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
 export function capabilitiesFor(
   roles: readonly Role[],
 ): ReadonlySet<Capability> {
-  return new Set(roles.flatMap((role) => ROLE_CAPABILITIES[role]));
+  const capabilities = new Set(
+    roles.flatMap((role) => ROLE_CAPABILITIES[role]),
+  );
+
+  // Also for a superadmin who administers a league
+  if (roles.includes("superadmin")) {
+    LEAGUE_ADMIN_ONLY.forEach((capability) => capabilities.delete(capability));
+  }
+
+  return capabilities;
 }

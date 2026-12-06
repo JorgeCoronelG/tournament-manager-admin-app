@@ -63,6 +63,9 @@ describe("NavigationLoaderService", () => {
     expect(labels(signInAs("league_admin").items())).toEqual([
       "nav.main",
       "nav.dashboard",
+      "nav.myPlans",
+      "nav.billing",
+      "nav.upcoming",
       "nav.tournaments",
       "nav.manage",
       "nav.registrations",

@@ -92,6 +92,26 @@ const NAVIGATION: NavigationItem[] = [
         ],
       },
       {
+        type: "link",
+        label: "nav.myPlans",
+        route: "/dashboard/mis-planes",
+        icon: "mat:sell",
+        capability: "myPlans.view",
+      },
+      {
+        type: "dropdown",
+        label: "nav.billing",
+        icon: "mat:receipt_long",
+        capability: "myBilling.view",
+        children: [
+          {
+            type: "link",
+            label: "nav.upcoming",
+            route: "/dashboard/mi-facturacion/proximos-cobros",
+          },
+        ],
+      },
+      {
         type: "dropdown",
         label: "nav.tournaments",
         icon: "mat:emoji_events",

@@ -8,6 +8,7 @@ export const screens = {
   md: "960px",
   lg: "1280px",
   xl: "1440px",
+  "2xl": "1920px",
 } as const;
 
 export type Screen = keyof typeof screens;

@@ -23,6 +23,7 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { LeaguePlanSummaryComponent } from "../league-plan-summary/league-plan-summary.component";
+import { LeaguePlanUsageComponent } from "../league-plan-usage/league-plan-usage.component";
 import { League } from "../league.model";
 import { LeaguePlan } from "../league-plan.model";
 import {
@@ -38,6 +39,7 @@ import { LeaguePlansApi } from "../league-plans.api";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LeaguePlanSummaryComponent,
+    LeaguePlanUsageComponent,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,

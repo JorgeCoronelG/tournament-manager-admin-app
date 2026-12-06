@@ -1,0 +1,110 @@
+<app-secondary-toolbar [current]="'billing.title' | transloco">
+  <app-breadcrumbs [crumbs]="crumbs()" [homeLabel]="'nav.home' | transloco" />
+</app-secondary-toolbar>
+
+<app-page-layout>
+  <app-page-layout-content>
+    @if (!leagueContext.activeLeague()) {
+      <app-league-required />
+    } @else {
+      <p class="mt-0 mb-3">
+        {{ "myBilling.support" | transloco }}
+        <!-- Phones: the note goes in a menu, so the page leaves room to the data -->
+        @if (isMobile() && !noPlans()) {
+          <app-field-help
+            class="align-middle [&_button]:!flex [&_button]:!size-6 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-5 [&_mat-icon]:!text-xl"
+            key="myBilling.notice"
+          />
+        }
+      </p>
+
+      @if (noPlans()) {
+        <app-empty-state
+          [message]="'myBilling.noPlans' | transloco"
+          [title]="'myPlans.emptyTitle' | transloco"
+          icon="mat:sell"
+        />
+      } @else {
+        @if (!isMobile()) {
+          <p class="mt-0 mb-3 flex items-start gap-2 text-sm text-secondary">
+            <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+            <span>{{ "myBilling.notice" | transloco }}</span>
+          </p>
+        }
+
+        @if (!resource.error() && charges()?.length === 0) {
+          <app-empty-state
+            [message]="'myBilling.noCharges' | transloco"
+            [title]="'myBilling.noChargesTitle' | transloco"
+            icon="mat:emoji_events"
+          >
+            <a
+              class="app-action-success"
+              mat-stroked-button
+              routerLink="/dashboard/torneos"
+            >
+              {{ "myBilling.goTournaments" | transloco }}
+              <mat-icon iconPositionEnd svgIcon="mat:arrow_forward" />
+            </a>
+          </app-empty-state>
+        } @else {
+          @if (!resource.error() && charges()?.length !== 0) {
+            @let counts = chargedCount();
+            <app-billing-stat
+              [detail]="
+                (counts.total === 1
+                  ? 'myBilling.chargedOfOne'
+                  : 'myBilling.chargedOf'
+                ) | transloco: counts
+              "
+              [inline]="true"
+              [label]="'billing.upcoming.total' | transloco"
+              [value]="
+                totals()?.total_amount | currency: 'MXN' : 'symbol-narrow'
+              "
+              class="mb-3 sm:max-w-xs"
+            />
+          }
+
+          <div class="app-table-card bg-foreground rounded shadow">
+            <mat-progress-bar
+              [class.invisible]="!resource.isLoading()"
+              mode="indeterminate"
+            />
+
+            <div class="app-table-scroll">
+              @if (rows().length) {
+                <app-billing-periods [periods]="rows()" variant="league" />
+              }
+            </div>
+
+            @if (resource.error()) {
+              <div class="py-8 px-6 text-center" role="alert">
+                <p class="text-secondary mb-4">
+                  {{ "myBilling.error" | transloco }}
+                </p>
+                <button
+                  (click)="resource.reload()"
+                  mat-stroked-button
+                  type="button"
+                >
+                  {{ "common.retry" | transloco }}
+                </button>
+              </div>
+            }
+
+            <mat-paginator
+              (page)="changePage($event)"
+              [hidePageSize]="isMobile()"
+              [length]="total()"
+              [pageIndex]="paging().page"
+              [pageSizeOptions]="[5, 10, 25]"
+              [pageSize]="paging().pageSize"
+              [showFirstLastButtons]="!isMobile()"
+            />
+          </div>
+        }
+      }
+    }
+  </app-page-layout-content>
+</app-page-layout>

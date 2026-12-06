@@ -87,48 +87,10 @@
             </app-league-plan-summary>
 
             <div class="mt-3 flex items-center gap-2">
-              <div class="min-w-0 flex-1">
-                <div
-                  class="mb-1 flex flex-wrap justify-between gap-x-2 text-sm"
-                >
-                  <span class="max-sm:hidden">
-                    {{
-                      "leaguePlans.inUse"
-                        | transloco
-                          : {
-                              occupied: leaguePlan.occupied,
-                              quantity: leaguePlan.quantity,
-                            }
-                    }}
-                  </span>
-                  <span class="sm:hidden">
-                    {{
-                      "leaguePlans.inUseShort"
-                        | transloco
-                          : {
-                              occupied: leaguePlan.occupied,
-                              quantity: leaguePlan.quantity,
-                            }
-                    }}
-                  </span>
-                  <span
-                    class="font-medium text-primary-600 dark:text-primary-400"
-                  >
-                    {{
-                      (leaguePlan.available === 1
-                        ? "leaguePlans.availableOne"
-                        : "leaguePlans.availableMany"
-                      ) | transloco: { count: leaguePlan.available }
-                    }}
-                  </span>
-                </div>
-                <mat-progress-bar
-                  [attr.aria-label]="leaguePlan.plan_name"
-                  [value]="(leaguePlan.occupied / leaguePlan.quantity) * 100"
-                  class="rounded-full dark:[--mat-progress-bar-track-color:theme(colors.gray.500)]"
-                  mode="determinate"
-                />
-              </div>
+              <app-league-plan-usage
+                [leaguePlan]="leaguePlan"
+                class="min-w-0 flex-1"
+              />
               <button
                 (click)="openForm(leaguePlan)"
                 [attr.aria-label]="'leaguePlans.edit' | transloco"

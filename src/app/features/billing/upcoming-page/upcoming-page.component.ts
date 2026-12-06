@@ -4,12 +4,11 @@ import {
   Component,
   computed,
   inject,
-  linkedSignal,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
-import { MatPaginatorModule, PageEvent } from "@angular/material/paginator";
+import { MatPaginatorModule } from "@angular/material/paginator";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { AppBreadcrumbsComponent } from "@ui/components/app-breadcrumbs/app-breadcrumbs.component";
@@ -17,6 +16,7 @@ import { AppPageLayoutContentDirective } from "@ui/components/app-page-layout/ap
 import { AppPageLayoutComponent } from "@ui/components/app-page-layout/app-page-layout.component";
 import { AppSecondaryToolbarComponent } from "@ui/components/app-secondary-toolbar/app-secondary-toolbar.component";
 import { resourceValue } from "../../../core/http/resource-value";
+import { localPaging } from "../../../shared/list-state/local-paging";
 import { injectIsMobile } from "../../../shared/responsive/is-mobile";
 import { billingFilters } from "../billing-filters/billing-filters";
 import { BillingFiltersComponent } from "../billing-filters/billing-filters.component";
@@ -70,34 +70,17 @@ export class UpcomingPageComponent {
   private readonly upcoming = computed(() => resourceValue(this.resource));
   readonly totals = computed(() => this.upcoming()?.totals);
   private readonly charges = computed(() => this.upcoming()?.data ?? []);
-  readonly total = computed(() => this.charges().length);
-
-  // Another filter starts again from the first page, keeping the size
-  readonly paging = linkedSignal<
-    BillingScope,
-    { page: number; pageSize: number }
-  >({
-    source: this.filters,
-    computation: (_, previous) => ({
-      page: 0,
-      pageSize: previous?.value.pageSize ?? 5,
-    }),
-  });
-
-  readonly rows = computed(() => {
-    const { page, pageSize } = this.paging();
-
-    return this.charges().slice(page * pageSize, (page + 1) * pageSize);
-  });
+  // Another filter starts again from the first page
+  private readonly list = localPaging(this.charges, this.filters);
+  readonly paging = this.list.paging;
+  readonly rows = this.list.rows;
+  readonly total = this.list.total;
+  readonly changePage = this.list.changePage;
 
   readonly crumbs = computed(() => [
     this.transloco.translate("nav.billing"),
     this.transloco.translate("nav.upcoming"),
   ]);
-
-  changePage({ pageIndex, pageSize }: PageEvent): void {
-    this.paging.set({ page: pageIndex, pageSize });
-  }
 
   openTournament(row: UpcomingCharge): void {
     openTournamentBilling(this.dialog, row);

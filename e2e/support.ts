@@ -12,7 +12,7 @@ export async function freezeTime(page: Page): Promise<void> {
  * `GET /user` (see `AuthSessionService`). There is no auth backend in the e2e
  * stack, so we seed a fake token and stub that request instead.
  */
-async function mockSession(page: Page): Promise<void> {
+async function mockSession(page: Page, role: string): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem("app.auth.token", "e2e-fake-token");
   });
@@ -27,7 +27,7 @@ async function mockSession(page: Page): Promise<void> {
         last_name: "",
         email: "e2e@example.com",
         photo_url: "",
-        roles: [{ id: 1, code: "superadmin", name: "" }],
+        roles: [{ id: 1, code: role, name: "" }],
       },
     }),
   );
@@ -59,6 +59,8 @@ async function mockMyLeagues(
 export interface GotoOptions {
   /** Leagues of the user; with several (or none) no league is active by itself */
   leagues?: { id: number; name: string }[];
+  /** Role of the signed-in user */
+  role?: "superadmin" | "league_admin";
 }
 
 /** Waits for the splash screen to disappear and, for pages inside the layout, for it to be ready */
@@ -95,10 +97,13 @@ async function mockDashboardSummary(page: Page): Promise<void> {
 export async function gotoApp(
   page: Page,
   path = "/dashboard",
-  { leagues = [{ id: 1, name: "Liga de prueba" }] }: GotoOptions = {},
+  {
+    leagues = [{ id: 1, name: "Liga de prueba" }],
+    role = "superadmin",
+  }: GotoOptions = {},
 ): Promise<void> {
   if (path.startsWith("/dashboard")) {
-    await mockSession(page);
+    await mockSession(page, role);
     await mockMyLeagues(page, leagues);
     await mockDashboardSummary(page);
     await mockLeagueLimits(page);
@@ -3369,4 +3374,71 @@ export async function mockBillingApi(
   });
 
   return api;
+}
+
+export interface MockLeagueCharge {
+  tournament: { id: number; name: string };
+  plan_name: string;
+  max_teams: number;
+  number: number;
+  starts_on: string;
+  ends_on: string;
+  list_price: number;
+  discount_name: string | null;
+  discount_percentage: number | null;
+  discount_duration_type: "whole_tournament" | "months" | null;
+  discount_duration_months: number | null;
+  discount_amount: number;
+  amount: number;
+}
+
+export function makeLeagueCharge(
+  id: number,
+  percentage: number | null = null,
+  duration: { type: "whole_tournament" | "months"; months?: number } = {
+    type: "whole_tournament",
+  },
+): MockLeagueCharge {
+  const saved = percentage === null ? 0 : (399 * percentage) / 100;
+
+  return {
+    tournament: { id, name: `Torneo 0${id}` },
+    plan_name: "Hasta 16 equipos",
+    max_teams: 16,
+    number: 2,
+    starts_on: "2026-10-03",
+    ends_on: "2026-11-02",
+    list_price: 399,
+    discount_name: percentage === null ? null : "Primer torneo",
+    discount_percentage: percentage,
+    discount_duration_type: percentage === null ? null : duration.type,
+    discount_duration_months:
+      percentage === null || duration.type === "whole_tournament"
+        ? null
+        : (duration.months ?? 1),
+    discount_amount: saved,
+    amount: 399 - saved,
+  };
+}
+
+/** The plans and next charges of the league, as its administrator reads them */
+export async function mockMyPlansApi(
+  page: Page,
+  {
+    plans = [],
+    charges = [],
+  }: { plans?: MockLeaguePlan[]; charges?: MockLeagueCharge[] } = {},
+): Promise<void> {
+  await mockLeaguePlansApi(page, { leaguePlans: plans });
+  await page.route(/\/leagues\/\d+\/billing\/upcoming$/, (route) =>
+    route.fulfill({
+      json: {
+        data: charges,
+        totals: {
+          total_amount: charges.reduce((sum, c) => sum + c.amount, 0),
+          count: charges.length,
+        },
+      },
+    }),
+  );
 }
