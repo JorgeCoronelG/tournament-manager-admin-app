@@ -28,7 +28,12 @@ import { injectIsMobile } from "../../../shared/responsive/is-mobile";
 import { monthLabel, monthOf, shiftMonth } from "../billing-dates";
 import { billingFilters } from "../billing-filters/billing-filters";
 import { BillingFiltersComponent } from "../billing-filters/billing-filters.component";
-import { BillingPeriodsComponent } from "../billing-periods/billing-periods.component";
+import { openBillingAdjustment } from "../billing-adjustment-dialog/billing-adjustment-dialog.component";
+import { reloadOnBillingChange } from "../billing-changes";
+import {
+  BillingPeriodItem,
+  BillingPeriodsComponent,
+} from "../billing-periods/billing-periods.component";
 import { BillingStatComponent } from "../billing-stat/billing-stat.component";
 import { BillingApi } from "../billing.api";
 import {
@@ -103,6 +108,9 @@ export class BillingPageComponent {
   readonly sort = this.list.sort;
 
   constructor() {
+    // An adjustment changes the rows and the totals of the month
+    reloadOnBillingChange(this.resource);
+
     // Phones show cards, without headers to order or to clear the order: they
     // use the default one, also after turning a screen that had one chosen
     effect(() => {
@@ -138,6 +146,20 @@ export class BillingPageComponent {
 
   moveMonth(offset: number): void {
     this.month.update((month) => shiftMonth(month, offset));
+  }
+
+  adjustPeriod(period: BillingPeriodItem): void {
+    const { id, tournament, league } = period;
+
+    if (id === undefined || !tournament) {
+      return;
+    }
+
+    openBillingAdjustment(this.dialog, {
+      tournament,
+      leagueName: league?.name ?? "",
+      period: { ...period, id, adjustment: period.adjustment ?? null },
+    });
   }
 
   openTournament(row: UpcomingCharge): void {

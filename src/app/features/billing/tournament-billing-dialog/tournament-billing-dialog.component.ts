@@ -6,7 +6,11 @@ import {
   inject,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
-import { MAT_DIALOG_DATA, MatDialogModule } from "@angular/material/dialog";
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+} from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { TranslocoPipe } from "@jsverse/transloco";
@@ -14,7 +18,12 @@ import { resourceValue } from "../../../core/http/resource-value";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
 import { discountDuration } from "../../discounts/discount-duration";
 import { billingDate } from "../billing-dates";
-import { BillingPeriodsComponent } from "../billing-periods/billing-periods.component";
+import { openBillingAdjustment } from "../billing-adjustment-dialog/billing-adjustment-dialog.component";
+import { reloadOnBillingChange } from "../billing-changes";
+import {
+  BillingPeriodItem,
+  BillingPeriodsComponent,
+} from "../billing-periods/billing-periods.component";
 import { UpcomingCharge } from "../billing.model";
 import { BillingApi } from "../billing.api";
 
@@ -34,6 +43,7 @@ import { BillingApi } from "../billing.api";
   ],
 })
 export class TournamentBillingDialogComponent {
+  private readonly dialog = inject(MatDialog);
   private readonly snackbar = inject(SnackbarService);
 
   /** Names the tournament and its league, which the detail does not return */
@@ -57,17 +67,40 @@ export class TournamentBillingDialogComponent {
     return discount ? discountDuration(discount) : null;
   });
 
+  constructor() {
+    // An adjustment changes the periods and what they add up to
+    reloadOnBillingChange(this.resource);
+  }
+
+  adjustPeriod(period: BillingPeriodItem): void {
+    if (period.id === undefined) {
+      return;
+    }
+
+    openBillingAdjustment(this.dialog, {
+      tournament: this.row.tournament,
+      leagueName: this.row.league.name ?? "",
+      period: {
+        ...period,
+        id: period.id,
+        adjustment: period.adjustment ?? null,
+      },
+    });
+  }
+
   readonly periods = computed(() => {
     const billing = this.billing();
 
     return (
       billing?.periods.map((period) => ({
         ...period,
-        // The discount of the tournament says how long each one lasts
-        discount: period.discount && {
-          ...billing.discount,
-          ...period.discount,
-        },
+        // The discount of the tournament says how long each one lasts; a
+        // manual adjustment lasts only its period
+        discount:
+          period.discount &&
+          (period.adjustment
+            ? period.discount
+            : { ...billing.discount, ...period.discount }),
         plan_name: billing.plan_name,
       })) ?? []
     );

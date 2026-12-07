@@ -104,6 +104,23 @@ describe("BillingPageComponent", () => {
     });
   });
 
+  it("opens the adjustment of a saved period", () => {
+    open.mockClear();
+
+    setup().adjustPeriod({
+      id: 31,
+      number: 1,
+      tournament: { id: 7, name: "Torneo 07" },
+      league: { id: 1, name: "Liga 01" },
+    } as never);
+
+    expect(open.mock.calls[0][1].data).toMatchObject({
+      tournament: { id: 7 },
+      leagueName: "Liga 01",
+      period: { id: 31, adjustment: null },
+    });
+  });
+
   it("opens the billing of the row's tournament", () => {
     const row = { tournament: { id: 7 } } as never;
 

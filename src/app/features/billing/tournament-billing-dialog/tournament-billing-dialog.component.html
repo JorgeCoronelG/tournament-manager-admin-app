@@ -94,7 +94,11 @@
       </div>
     </div>
 
-    <app-billing-periods [periods]="periods()" class="overflow-x-auto" />
+    <app-billing-periods
+      (adjust)="adjustPeriod($event)"
+      [periods]="periods()"
+      class="overflow-x-auto"
+    />
   }
 </mat-dialog-content>
 

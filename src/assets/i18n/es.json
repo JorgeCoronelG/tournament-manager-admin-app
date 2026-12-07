@@ -2116,6 +2116,42 @@
       "notice": "Se muestra el siguiente periodo de cada torneo activo. Si el torneo finaliza antes de que inicie ese periodo, no se cobra.",
       "empty": "No hay cobros próximos."
     },
+    "adjustment": {
+      "action": "Ajustar descuento",
+      "title": "Ajustar descuento del periodo",
+      "current": "Descuento actual",
+      "planDiscount": "Descuento del plan",
+      "currentAdjustment": "Ajuste actual",
+      "none": "Sin descuento",
+      "chip": "{{percentage}}% · Manual",
+      "reasonLine": "Motivo: {{reason}}",
+      "percentage": "Porcentaje de descuento",
+      "reason": "Motivo del ajuste",
+      "range": "Escribe un porcentaje de 0 a 100.",
+      "decimals": "Usa como máximo 2 decimales.",
+      "previewDiscount": "Descuento",
+      "previewAmount": "Importe final",
+      "noCharge": "El periodo quedará sin cobro.",
+      "listPrice": "Se cobrará el precio de lista.",
+      "adjustedBy": "Ajustado por {{name}} · {{date}}",
+      "unknownUser": "un usuario desconocido",
+      "infoTitle": "Solo aplica a este periodo.",
+      "info": "Queda registrado con tu usuario y la fecha.",
+      "zeroWarning": "El periodo quedará en $0.00 y no generará cobro.",
+      "removeAction": "Quitar ajuste",
+      "remove": {
+        "title": "¿Quitar el ajuste?",
+        "message": "El periodo volverá a su precio sin ajuste: el importe final pasará de <strong>{{from}}</strong> a <strong>{{to}}</strong>.",
+        "confirm": "Quitar ajuste"
+      },
+      "removeToPlan": {
+        "title": "¿Quitar el ajuste?",
+        "message": "El periodo volverá al descuento del plan (<mark>{{discount}}</mark>): el importe final pasará de <strong>{{from}}</strong> a <strong>{{to}}</strong>.",
+        "confirm": "Quitar ajuste"
+      },
+      "saved": "Descuento ajustado.",
+      "removed": "Ajuste quitado."
+    },
     "inactive": "(inactiva)",
     "noActivePlans": "{{name}} no tiene planes activos. Mostrando todas las ligas.",
     "allStatuses": "Todos los estados"

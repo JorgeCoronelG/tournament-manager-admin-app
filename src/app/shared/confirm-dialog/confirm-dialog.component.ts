@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MAT_DIALOG_DATA, MatDialogModule } from "@angular/material/dialog";
+import { MatIconModule } from "@angular/material/icon";
 import { TranslocoPipe } from "@jsverse/transloco";
 
 export interface ConfirmDialogData {
@@ -11,19 +12,31 @@ export interface ConfirmDialogData {
   tone?: "danger" | "primary";
   /** Cancel button with an outline instead of plain text */
   cancelOutlined?: boolean;
+  /** A consequence to notice, in an amber box under the message */
+  warning?: string;
 }
 
 /** Closes with `true` when confirmed, `undefined` otherwise */
 @Component({
   selector: "app-confirm-dialog",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatDialogModule, TranslocoPipe],
+  imports: [MatButtonModule, MatDialogModule, MatIconModule, TranslocoPipe],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content
       [innerHTML]="data.message"
-      class="whitespace-pre-line break-words [&_small]:mt-2 [&_small]:block [&_small]:text-sm [&_small]:text-secondary"
+      class="whitespace-pre-line break-words [&_small]:mt-2 [&_small]:block [&_small]:text-sm [&_small]:text-secondary [&_mark]:whitespace-nowrap [&_mark]:bg-transparent [&_mark]:font-normal [&_mark]:text-green-700 dark:[&_mark]:text-green-400"
     />
+    @if (data.warning) {
+      <div class="px-6 pb-2 pt-4">
+        <p
+          class="m-0 flex items-center gap-3 rounded bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-400"
+        >
+          <mat-icon class="shrink-0 !size-5 !text-xl" svgIcon="mat:warning" />
+          <span>{{ data.warning }}</span>
+        </p>
+      </div>
+    }
     <mat-dialog-actions align="end">
       @if (data.cancelOutlined) {
         <button

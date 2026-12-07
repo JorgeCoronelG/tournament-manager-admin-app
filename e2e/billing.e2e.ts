@@ -30,12 +30,14 @@ async function open(
     upcoming = rows,
     leagues = TWO_LEAGUES,
     options,
+    paidBehind,
   }: {
     path?: string;
     rows?: MockBillingRow[];
     upcoming?: MockBillingRow[];
     leagues?: { id: number; name: string }[];
     options?: { id: number; name: string; is_active: boolean }[];
+    paidBehind?: number[];
   } = {},
 ) {
   await freezeTime(page);
@@ -45,6 +47,7 @@ async function open(
     months: { "2026-09": rows },
     upcoming,
     leagues: options,
+    paidBehind,
   });
   await gotoApp(page, `/dashboard/facturacion${path}`, { leagues });
 
@@ -376,7 +379,7 @@ test.describe("billing on a 360x640 phone", () => {
       await expect(cards).toHaveCount(2);
 
       // The whole card opens the tournament
-      await cards.first().click();
+      await cards.first().click({ position: { x: 20, y: 20 } });
       await expect(page.getByRole("dialog")).toContainText("Torneo 01");
       await page.getByRole("button", { name: "Cerrar" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -404,4 +407,262 @@ test.describe("billing on a 360x640 phone", () => {
       ).toBe(0);
     });
   }
+});
+
+test.describe("manual adjustment of a period", () => {
+  /** Pending with the plan's 50%, free, and one already paid */
+  const ROWS = [
+    ...makeBillingRows(),
+    makeBillingRow(3, { payment_status: "paid" }),
+  ];
+  const adjust = (page: Page) =>
+    page.getByRole("button", { name: "Ajustar descuento" });
+  const percentage = (page: Page) => page.getByLabel("Porcentaje de descuento");
+  const reason = (page: Page) => page.getByLabel("Motivo del ajuste");
+  const save = (page: Page) =>
+    page.getByRole("dialog").getByRole("button", { name: "Guardar" });
+  const fill = async (page: Page, value: string, why = "Cortesía del club") => {
+    await percentage(page).fill(value);
+    await reason(page).fill(why);
+  };
+
+  test("offers the action only for the periods that are not paid", async ({
+    page,
+  }) => {
+    await open(page, { rows: ROWS });
+
+    await expect(rowsOf(page)).toHaveCount(3);
+    await expect(adjust(page)).toHaveCount(2);
+    await expect(
+      rowsOf(page).nth(2).getByRole("button", { name: "Ajustar descuento" }),
+    ).toHaveCount(0);
+  });
+
+  test("does not offer it in the upcoming charges", async ({ page }) => {
+    await open(page, { path: "/proximos", rows: ROWS });
+
+    await expect(adjust(page)).toHaveCount(0);
+  });
+
+  test("validates the percentage and the reason", async ({ page }) => {
+    await open(page, { rows: ROWS });
+    await adjust(page).first().click();
+    const dialog = page.getByRole("dialog");
+
+    await expect(dialog).toContainText("Torneo 01 · Liga 01");
+    await expect(dialog).toContainText("Precio de lista");
+    await expect(dialog).toContainText("$399.00");
+    await expect(dialog).toContainText(/Descuento actual\s*50%/);
+    await expect(save(page)).toBeDisabled();
+    await expect(percentage(page)).toHaveAttribute("required", "");
+    await expect(reason(page)).toHaveAttribute("required", "");
+
+    await fill(page, "101");
+    await expect(dialog).toContainText("Escribe un porcentaje de 0 a 100.");
+    await expect(save(page)).toBeDisabled();
+
+    await fill(page, "12.345");
+    await expect(dialog).toContainText("Usa como máximo 2 decimales.");
+
+    await fill(page, "10", "abc");
+    await expect(dialog).toContainText("Debe tener al menos 5 caracteres");
+    await expect(save(page)).toBeDisabled();
+
+    await fill(page, "10", "Cortesía");
+    await expect(save(page)).toBeEnabled();
+    await expect(dialog).toContainText("8/500");
+  });
+
+  test("previews the amounts and says what the percentage does", async ({
+    page,
+  }) => {
+    await open(page, { rows: ROWS });
+    await adjust(page).first().click();
+    const preview = page.getByTestId("preview");
+    const dialog = page.getByRole("dialog");
+
+    await percentage(page).fill("25");
+    await expect(preview).toContainText(/Descuento\s*−\$99\.75/);
+    await expect(preview).toContainText(/Importe final\s*\$299\.25/);
+    await expect(page.getByTestId("info")).toContainText(
+      /Solo aplica a este periodo\.\s*Queda registrado con tu usuario y la fecha\./,
+    );
+
+    await percentage(page).fill("100");
+    await expect(preview).toContainText(/Importe final\s*\$0\.00/);
+    await expect(dialog).toContainText("El periodo quedará sin cobro.");
+
+    await percentage(page).fill("0");
+    await expect(preview).toContainText(/Importe final\s*\$399\.00/);
+    await expect(dialog).toContainText("Se cobrará el precio de lista.");
+  });
+
+  test("saves, shows the manual chip and updates the totals", async ({
+    page,
+  }) => {
+    const api = await open(page, { rows: ROWS });
+    const stats = page.locator("app-billing-stat");
+    await expect(stats.nth(2)).toContainText("$598.50");
+
+    await adjust(page).first().click();
+    await fill(page, "25", "  Cortesía del club  ");
+    await save(page).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("Descuento ajustado.")).toBeVisible();
+    expect(api.adjustments).toEqual([
+      {
+        tournamentId: 1,
+        periodId: 11,
+        body: { percentage: 25, reason: "Cortesía del club" },
+      },
+    ]);
+    await expect(rowsOf(page).first()).toContainText("25% · Manual");
+    // The reason is told in the dialogs, not in the table
+    await expect(rowsOf(page).first()).not.toContainText("Cortesía del club");
+    await expect(stats.nth(2)).toContainText("$698.25");
+  });
+
+  test("edits an adjusted period and says who adjusted it", async ({
+    page,
+  }) => {
+    const api = await open(page, { rows: ROWS });
+    await adjust(page).first().click();
+    await fill(page, "25");
+    await save(page).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await adjust(page).first().click();
+    const dialog = page.getByRole("dialog");
+    await expect(percentage(page)).toHaveValue("25");
+    await expect(reason(page)).toHaveValue("Cortesía del club");
+    await expect(dialog).toContainText("Ajustado por Ada Lovelace");
+    await expect(dialog).toContainText(/Descuento del plan\s*50%/);
+    await expect(dialog).toContainText(/Ajuste actual\s*25% · Manual/);
+    await expect(save(page)).toBeDisabled();
+
+    await percentage(page).fill("0");
+    await save(page).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(rowsOf(page).first()).toContainText("0% · Manual");
+    expect(api.adjustments).toHaveLength(2);
+  });
+
+  test("removes the adjustment after confirming", async ({ page }) => {
+    const api = await open(page, { rows: ROWS });
+    await adjust(page).first().click();
+    await fill(page, "25");
+    await save(page).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+
+    await adjust(page).first().click();
+    await page
+      .getByRole("dialog", { name: /Ajustar descuento del periodo/ })
+      .getByRole("button", { name: "Quitar ajuste" })
+      .click();
+    const confirm = page.getByRole("dialog", { name: "¿Quitar el ajuste?" });
+    await expect(confirm).toContainText("volverá al descuento del plan");
+    await expect(confirm).toContainText("de $299.25 a $199.50");
+
+    // Cancelling keeps it
+    await confirm.getByRole("button", { name: "Cancelar" }).click();
+    expect(api.removed).toHaveLength(0);
+
+    await page
+      .getByRole("dialog", { name: /Ajustar descuento del periodo/ })
+      .getByRole("button", { name: "Quitar ajuste" })
+      .click();
+    await page
+      .getByRole("dialog", { name: "¿Quitar el ajuste?" })
+      .getByRole("button", { name: "Quitar ajuste" })
+      .click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("Ajuste quitado.")).toBeVisible();
+    expect(api.removed).toEqual([{ tournamentId: 1, periodId: 11 }]);
+    await expect(rowsOf(page).first()).not.toContainText("· Manual");
+    await expect(rowsOf(page).first()).toContainText("50%");
+  });
+
+  test("keeps the dialog open when the period was paid meanwhile", async ({
+    page,
+  }) => {
+    await open(page, { rows: ROWS, paidBehind: [11] });
+    await adjust(page).first().click();
+    await fill(page, "25");
+    await save(page).click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Este periodo ya está pagado");
+    await expect(save(page)).toBeVisible();
+    await expect(page.getByText("Descuento ajustado.")).toHaveCount(0);
+  });
+
+  test("adjusts from the detail of the tournament, which reads it again", async ({
+    page,
+  }) => {
+    await open(page, { rows: ROWS });
+    await page.getByRole("button", { name: "Ver torneo" }).first().click();
+    const detail = page.getByRole("dialog", {
+      name: /Facturación del torneo/,
+    });
+
+    // The period still to start is not saved, so it cannot be adjusted
+    await expect(
+      detail.getByRole("button", { name: "Ajustar descuento" }),
+    ).toHaveCount(1);
+    await detail.getByRole("button", { name: "Ajustar descuento" }).click();
+    await fill(page, "25");
+    await page
+      .getByRole("dialog", { name: /Ajustar descuento del periodo/ })
+      .getByRole("button", { name: "Guardar" })
+      .click();
+
+    await expect(page.getByText("Descuento ajustado.")).toBeVisible();
+    await expect(detail).toContainText("25% · Manual");
+    // Here the reason is visible as text
+    await expect(detail).toContainText("Motivo: Cortesía del club");
+    // And the month behind it was read again
+    await detail.getByRole("button", { name: "Cerrar" }).last().click();
+    await expect(rowsOf(page).first()).toContainText("25% · Manual");
+  });
+
+  test.describe("on a 360x640 phone", () => {
+    test.use({ viewport: { width: 360, height: 640 } });
+
+    test("adjusts from a card with a button that says what it does", async ({
+      page,
+    }) => {
+      await open(page, { rows: ROWS });
+      const cards = page.locator("app-billing-periods li");
+      await expect(cards).toHaveCount(3);
+      await expect(
+        cards.nth(2).getByRole("button", { name: "Ajustar descuento" }),
+      ).toHaveCount(0);
+
+      await expect(
+        cards.first().getByRole("button", { name: "Ajustar descuento" }),
+      ).toContainText("Ajustar descuento");
+      await cards
+        .first()
+        .getByRole("button", { name: "Ajustar descuento" })
+        .click();
+      // It is not the tap target that opens the tournament
+      await expect(page.getByRole("dialog")).toContainText(
+        "Ajustar descuento del periodo",
+      );
+      await fill(page, "25");
+      await save(page).click();
+
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(cards.first()).toContainText("25% · Manual");
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(0);
+    });
+  });
 });

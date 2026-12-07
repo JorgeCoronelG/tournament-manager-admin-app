@@ -68,6 +68,8 @@ export class BillingPeriodsComponent {
   readonly periods = input.required<BillingPeriodItem[]>();
   readonly variant = input<BillingPeriodsVariant>("tournament");
   readonly view = output<UpcomingCharge>();
+  /** The superadmin replaces the discount of a saved period that is not paid */
+  readonly adjust = output<BillingPeriodItem>();
   /** The order of the month; the other variants cannot be sorted */
   readonly sort = input<Sort>({ active: "", direction: "" });
   readonly sortChange = output<Sort>();
@@ -75,6 +77,7 @@ export class BillingPeriodsComponent {
   readonly sortable = computed(() => this.variant() === "month");
 
   readonly date = billingDate;
+  readonly ADJUSTED = "bg-violet-600/10 text-violet-800 dark:text-violet-300";
 
   /** "el primer mes", "todo el torneo"…; null when the duration is unknown */
   duration({ duration_type, duration_months }: PeriodDiscount) {
@@ -85,6 +88,28 @@ export class BillingPeriodsComponent {
         })
       : null;
   }
+
+  /** Where a period can be adjusted: the month and the tournament's detail */
+  private readonly adjustable = computed(
+    () => this.variant() === "month" || this.variant() === "tournament",
+  );
+  /** The reason of an adjustment is told in the detail, not in the table */
+  readonly showReason = computed(() => this.variant() === "tournament");
+
+  /** Saved and not paid: pending or without charge */
+  canAdjust(period: BillingPeriodItem): boolean {
+    return (
+      this.adjustable() &&
+      period.id !== undefined &&
+      (period.payment_status === "pending" ||
+        period.payment_status === "no_charge")
+    );
+  }
+
+  /** The detail only gets the column when some period can be adjusted */
+  readonly anyAdjustable = computed(
+    () => this.adjustable() && this.periods().some((p) => this.canAdjust(p)),
+  );
 
   readonly withTournament = computed(() => this.variant() !== "tournament");
   readonly forLeague = computed(() => this.variant() === "league");
@@ -106,7 +131,8 @@ export class BillingPeriodsComponent {
     () =>
       this.withTournament() ||
       this.periods().some(
-        (period) => period.discount?.duration_type === "months",
+        (period) =>
+          period.discount?.duration_type === "months" || period.adjustment,
       ),
   );
 
@@ -118,7 +144,7 @@ export class BillingPeriodsComponent {
     ...(this.showDiscount() ? ["discount"] : []),
     "amount",
     ...(this.variant() === "upcoming" || this.forLeague() ? [] : ["status"]),
-    ...(this.openable() ? ["actions"] : []),
+    ...(this.openable() || this.anyAdjustable() ? ["actions"] : []),
   ]);
 
   /** From four periods on, the dialog's table scrolls inside its own box */

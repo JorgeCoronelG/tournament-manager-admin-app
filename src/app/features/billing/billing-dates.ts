@@ -35,3 +35,13 @@ export function billingDate(date: string): string {
 
   return `${day} ${SHORT_MONTHS[month - 1]} ${year}`;
 }
+
+/** A timestamp as "7 dic 2026, 8:48 am", in the time of the browser */
+export function billingDateTime(timestamp: string): string {
+  const date = new Date(timestamp);
+  const hours = date.getHours();
+  const day = `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  const time = `${hours % 12 || 12}:${pad(date.getMinutes())} ${hours < 12 ? "am" : "pm"}`;
+
+  return `${day}, ${time}`;
+}

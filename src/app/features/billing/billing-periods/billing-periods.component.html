@@ -1,12 +1,35 @@
-<ng-template #chip let-discount>
-  <span
-    class="inline-block whitespace-nowrap rounded-xl bg-green-600/10 px-2 py-0.5 text-xs font-medium text-green-800 dark:text-green-400"
-  >
-    {{ discount.percentage }}%
-    @if (duration(discount); as text) {
-      {{ text.key | transloco: text.params }}
+<!-- A manual adjustment has its own chip: it is not a discount of the plan -->
+<ng-template #chip let-discount let-period="period">
+  @if (period.adjustment) {
+    <span
+      [class]="ADJUSTED"
+      class="inline-block whitespace-nowrap rounded-xl px-2 py-0.5 text-xs font-medium"
+    >
+      {{
+        "billing.adjustment.chip"
+          | transloco: { percentage: discount.percentage }
+      }}
+    </span>
+    @if (showReason()) {
+      <span
+        class="mt-1 block max-w-64 whitespace-normal break-words text-xs text-secondary max-sm:max-w-none max-sm:text-right"
+      >
+        {{
+          "billing.adjustment.reasonLine"
+            | transloco: { reason: period.adjustment.reason }
+        }}
+      </span>
     }
-  </span>
+  } @else {
+    <span
+      class="inline-block whitespace-nowrap rounded-xl bg-green-600/10 px-2 py-0.5 text-xs font-medium text-green-800 dark:text-green-400"
+    >
+      {{ discount.percentage }}%
+      @if (duration(discount); as text) {
+        {{ text.key | transloco: text.params }}
+      }
+    </span>
+  }
 </ng-template>
 
 <ng-template #state let-period>
@@ -119,7 +142,10 @@
       <td *matCellDef="let period" mat-cell>
         @if (period.discount; as discount) {
           <ng-container
-            *ngTemplateOutlet="chip; context: { $implicit: discount }"
+            *ngTemplateOutlet="
+              chip;
+              context: { $implicit: discount, period: period }
+            "
           />
         } @else {
           <span class="text-secondary">—</span>
@@ -165,21 +191,35 @@
       </td>
     </ng-container>
 
-    <ng-container matColumnDef="actions">
+    <ng-container matColumnDef="actions" stickyEnd>
       <th *matHeaderCellDef mat-header-cell>
         <span class="sr-only">{{ "billing.fields.actions" | transloco }}</span>
       </th>
       <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
-        <button
-          (click)="open(period)"
-          [attr.aria-label]="'billing.viewTournament' | transloco"
-          [matTooltip]="'billing.viewTournament' | transloco"
-          class="app-action-primary"
-          mat-icon-button
-          type="button"
-        >
-          <mat-icon svgIcon="mat:visibility" />
-        </button>
+        @if (canAdjust(period)) {
+          <button
+            (click)="adjust.emit(period)"
+            [attr.aria-label]="'billing.adjustment.action' | transloco"
+            [matTooltip]="'billing.adjustment.action' | transloco"
+            class="app-action-primary"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:tune" />
+          </button>
+        }
+        @if (openable()) {
+          <button
+            (click)="open(period)"
+            [attr.aria-label]="'billing.viewTournament' | transloco"
+            [matTooltip]="'billing.viewTournament' | transloco"
+            class="app-action-primary"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:visibility" />
+          </button>
+        }
       </td>
     </ng-container>
 
@@ -288,7 +328,10 @@
             </dt>
             <dd class="m-0 ml-auto text-right">
               <ng-container
-                *ngTemplateOutlet="chip; context: { $implicit: discount }"
+                *ngTemplateOutlet="
+                  chip;
+                  context: { $implicit: discount, period: period }
+                "
               />
             </dd>
           </div>
@@ -302,6 +345,19 @@
           </dd>
         </div>
       </dl>
+
+      @if (canAdjust(period)) {
+        <!-- Above the card's own tap target, which opens the tournament -->
+        <button
+          (click)="adjust.emit(period)"
+          class="app-action-primary app-button-compact relative z-10 mt-3 w-full"
+          mat-stroked-button
+          type="button"
+        >
+          <mat-icon svgIcon="mat:tune" />
+          {{ "billing.adjustment.action" | transloco }}
+        </button>
+      }
     </li>
   }
 </ul>

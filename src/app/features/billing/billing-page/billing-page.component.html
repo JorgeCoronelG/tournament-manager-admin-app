@@ -96,6 +96,7 @@
       <div class="app-table-scroll">
         @if (rows().length) {
           <app-billing-periods
+            (adjust)="adjustPeriod($event)"
             (sortChange)="sort($event)"
             (view)="openTournament($event)"
             [periods]="rows()"

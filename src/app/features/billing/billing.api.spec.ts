@@ -130,6 +130,19 @@ describe("BillingApi", () => {
     http.expectOne("/billing/leagues").flush([]);
   });
 
+  it("adjusts and removes the adjustment of a period", () => {
+    api.adjust(7, 31, { percentage: 25, reason: "Cortesía" }).subscribe();
+    const put = http.expectOne("/tournaments/7/billing/periods/31/adjustment");
+    expect(put.request.method).toBe("PUT");
+    expect(put.request.body).toEqual({ percentage: 25, reason: "Cortesía" });
+    put.flush({});
+
+    api.removeAdjustment(7, 31).subscribe();
+    const del = http.expectOne("/tournaments/7/billing/periods/31/adjustment");
+    expect(del.request.method).toBe("DELETE");
+    del.flush({});
+  });
+
   it("asks for the billing of a tournament", () => {
     TestBed.runInInjectionContext(() => api.tournament(7));
     TestBed.tick();

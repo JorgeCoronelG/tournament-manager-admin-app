@@ -1,0 +1,220 @@
+<h2 class="break-words" mat-dialog-title>
+  {{ "billing.adjustment.title" | transloco }}
+  <span class="block text-sm leading-snug text-secondary break-words">
+    {{ data.tournament.name }} · {{ data.leagueName }}
+  </span>
+</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2">
+    @if (serverError(); as message) {
+      <div
+        class="mb-2 flex items-center gap-3 rounded border border-red-500 bg-red-50 p-3 text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+        role="alert"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:error" />
+        <p class="m-0 whitespace-pre-line text-sm">{{ message }}</p>
+      </div>
+    }
+
+    <div class="mb-2 rounded bg-hover px-3 py-2 text-sm">
+      <dl class="m-0 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
+        <dt class="text-secondary">
+          {{ "billing.fields.period" | transloco }}
+        </dt>
+        <dd class="m-0 text-right font-semibold">
+          {{ "billing.periodNumber" | transloco: { number: period.number } }} ·
+          {{ date(period.starts_on) }} – {{ date(period.ends_on) }}
+        </dd>
+        <dt class="text-secondary">
+          {{ "billing.fields.listPrice" | transloco }}
+        </dt>
+        <dd class="m-0 text-right font-semibold">
+          {{ period.list_price | currency: "MXN" : "symbol-narrow" }}
+        </dd>
+        <dt class="text-secondary">
+          {{
+            (adjustment
+              ? "billing.adjustment.planDiscount"
+              : "billing.adjustment.current"
+            ) | transloco
+          }}
+        </dt>
+        <dd class="m-0 text-right font-semibold">
+          @if (planDiscount !== null) {
+            <span
+              class="inline-block whitespace-nowrap rounded-xl bg-green-600/10 px-2 py-0.5 text-xs font-medium text-green-800 dark:text-green-400"
+              data-testid="plan-discount"
+            >
+              {{ planDiscountText() }}
+            </span>
+          } @else {
+            {{ "billing.adjustment.none" | transloco }}
+          }
+        </dd>
+        @if (adjustment) {
+          <dt class="text-secondary">
+            {{ "billing.adjustment.currentAdjustment" | transloco }}
+          </dt>
+          <dd class="m-0 text-right">
+            <span
+              class="inline-block whitespace-nowrap rounded-xl bg-violet-600/10 px-2 py-0.5 text-xs font-medium text-violet-800 dark:text-violet-300"
+            >
+              {{
+                "billing.adjustment.chip"
+                  | transloco: { percentage: period.discount?.percentage ?? 0 }
+              }}
+            </span>
+          </dd>
+        }
+      </dl>
+
+      @if (adjustment; as current) {
+        <p
+          class="m-0 mt-2 flex items-center gap-2 border-0 border-t border-solid border-divider pt-2 text-secondary"
+          data-testid="adjusted-by"
+        >
+          <mat-icon class="shrink-0 !size-4" svgIcon="mat:schedule" />
+          <span>{{
+            "billing.adjustment.adjustedBy"
+              | transloco
+                : {
+                    name:
+                      current.adjusted_by?.name ??
+                      ("billing.adjustment.unknownUser" | transloco),
+                    date: dateTime(current.adjusted_at),
+                  }
+          }}</span>
+        </p>
+      }
+    </div>
+
+    <mat-form-field>
+      <mat-label>{{ "billing.adjustment.percentage" | transloco }}</mat-label>
+      <input
+        (input)="adjustForm.percentage().markAsTouched()"
+        [formField]="adjustForm.percentage"
+        autocomplete="off"
+        inputmode="decimal"
+        matInput
+        step="0.01"
+        type="number"
+      />
+      <span matTextSuffix>%</span>
+      @if (adjustForm.percentage().errors().length) {
+        <mat-error>{{ errorText(adjustForm.percentage().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- What the percentage typed leaves, as the backend will compute it -->
+    <dl
+      class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded border border-solid border-divider px-3 py-2 text-sm"
+      data-testid="preview"
+    >
+      <dt class="text-secondary">
+        {{ "billing.adjustment.previewDiscount" | transloco }}
+      </dt>
+      <dd class="m-0 text-right">
+        @if (preview(); as result) {
+          @if (result.discount > 0) {
+            <span class="font-semibold text-green-700 dark:text-green-400">
+              −{{ result.discount | currency: "MXN" : "symbol-narrow" }}
+            </span>
+          } @else {
+            {{ result.discount | currency: "MXN" : "symbol-narrow" }}
+          }
+        } @else {
+          —
+        }
+      </dd>
+      <dt class="font-semibold">
+        {{ "billing.adjustment.previewAmount" | transloco }}
+      </dt>
+      <dd class="m-0 text-right font-semibold">
+        @if (preview(); as result) {
+          {{ result.amount | currency: "MXN" : "symbol-narrow" }}
+        } @else {
+          —
+        }
+      </dd>
+    </dl>
+
+    <!-- The effects of the percentage typed, in text so phones read them too -->
+    <ul
+      class="m-0 mt-1 flex list-none flex-col gap-1 p-0 text-sm"
+      role="status"
+    >
+      @if (typed() === 100) {
+        <li class="flex items-start gap-2 text-amber-800 dark:text-amber-400">
+          <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:warning" />
+          <span>{{ "billing.adjustment.noCharge" | transloco }}</span>
+        </li>
+      } @else if (typed() === 0) {
+        <li class="flex items-start gap-2 text-amber-800 dark:text-amber-400">
+          <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:warning" />
+          <span>{{ "billing.adjustment.listPrice" | transloco }}</span>
+        </li>
+      }
+    </ul>
+
+    <div
+      class="mt-1 flex items-center gap-3 rounded border border-blue-600 bg-blue-50 p-3 text-blue-900 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-200"
+      data-testid="info"
+    >
+      <mat-icon class="shrink-0" svgIcon="mat:info" />
+      <p class="m-0 text-sm">
+        <strong>{{ "billing.adjustment.infoTitle" | transloco }}</strong>
+        {{ "billing.adjustment.info" | transloco }}
+      </p>
+    </div>
+
+    <mat-form-field class="mt-2">
+      <mat-label>{{ "billing.adjustment.reason" | transloco }}</mat-label>
+      <textarea [formField]="adjustForm.reason" matInput rows="3"></textarea>
+      <mat-hint align="end">{{ reasonLength() }}/{{ reasonMax }}</mat-hint>
+      @if (adjustForm.reason().errors().length) {
+        <mat-error>{{ errorText(adjustForm.reason().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    @if (adjustment) {
+      <button
+        (click)="remove()"
+        [attr.aria-label]="'billing.adjustment.removeAction' | transloco"
+        [disabled]="adjustForm().submitting() || removing()"
+        [matTooltip]="'billing.adjustment.removeAction' | transloco"
+        class="app-action-danger mr-auto sm:!hidden"
+        mat-icon-button
+        type="button"
+      >
+        <mat-icon class="!size-5 !text-xl" svgIcon="mat:delete_sweep" />
+      </button>
+      <button
+        (click)="remove()"
+        [disabled]="adjustForm().submitting() || removing()"
+        class="app-action-danger mr-auto max-sm:!hidden"
+        mat-button
+        type="button"
+      >
+        {{ "billing.adjustment.removeAction" | transloco }}
+      </button>
+    }
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="
+        adjustForm().invalid() ||
+        adjustForm().submitting() ||
+        removing() ||
+        unchanged()
+      "
+      mat-flat-button
+      type="submit"
+    >
+      {{ "common.save" | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

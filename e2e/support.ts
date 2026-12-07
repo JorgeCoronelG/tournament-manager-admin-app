@@ -3149,7 +3149,21 @@ export async function mockDiscountsApi(
   return api;
 }
 
+export interface MockPeriodAdjustment {
+  reason: string;
+  adjusted_by: { id: number; name: string } | null;
+  adjusted_at: string;
+  original: {
+    discount_name: string | null;
+    discount_percentage: number | null;
+    discount_amount: number | null;
+    amount: number | null;
+  };
+}
+
 export interface MockBillingPeriod {
+  /** Saved periods only */
+  id?: number;
   number: number;
   starts_on: string;
   ends_on: string;
@@ -3159,6 +3173,7 @@ export interface MockBillingPeriod {
   amount: number;
   status: "started" | "upcoming";
   payment_status: "pending" | "paid" | "no_charge" | null;
+  adjustment?: MockPeriodAdjustment | null;
 }
 
 export interface MockBillingRow extends MockBillingPeriod {
@@ -3172,6 +3187,7 @@ export function makeBillingPeriod(
   changes: Partial<MockBillingPeriod> = {},
 ): MockBillingPeriod {
   return {
+    id: number,
     number,
     starts_on: "2026-09-03",
     ends_on: "2026-10-02",
@@ -3197,7 +3213,11 @@ export function makeBillingRow(
   league = id,
 ): MockBillingRow {
   return {
-    ...makeBillingPeriod(1, changes),
+    // Period ids are told apart across tournaments: tournament * 10 + number
+    ...makeBillingPeriod(1, {
+      id: id * 10 + (changes.number ?? 1),
+      ...changes,
+    }),
     league: { id: league, name: `Liga 0${league}` },
     tournament: {
       id,
@@ -3233,15 +3253,84 @@ export async function mockBillingApi(
     months = {},
     upcoming = [],
     leagues,
+    paidBehind = [],
   }: {
     months?: Record<string, MockBillingRow[]>;
     upcoming?: MockBillingRow[];
+    /** Periods the list shows unpaid but the backend already has as paid */
+    paidBehind?: number[];
     /** Options of the league filter; by default, those of the rows */
     leagues?: { id: number; name: string; is_active: boolean }[];
   } = {},
-): Promise<{ queries: URLSearchParams[] }> {
-  const api = { queries: [] as URLSearchParams[] };
+): Promise<{
+  queries: URLSearchParams[];
+  adjustments: {
+    tournamentId: number;
+    periodId: number;
+    body: { percentage: number; reason: string };
+  }[];
+  removed: { tournamentId: number; periodId: number }[];
+}> {
+  const api = {
+    queries: [] as URLSearchParams[],
+    adjustments: [] as {
+      tournamentId: number;
+      periodId: number;
+      body: { percentage: number; reason: string };
+    }[],
+    removed: [] as { tournamentId: number; periodId: number }[],
+  };
   const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const cents = (value: number) => Math.round(value * 100) / 100;
+
+  // The adjustments saved so far, by period: what the backend would keep
+  const adjusted = new Map<number, { percentage: number; reason: string }>();
+  const view = <T extends MockBillingPeriod>(period: T): T => {
+    const change =
+      period.id === undefined ? undefined : adjusted.get(period.id);
+
+    if (!change) {
+      return period;
+    }
+
+    const amount = cents(period.list_price * (1 - change.percentage / 100));
+
+    return {
+      ...period,
+      discount: { name: "Ajuste manual", percentage: change.percentage },
+      discount_amount: cents(period.list_price - amount),
+      amount,
+      payment_status: amount > 0 ? "pending" : "no_charge",
+      adjustment: {
+        reason: change.reason,
+        adjusted_by: { id: 1, name: "Ada Lovelace" },
+        adjusted_at: "2026-09-10T15:30:00.000Z",
+        original: {
+          discount_name: period.discount?.name ?? null,
+          discount_percentage: period.discount?.percentage ?? null,
+          discount_amount: period.discount_amount,
+          amount: period.amount,
+        },
+      },
+    };
+  };
+  /** The periods of a tournament's detail: tournament 1 is running, the others finished */
+  const detailPeriods = (id: number): MockBillingPeriod[] =>
+    id === 1
+      ? [
+          makeBillingPeriod(1, { id: 11, ...HALF }),
+          makeBillingPeriod(2, {
+            id: undefined,
+            status: "upcoming",
+            payment_status: null,
+            starts_on: "2026-10-03",
+            ends_on: "2026-11-02",
+          }),
+        ]
+      : [
+          makeBillingPeriod(1, { id: id * 10 + 1 }),
+          makeBillingPeriod(2, { id: id * 10 + 2 }),
+        ];
   const filtered = (rows: MockBillingRow[], query: URLSearchParams) =>
     rows.filter(
       (row) =>
@@ -3291,6 +3380,46 @@ export async function mockBillingApi(
     });
   });
 
+  await page.route(
+    /\/tournaments\/\d+\/billing\/periods\/\d+\/adjustment$/,
+    (route) => {
+      const parts = new URL(route.request().url()).pathname.split("/");
+      const tournamentId = Number(parts.at(-5));
+      const periodId = Number(parts.at(-2));
+      const base = [
+        ...Object.values(months).flat(),
+        ...upcoming,
+        ...detailPeriods(tournamentId),
+      ].find((period) => period.id === periodId);
+
+      if (!base) {
+        return route.fulfill({ status: 404, json: { code: 404, error: "" } });
+      }
+
+      if (base.payment_status === "paid" || paidBehind.includes(periodId)) {
+        return route.fulfill({
+          status: 422,
+          json: {
+            code: 422,
+            error:
+              "Este periodo ya está pagado, así que no se puede cambiar su descuento.",
+          },
+        });
+      }
+
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON();
+        api.adjustments.push({ tournamentId, periodId, body });
+        adjusted.set(periodId, body);
+      } else {
+        api.removed.push({ tournamentId, periodId });
+        adjusted.delete(periodId);
+      }
+
+      return route.fulfill({ json: view(base) });
+    },
+  );
+
   await page.route(/\/tournaments\/\d+\/billing$/, (route) => {
     const id = Number(route.request().url().split("/").at(-2));
     const finished = id !== 1;
@@ -3310,17 +3439,7 @@ export async function mockBillingApi(
         started_count: finished ? 2 : 1,
         total_amount_to_date: finished ? 798 : 199.5,
         next_period: finished ? null : { starts_on: "2026-10-03", amount: 399 },
-        periods: finished
-          ? [makeBillingPeriod(1), makeBillingPeriod(2)]
-          : [
-              makeBillingPeriod(1, HALF),
-              makeBillingPeriod(2, {
-                status: "upcoming",
-                payment_status: null,
-                starts_on: "2026-10-03",
-                ends_on: "2026-11-02",
-              }),
-            ],
+        periods: detailPeriods(id).map(view),
       },
     });
   });
@@ -3328,10 +3447,12 @@ export async function mockBillingApi(
   await page.route(/(?<!\/tournaments\/\d+)\/billing(\?.*)?$/, (route) => {
     const query = new URL(route.request().url()).searchParams;
     api.queries.push(query);
-    const all = filtered(months[query.get("month") ?? ""] ?? [], query).filter(
-      (row) =>
-        !query.get("status") || row.payment_status === query.get("status"),
-    );
+    const all = filtered(months[query.get("month") ?? ""] ?? [], query)
+      .map(view)
+      .filter(
+        (row) =>
+          !query.get("status") || row.payment_status === query.get("status"),
+      );
     const current = Number(query.get("page") ?? 1);
     const perPage = Number(query.get("per_page") ?? 5);
     const sortValue: Record<string, (row: MockBillingRow) => string | number> =

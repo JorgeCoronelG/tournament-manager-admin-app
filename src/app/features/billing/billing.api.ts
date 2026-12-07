@@ -1,10 +1,12 @@
-import { HttpContext, httpResource } from "@angular/common/http";
+import { HttpClient, HttpContext, httpResource } from "@angular/common/http";
 import { inject, Service, Signal } from "@angular/core";
 import { SKIP_ERROR_NOTIFICATION } from "../../core/http/error.interceptor";
 import { paginatedResource } from "../../core/http/paginated-resource";
 import { SettingsService } from "../../core/settings/settings.service";
 import {
   BillingLeague,
+  BillingPeriod,
+  PeriodAdjustmentBody,
   BillingQuery,
   BillingRow,
   BillingScope,
@@ -45,7 +47,13 @@ function sortParams(sort: string): Record<string, string> {
 /** Informative billing (superadmin only; the backend authorizes it) */
 @Service()
 export class BillingApi {
+  private readonly http = inject(HttpClient);
   private readonly settings = inject(SettingsService);
+
+  /** The adjustment dialog reports its own failures */
+  private readonly ownErrors = {
+    context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+  };
 
   /** A page of the periods that start in a month */
   month(query: Signal<BillingQuery>, ready: () => boolean = () => true) {
@@ -100,5 +108,28 @@ export class BillingApi {
     return httpResource<BillingLeague[]>(() => ({
       url: this.settings.authApi("/billing/leagues"),
     }));
+  }
+
+  private adjustmentUrl(tournamentId: number, periodId: number): string {
+    return this.settings.authApi(
+      `/tournaments/${tournamentId}/billing/periods/${periodId}/adjustment`,
+    );
+  }
+
+  /** Replaces the discount of a saved period that is not paid yet */
+  adjust(tournamentId: number, periodId: number, body: PeriodAdjustmentBody) {
+    return this.http.put<BillingPeriod>(
+      this.adjustmentUrl(tournamentId, periodId),
+      body,
+      this.ownErrors,
+    );
+  }
+
+  /** Goes back to the discount of the plan */
+  removeAdjustment(tournamentId: number, periodId: number) {
+    return this.http.delete<BillingPeriod>(
+      this.adjustmentUrl(tournamentId, periodId),
+      this.ownErrors,
+    );
   }
 }

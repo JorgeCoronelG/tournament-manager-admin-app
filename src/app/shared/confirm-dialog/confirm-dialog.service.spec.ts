@@ -43,6 +43,29 @@ describe("ConfirmDialogService", () => {
     });
   });
 
+  it("takes a fixed width and a warning under the message", () => {
+    open.mockReturnValue({ afterClosed: () => of(true) });
+
+    TestBed.inject(ConfirmDialogService)
+      .confirm({
+        key: "users.delete",
+        width: "480px",
+        warningKey: "billing.adjustment.zeroWarning",
+      })
+      .subscribe();
+
+    expect(open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        width: "480px",
+        maxWidth: "95vw",
+        data: expect.objectContaining({
+          warning: "El periodo quedará en $0.00 y no generará cobro.",
+        }),
+      }),
+    );
+  });
+
   it("emits true only when the user confirms", () => {
     expect(confirm(true)).toEqual([true]);
     expect(confirm(undefined)).toEqual([false]);
