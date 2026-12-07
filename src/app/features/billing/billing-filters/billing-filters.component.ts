@@ -55,7 +55,7 @@ export class BillingFiltersComponent implements OnInit {
   ngOnInit(): void {
     // The inputs are set by now, so the resource can follow the chosen league
     const resource = runInInjectionContext(this.injector, () =>
-      this.api.tournaments(this.state().leagueId),
+      this.api.tournaments(this.state().leagueId, () => this.state().ofLeague),
     );
     this.options.set(computed(() => resourceValue(resource) ?? []));
   }

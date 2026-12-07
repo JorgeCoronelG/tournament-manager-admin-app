@@ -7,6 +7,7 @@ import {
   output,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatIconModule } from "@angular/material/icon";
 import { MatSortModule, Sort } from "@angular/material/sort";
 import { MatTableModule } from "@angular/material/table";
@@ -14,7 +15,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { TranslocoPipe } from "@jsverse/transloco";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { discountDuration } from "../../discounts/discount-duration";
-import { billingDate } from "../billing-dates";
+import { billingDate, billingDateTime } from "../billing-dates";
 import { PAYMENT_STATUS_CLASSES } from "../payment-status";
 import {
   BillingPeriod,
@@ -55,6 +56,7 @@ export type BillingPeriodsVariant =
   imports: [
     CurrencyPipe,
     MatButtonModule,
+    MatCheckboxModule,
     MatIconModule,
     MatSortModule,
     MatTableModule,
@@ -70,6 +72,14 @@ export class BillingPeriodsComponent {
   readonly view = output<UpcomingCharge>();
   /** The superadmin replaces the discount of a saved period that is not paid */
   readonly adjust = output<BillingPeriodItem>();
+  /** A league reads its own billing: nothing to select, pay or adjust */
+  readonly readOnly = input(false);
+  /** Ids of the periods chosen to be paid together */
+  readonly selected = input<ReadonlySet<number>>(new Set());
+  readonly selectionToggle = output<number>();
+  readonly selectionAll = output<void>();
+  readonly pay = output<BillingPeriodItem>();
+  readonly undoPay = output<BillingPeriodItem>();
   /** The order of the month; the other variants cannot be sorted */
   readonly sort = input<Sort>({ active: "", direction: "" });
   readonly sortChange = output<Sort>();
@@ -77,6 +87,14 @@ export class BillingPeriodsComponent {
   readonly sortable = computed(() => this.variant() === "month");
 
   readonly date = billingDate;
+  /**
+   * A tint painted over the cells, not instead of their background: the sticky
+   * actions cell stays opaque
+   */
+  readonly SELECTED_ROW =
+    "[&>td]:bg-[linear-gradient(theme(colors.primary.600/0.12),theme(colors.primary.600/0.12))]";
+  readonly SELECTED_CARD = "border-primary-600 bg-primary-600/10";
+  readonly dateTime = billingDateTime;
   readonly ADJUSTED = "bg-violet-600/10 text-violet-800 dark:text-violet-300";
 
   /** "el primer mes", "todo el torneo"…; null when the duration is unknown */
@@ -89,12 +107,16 @@ export class BillingPeriodsComponent {
       : null;
   }
 
-  /** Where a period can be adjusted: the month and the tournament's detail */
+  /** Where a period is adjusted and paid: the superadmin's month and detail */
   private readonly adjustable = computed(
-    () => this.variant() === "month" || this.variant() === "tournament",
+    () =>
+      !this.readOnly() &&
+      (this.variant() === "month" || this.variant() === "tournament"),
   );
   /** The reason of an adjustment is told in the detail, not in the table */
-  readonly showReason = computed(() => this.variant() === "tournament");
+  readonly showReason = computed(
+    () => this.variant() === "tournament" && !this.readOnly(),
+  );
 
   /** Saved and not paid: pending or without charge */
   canAdjust(period: BillingPeriodItem): boolean {
@@ -106,10 +128,52 @@ export class BillingPeriodsComponent {
     );
   }
 
-  /** The detail only gets the column when some period can be adjusted */
-  readonly anyAdjustable = computed(
-    () => this.adjustable() && this.periods().some((p) => this.canAdjust(p)),
+  canPay(period: BillingPeriodItem): boolean {
+    return (
+      this.adjustable() &&
+      period.id !== undefined &&
+      period.payment_status === "pending"
+    );
+  }
+
+  canUndo(period: BillingPeriodItem): boolean {
+    return (
+      this.adjustable() &&
+      period.id !== undefined &&
+      period.payment_status === "paid"
+    );
+  }
+
+  /** The detail only gets the column when some period has an action */
+  readonly anyAction = computed(() =>
+    this.periods().some((p) => this.canAdjust(p) || this.canUndo(p)),
   );
+
+  /** The pending periods on screen, the ones the header checkbox takes */
+  private readonly payable = computed(() =>
+    this.variant() === "month"
+      ? this.periods().filter((p) => this.canPay(p))
+      : [],
+  );
+  readonly selectable = computed(() => this.payable().length > 0);
+  readonly allSelected = computed(
+    () =>
+      this.selectable() &&
+      this.payable().every((p) => this.selected().has(p.id as number)),
+  );
+  readonly someSelected = computed(
+    () =>
+      !this.allSelected() &&
+      this.payable().some((p) => this.selected().has(p.id as number)),
+  );
+
+  isSelected(period: BillingPeriodItem): boolean {
+    return period.id !== undefined && this.selected().has(period.id);
+  }
+
+  paidOn(period: BillingPeriodItem): string | null {
+    return period.payment?.paid_on ?? period.paid_on ?? null;
+  }
 
   readonly withTournament = computed(() => this.variant() !== "tournament");
   readonly forLeague = computed(() => this.variant() === "league");
@@ -132,19 +196,22 @@ export class BillingPeriodsComponent {
       this.withTournament() ||
       this.periods().some(
         (period) =>
-          period.discount?.duration_type === "months" || period.adjustment,
+          period.discount?.duration_type === "months" ||
+          period.discount?.manual ||
+          period.adjustment,
       ),
   );
 
   readonly columns = computed(() => [
-    ...(this.openable() ? ["league"] : []),
+    ...(this.selectable() ? ["select"] : []),
+    ...(this.openable() && !this.readOnly() ? ["league"] : []),
     ...(this.withTournament() ? ["tournament", "plan"] : []),
     "period",
     "list_price",
     ...(this.showDiscount() ? ["discount"] : []),
     "amount",
     ...(this.variant() === "upcoming" || this.forLeague() ? [] : ["status"]),
-    ...(this.openable() || this.anyAdjustable() ? ["actions"] : []),
+    ...(this.openable() || this.anyAction() ? ["actions"] : []),
   ]);
 
   /** From four periods on, the dialog's table scrolls inside its own box */
@@ -160,19 +227,20 @@ export class BillingPeriodsComponent {
       return null;
     }
 
-    if (this.variant() === "month") {
-      return period.payment_status
-        ? {
-            key: `billing.paymentStatus.${period.payment_status}`,
-            class: PAYMENT_STATUS_CLASSES[period.payment_status],
-          }
-        : null;
+    // A saved period tells its payment; the one still to start, that it is not yet
+    if (period.payment_status && period.status !== "upcoming") {
+      return {
+        key: `billing.paymentStatus.${period.payment_status}`,
+        class: PAYMENT_STATUS_CLASSES[period.payment_status],
+      };
     }
 
-    return {
-      key: `billing.status.${period.status}`,
-      class: period.status === "started" ? BLUE : GRAY,
-    };
+    return this.variant() === "month"
+      ? null
+      : {
+          key: `billing.status.${period.status}`,
+          class: period.status === "started" ? BLUE : GRAY,
+        };
   }
 
   open(period: BillingPeriodItem): void {

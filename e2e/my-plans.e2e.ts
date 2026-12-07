@@ -338,10 +338,12 @@ test.describe("my upcoming charges", () => {
     await expect(billing).toHaveClass(active);
   });
 
-  test("is where /mi-facturacion goes", async ({ page }) => {
+  test("is not where /mi-facturacion goes: the management is", async ({
+    page,
+  }) => {
     await open(page, { path: "/dashboard/mi-facturacion" });
 
-    await expect(page).toHaveURL(new RegExp(`${UPCOMING}$`));
+    await expect(page).toHaveURL(/mi-facturacion\/gestion$/);
   });
 
   test("is not for the superadmin", async ({ page }) => {

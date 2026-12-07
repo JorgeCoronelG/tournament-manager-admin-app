@@ -126,6 +126,8 @@ describe("BillingPageComponent", () => {
 
     setup().openTournament(row);
 
-    expect(open.mock.calls[0][1].data).toBe(row);
+    expect(open.mock.calls[0][1].data).toEqual(
+      Object.assign({ ofLeague: false }, row),
+    );
   });
 });

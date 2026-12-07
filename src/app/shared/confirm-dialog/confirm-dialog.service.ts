@@ -5,6 +5,7 @@ import { map, Observable } from "rxjs";
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
+  ConfirmSummary,
 } from "./confirm-dialog.component";
 
 export interface ConfirmOptions {
@@ -21,6 +22,8 @@ export interface ConfirmOptions {
   cancelOutlined?: boolean;
   /** Fixed width (e.g. `440px`) for a long message; by default it fits its text */
   width?: string;
+  /** What the action is about, shown before the message (already translated) */
+  summary?: ConfirmSummary;
   /** Translation key of a warning shown under the message */
   warningKey?: string;
 }
@@ -49,6 +52,7 @@ export class ConfirmDialogService {
     cancelOutlined,
     width,
     warningKey,
+    summary,
   }: ConfirmOptions): Observable<boolean> {
     return this.dialog
       .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(
@@ -61,6 +65,7 @@ export class ConfirmDialogService {
           data: {
             tone,
             cancelOutlined,
+            ...(summary ? { summary } : {}),
             ...(warningKey
               ? { warning: this.transloco.translate(warningKey) }
               : {}),

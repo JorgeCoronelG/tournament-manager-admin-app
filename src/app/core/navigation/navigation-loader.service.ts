@@ -106,6 +106,11 @@ const NAVIGATION: NavigationItem[] = [
         children: [
           {
             type: "link",
+            label: "nav.manage",
+            route: "/dashboard/mi-facturacion/gestion",
+          },
+          {
+            type: "link",
             label: "nav.upcoming",
             route: "/dashboard/mi-facturacion/proximos-cobros",
           },

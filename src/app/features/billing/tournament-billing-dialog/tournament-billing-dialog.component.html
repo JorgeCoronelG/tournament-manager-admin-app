@@ -96,6 +96,9 @@
 
     <app-billing-periods
       (adjust)="adjustPeriod($event)"
+      (pay)="payPeriod($event)"
+      (undoPay)="undoPay($event)"
+      [readOnly]="ofLeague"
       [periods]="periods()"
       class="overflow-x-auto"
     />

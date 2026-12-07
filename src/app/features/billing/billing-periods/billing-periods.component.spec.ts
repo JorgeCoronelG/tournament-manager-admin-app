@@ -65,8 +65,22 @@ describe("BillingPeriodsComponent", () => {
   it("gives the detail an actions column only if something can be adjusted", () => {
     expect(setup("tournament").columns()).toContain("actions");
     expect(
-      setup("tournament", [period({ payment_status: "paid" })]).columns(),
+      setup("tournament", [
+        period({ id: undefined, payment_status: null }),
+      ]).columns(),
     ).not.toContain("actions");
+  });
+
+  it("pays pending periods and undoes paid ones, never in a league", () => {
+    const component = setup("month");
+
+    expect(component.canPay(period())).toBe(true);
+    expect(component.canPay(period({ payment_status: "no_charge" }))).toBe(
+      false,
+    );
+    expect(component.canUndo(period({ payment_status: "paid" }))).toBe(true);
+    expect(component.columns()).toContain("select");
+    expect(setup("upcoming").canPay(period())).toBe(false);
   });
 
   it("shows the reason only in the detail of the tournament", () => {

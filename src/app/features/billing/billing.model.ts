@@ -15,7 +15,31 @@ export type PaymentStatus = "pending" | "paid" | "no_charge";
 export type PeriodDiscount = {
   name: string | null;
   percentage: number;
+  /** The league's billing only says a discount is manual, without its adjustment */
+  manual?: boolean;
 } & Partial<DiscountDuration>;
+
+export type PaymentMethod = "cash" | "transfer" | "other";
+
+/** What was recorded when a period was marked as paid (superadmin only) */
+export interface PeriodPayment {
+  /** Y-m-d */
+  paid_on: string;
+  /** ISO 8601 */
+  paid_at: string;
+  paid_by: { id: number; name: string } | null;
+  method: PaymentMethod;
+  note: string | null;
+}
+
+/** POST /billing/payments */
+export interface PaymentBody {
+  period_ids: number[];
+  /** Y-m-d, never in the future */
+  paid_on: string;
+  method: PaymentMethod;
+  note: string | null;
+}
 
 /** A manual discount over the one of the plan, with what it replaced */
 export interface PeriodAdjustment {
@@ -58,6 +82,10 @@ export interface BillingPeriod {
   payment_status: PaymentStatus | null;
   /** Only the superadmin's saved periods carry it; null without a manual discount */
   adjustment?: PeriodAdjustment | null;
+  /** Only paid periods of the superadmin */
+  payment?: PeriodPayment | null;
+  /** The only thing the league is told about a payment */
+  paid_on?: string | null;
 }
 
 /** A period with its tournament, as the list of a month returns it */
@@ -82,7 +110,7 @@ export interface MonthlyBilling extends PaginatedResponse<BillingRow> {
 /** The next charge of a tournament: not a period yet, so without status */
 export type UpcomingCharge = Omit<
   BillingRow,
-  "status" | "payment_status" | "id" | "adjustment"
+  "status" | "payment_status" | "id" | "adjustment" | "payment" | "paid_on"
 >;
 
 /** GET /billing/upcoming: every active tournament, not paginated */
@@ -129,3 +157,32 @@ export interface BillingFilters extends BillingScope {
 }
 
 export type BillingQuery = BillingFilters & PageQuery;
+
+/** A period as the league sees it: no ids, no internal data */
+export interface LeagueBillingRow extends Pick<
+  BillingPeriod,
+  | "number"
+  | "starts_on"
+  | "ends_on"
+  | "list_price"
+  | "discount"
+  | "discount_amount"
+  | "amount"
+> {
+  tournament: { id: number; name: string };
+  plan_name: string | null;
+  max_teams: number;
+  /** Null for the period still to start */
+  payment_status: PaymentStatus | null;
+  paid_on: string | null;
+}
+
+/** GET /leagues/{league}/tournaments/{tournament}/billing */
+export interface LeagueTournamentBilling extends Pick<
+  TournamentBilling,
+  "plan_name" | "monthly_price" | "discount"
+> {
+  /** Only the started ones */
+  periods: LeagueBillingRow[];
+  next_period: LeagueBillingRow | null;
+}

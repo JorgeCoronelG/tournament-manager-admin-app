@@ -2154,6 +2154,45 @@
     },
     "inactive": "(inactiva)",
     "noActivePlans": "{{name}} no tiene planes activos. Mostrando todas las ligas.",
-    "allStatuses": "Todos los estados"
+    "allStatuses": "Todos los estados",
+    "payment": {
+      "confirm": "Confirmar",
+      "mark": "Marcar como pagado",
+      "title": "Registrar pago",
+      "countOne": "1 periodo",
+      "count": "{{count}} periodos",
+      "list": "Ver periodos",
+      "paidOn": "Fecha de pago",
+      "future": "La fecha de pago no puede ser futura.",
+      "method": "Método de pago",
+      "methods": {
+        "cash": "Efectivo",
+        "transfer": "Transferencia",
+        "other": "Otro"
+      },
+      "note": "Nota (opcional)",
+      "saved": "Pago registrado.",
+      "savedMany": "Pagos registrados.",
+      "recorded": "{{method}} · Registrado por {{name}} · {{date}}",
+      "noteLine": "Nota: {{note}}",
+      "undoAction": "Deshacer pago",
+      "undone": "Pago deshecho.",
+      "amount": "Importe",
+      "paidDate": "Pagado el",
+      "undo": {
+        "title": "¿Deshacer el pago?",
+        "message": "El periodo volverá a Pendiente y se borrará el registro del pago. Después podrás ajustarlo o marcarlo como pagado de nuevo.",
+        "confirm": "Deshacer pago"
+      },
+      "selectAll": "Seleccionar pendientes",
+      "select": "Seleccionar {{name}}, periodo {{number}}",
+      "selection": "Periodos seleccionados",
+      "selectedOne": "1 seleccionado",
+      "selected": "{{count}} seleccionados",
+      "total": "Total",
+      "markSelectedOne": "Marcar como pagado",
+      "markSelected": "Marcar como pagados",
+      "clear": "Cancelar selección"
+    }
   }
 }

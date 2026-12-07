@@ -52,6 +52,7 @@ export function billingFilters() {
   });
 
   return {
+    ofLeague: false,
     leagues,
     ready,
     unavailableLeague,
@@ -64,4 +65,32 @@ export function billingFilters() {
   };
 }
 
-export type BillingFiltersState = ReturnType<typeof billingFilters>;
+export type BillingFiltersState = Omit<
+  ReturnType<typeof billingFilters>,
+  "ofLeague"
+> & { ofLeague: boolean };
+
+/**
+ * The filters of a league's own billing: the league is the toolbar one, with no
+ * selector of its own. Call it in an injection context.
+ */
+export function leagueBillingFilters(): BillingFiltersState {
+  const context = inject(LeagueContextService);
+  const leagueId = computed<number | "">(() => context.activeLeagueId() ?? "");
+  const tournamentId = linkedSignal<number | "", number | "">({
+    source: leagueId,
+    computation: () => "",
+  });
+  const own = linkedSignal(leagueId);
+
+  return {
+    ofLeague: true,
+    leagues: computed(() => []),
+    ready: computed(() => leagueId() !== ""),
+    unavailableLeague: computed(() => null),
+    leagueId: own,
+    tournamentId,
+    leagueField: form(own),
+    tournamentField: form(tournamentId),
+  };
+}

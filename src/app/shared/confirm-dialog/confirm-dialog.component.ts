@@ -4,7 +4,15 @@ import { MAT_DIALOG_DATA, MatDialogModule } from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
 import { TranslocoPipe } from "@jsverse/transloco";
 
+/** What the action is about, in a box before the message */
+export interface ConfirmSummary {
+  title: string;
+  subtitle: string;
+  rows: Array<{ label: string; value: string }>;
+}
+
 export interface ConfirmDialogData {
+  summary?: ConfirmSummary;
   title: string;
   message: string;
   confirmLabel: string;
@@ -23,6 +31,22 @@ export interface ConfirmDialogData {
   imports: [MatButtonModule, MatDialogModule, MatIconModule, TranslocoPipe],
   template: `
     <h2 mat-dialog-title>{{ data.title }}</h2>
+    @if (data.summary; as summary) {
+      <div class="px-6 pt-2">
+        <div class="rounded bg-hover p-3 text-sm">
+          <p class="m-0 break-words font-semibold">{{ summary.title }}</p>
+          <p class="m-0 break-words text-secondary">{{ summary.subtitle }}</p>
+          <dl class="m-0 mt-2">
+            @for (row of summary.rows; track row.label) {
+              <div class="flex justify-between gap-3">
+                <dt class="text-secondary">{{ row.label }}</dt>
+                <dd class="m-0 font-semibold">{{ row.value }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </div>
+    }
     <mat-dialog-content
       [innerHTML]="data.message"
       class="whitespace-pre-line break-words [&_small]:mt-2 [&_small]:block [&_small]:text-sm [&_small]:text-secondary [&_mark]:whitespace-nowrap [&_mark]:bg-transparent [&_mark]:font-normal [&_mark]:text-green-700 dark:[&_mark]:text-green-400"

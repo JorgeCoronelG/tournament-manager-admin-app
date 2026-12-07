@@ -65,6 +65,7 @@ describe("NavigationLoaderService", () => {
       "nav.dashboard",
       "nav.myPlans",
       "nav.billing",
+      "nav.manage",
       "nav.upcoming",
       "nav.tournaments",
       "nav.manage",

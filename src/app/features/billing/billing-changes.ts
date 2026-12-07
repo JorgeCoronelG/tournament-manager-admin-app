@@ -1,16 +1,25 @@
 import { effect, inject, Service, signal, untracked } from "@angular/core";
 
 /**
- * Tells the billing screens that a period changed (an adjustment was saved or
- * removed), so the ones that are open read it again.
+ * Tells the billing screens that a period changed (an adjustment or a
+ * payment was saved or removed), so the ones that are open read it again.
  */
 @Service()
 export class BillingChanges {
   private readonly count = signal(0);
   readonly revision = this.count.asReadonly();
 
+  private readonly paid = signal(0);
+  /** Payments recorded or undone: what was selected to pay no longer holds */
+  readonly payments = this.paid.asReadonly();
+
   notify(): void {
     this.count.update((value) => value + 1);
+  }
+
+  notifyPayment(): void {
+    this.paid.update((value) => value + 1);
+    this.notify();
   }
 }
 

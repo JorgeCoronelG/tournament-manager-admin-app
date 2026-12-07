@@ -11,7 +11,9 @@ import {
   BillingRow,
   BillingScope,
   BillingTournament,
+  LeagueTournamentBilling,
   MonthlyBilling,
+  PaymentBody,
   TournamentBilling,
   UpcomingBilling,
 } from "./billing.model";
@@ -44,7 +46,10 @@ function sortParams(sort: string): Record<string, string> {
   };
 }
 
-/** Informative billing (superadmin only; the backend authorizes it) */
+/**
+ * Informative billing. The superadmin sees every league and records payments;
+ * a league only reads its own (`league` methods). The backend authorizes both.
+ */
 @Service()
 export class BillingApi {
   private readonly http = inject(HttpClient);
@@ -69,6 +74,26 @@ export class BillingApi {
     );
   }
 
+  /** A page of a league's month; its filters are the superadmin's ones */
+  leagueMonth(query: Signal<BillingQuery>, ready: () => boolean) {
+    return paginatedResource<BillingRow, BillingQuery, MonthlyBilling>(
+      () => {
+        const id = query().leagueId;
+
+        return ready() && id !== ""
+          ? this.settings.authApi(`/leagues/${id}/billing`)
+          : undefined;
+      },
+      query,
+      (filters) => ({
+        month: filters.month,
+        ...scopeParams({ ...filters, leagueId: "" }),
+        ...(filters.status !== "" ? { status: filters.status } : {}),
+        ...sortParams(filters.sort),
+      }),
+    );
+  }
+
   /** The next charge of every active tournament, all at once */
   upcoming(scope: Signal<BillingScope>, ready: () => boolean = () => true) {
     return httpResource<UpcomingBilling>(() =>
@@ -82,17 +107,53 @@ export class BillingApi {
   }
 
   /** The tournaments of a league that have billing; waits for a league */
-  tournaments(leagueId: Signal<number | "">) {
+  tournaments(
+    leagueId: Signal<number | "">,
+    ofLeague: () => boolean = () => false,
+  ) {
     return httpResource<BillingTournament[]>(() => {
       const id = leagueId();
 
-      return id === ""
-        ? undefined
+      if (id === "") {
+        return undefined;
+      }
+
+      return ofLeague()
+        ? { url: this.settings.authApi(`/leagues/${id}/billing/tournaments`) }
         : {
             url: this.settings.authApi("/billing/tournaments"),
             params: { league_id: id },
           };
     });
+  }
+
+  /** The detail of a tournament as its league sees it */
+  leagueTournament(leagueId: number, id: number) {
+    return httpResource<LeagueTournamentBilling>(() => ({
+      url: this.settings.authApi(
+        `/leagues/${leagueId}/tournaments/${id}/billing`,
+      ),
+      context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true),
+    }));
+  }
+
+  /** Marks periods as paid: all of them or none */
+  pay(body: PaymentBody) {
+    return this.http.post<BillingPeriod[]>(
+      this.settings.authApi("/billing/payments"),
+      body,
+      this.ownErrors,
+    );
+  }
+
+  /** Goes back to pending and forgets the payment */
+  undoPayment(tournamentId: number, periodId: number) {
+    return this.http.delete<BillingPeriod>(
+      this.settings.authApi(
+        `/tournaments/${tournamentId}/billing/periods/${periodId}/payment`,
+      ),
+      this.ownErrors,
+    );
   }
 
   /** Every period of a tournament. The dialog reports its own failure. */

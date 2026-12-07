@@ -1,6 +1,6 @@
 <!-- A manual adjustment has its own chip: it is not a discount of the plan -->
 <ng-template #chip let-discount let-period="period">
-  @if (period.adjustment) {
+  @if (period.adjustment || discount.manual) {
     <span
       [class]="ADJUSTED"
       class="inline-block whitespace-nowrap rounded-xl px-2 py-0.5 text-xs font-medium"
@@ -10,7 +10,7 @@
           | transloco: { percentage: discount.percentage }
       }}
     </span>
-    @if (showReason()) {
+    @if (showReason() && period.adjustment) {
       <span
         class="mt-1 block max-w-64 whitespace-normal break-words text-xs text-secondary max-sm:max-w-none max-sm:text-right"
       >
@@ -41,6 +41,33 @@
       {{ tag.key | transloco }}
     </span>
   }
+  @if (paidOn(period); as day) {
+    <span class="mt-1 block whitespace-nowrap text-xs text-secondary">
+      {{ date(day) }}
+    </span>
+  }
+</ng-template>
+
+<!-- What was recorded with a payment, as text so phones read it too -->
+<ng-template #paymentInfo let-payment>
+  <span class="block break-words">
+    {{
+      "billing.payment.recorded"
+        | transloco
+          : {
+              method: "billing.payment.methods." + payment.method | transloco,
+              name:
+                payment.paid_by?.name ??
+                ("billing.adjustment.unknownUser" | transloco),
+              date: dateTime(payment.paid_at),
+            }
+    }}
+  </span>
+  @if (payment.note) {
+    <span class="block break-words">
+      {{ "billing.payment.noteLine" | transloco: { note: payment.note } }}
+    </span>
+  }
 </ng-template>
 
 <!-- Desktop and tablet -->
@@ -53,12 +80,41 @@
   <table
     (matSortChange)="sortChange.emit($event)"
     [dataSource]="periods()"
-    class="w-full max-sm:!hidden [&_.mat-mdc-cell]:!px-3 [&_.mat-mdc-header-cell]:!px-3"
+    [class]="
+      selectable()
+        ? '[&_.mat-mdc-cell]:!px-2 [&_.mat-mdc-header-cell]:!px-2'
+        : '[&_.mat-mdc-cell]:!px-3 [&_.mat-mdc-header-cell]:!px-3'
+    "
+    class="w-full max-sm:!hidden"
     mat-table
     matSort
     [matSortActive]="sort().active"
     [matSortDirection]="sort().direction"
   >
+    <ng-container matColumnDef="select">
+      <th *matHeaderCellDef class="w-12" mat-header-cell>
+        <mat-checkbox
+          (change)="selectionAll.emit()"
+          [aria-label]="'billing.payment.selectAll' | transloco"
+          [checked]="allSelected()"
+          [indeterminate]="someSelected()"
+        />
+      </th>
+      <td *matCellDef="let period" mat-cell>
+        @if (canPay(period)) {
+          <mat-checkbox
+            (change)="selectionToggle.emit(period.id)"
+            [aria-label]="
+              'billing.payment.select'
+                | transloco
+                  : { name: period.tournament.name, number: period.number }
+            "
+            [checked]="isSelected(period)"
+          />
+        }
+      </td>
+    </ng-container>
+
     <ng-container matColumnDef="league">
       <th
         *matHeaderCellDef
@@ -68,7 +124,11 @@
       >
         {{ "billing.fields.league" | transloco }}
       </th>
-      <td *matCellDef="let period" class="min-w-44" mat-cell>
+      <td
+        *matCellDef="let period"
+        [class]="selectable() ? 'min-w-24' : 'min-w-44'"
+        mat-cell
+      >
         {{ period.league.name }}
       </td>
     </ng-container>
@@ -188,6 +248,13 @@
         <ng-container
           *ngTemplateOutlet="state; context: { $implicit: period }"
         />
+        @if (showReason() && period.payment; as payment) {
+          <div class="mt-1 min-w-44 max-w-64 text-xs text-secondary">
+            <ng-container
+              *ngTemplateOutlet="paymentInfo; context: { $implicit: payment }"
+            />
+          </div>
+        }
       </td>
     </ng-container>
 
@@ -196,6 +263,30 @@
         <span class="sr-only">{{ "billing.fields.actions" | transloco }}</span>
       </th>
       <td *matCellDef="let period" class="whitespace-nowrap" mat-cell>
+        @if (canPay(period)) {
+          <button
+            (click)="pay.emit(period)"
+            [attr.aria-label]="'billing.payment.mark' | transloco"
+            [matTooltip]="'billing.payment.mark' | transloco"
+            class="app-action-success"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:payments" />
+          </button>
+        }
+        @if (canUndo(period)) {
+          <button
+            (click)="undoPay.emit(period)"
+            [attr.aria-label]="'billing.payment.undoAction' | transloco"
+            [matTooltip]="'billing.payment.undoAction' | transloco"
+            class="app-action-danger"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:undo" />
+          </button>
+        }
         @if (canAdjust(period)) {
           <button
             (click)="adjust.emit(period)"
@@ -224,18 +315,49 @@
     </ng-container>
 
     <tr *matHeaderRowDef="columns(); sticky: true" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: columns()" mat-row></tr>
+    <tr
+      *matRowDef="let row; columns: columns()"
+      [class]="isSelected(row) ? SELECTED_ROW : ''"
+      mat-row
+    ></tr>
   </table>
 </app-scroll-fade>
 
-<!-- Phones: one card per period; outside the dialog the whole card opens it -->
+<!-- Phones: one card per period; only its arrow opens the tournament -->
 <ul
   [class.p-3]="withTournament()"
   class="m-0 flex list-none flex-col gap-3 p-0 sm:hidden"
 >
+  @if (selectable()) {
+    <!-- Cards have no header to hold it -->
+    <li>
+      <mat-checkbox
+        (change)="selectionAll.emit()"
+        [checked]="allSelected()"
+        [indeterminate]="someSelected()"
+      >
+        {{ "billing.payment.selectAll" | transloco }}
+      </mat-checkbox>
+    </li>
+  }
   @for (period of periods(); track $index) {
-    <li class="relative rounded-lg border border-divider p-4 text-sm">
+    <li
+      [class]="isSelected(period) ? SELECTED_CARD : 'border-divider'"
+      class="relative rounded-lg border p-4 text-sm"
+    >
       <div class="mb-3 flex items-start gap-2">
+        @if (variant() === "month" && canPay(period)) {
+          <mat-checkbox
+            (change)="selectionToggle.emit(period.id!)"
+            [aria-label]="
+              'billing.payment.select'
+                | transloco
+                  : { name: period.tournament?.name, number: period.number }
+            "
+            [checked]="isSelected(period)"
+            class="-ml-2 -mt-2 shrink-0"
+          />
+        }
         <div class="min-w-0 flex-1 break-words">
           @if (withTournament()) {
             <span class="block text-base font-semibold leading-snug">{{
@@ -255,11 +377,13 @@
             </span>
           }
         </div>
-        <ng-container
-          *ngTemplateOutlet="state; context: { $implicit: period }"
-        />
+        <div class="shrink-0 text-right">
+          <ng-container
+            *ngTemplateOutlet="state; context: { $implicit: period }"
+          />
+        </div>
         @if (openable()) {
-          <!-- Its ::after covers the card, so a tap anywhere opens it -->
+          <!-- Padded for a finger, pulled back so the header stays put -->
           <button
             (click)="open(period)"
             [attr.aria-label]="
@@ -267,7 +391,7 @@
               ': ' +
               period.tournament?.name
             "
-            class="flex shrink-0 cursor-pointer border-0 bg-transparent p-0 text-secondary after:absolute after:inset-0 after:rounded-lg"
+            class="-m-2 flex shrink-0 cursor-pointer rounded-full border-0 bg-transparent p-2 text-secondary"
             type="button"
           >
             <mat-icon svgIcon="mat:chevron_right" />
@@ -346,11 +470,65 @@
         </div>
       </dl>
 
-      @if (canAdjust(period)) {
-        <!-- Above the card's own tap target, which opens the tournament -->
+      @if (showReason() && period.payment; as payment) {
+        <div class="mt-2 text-xs text-secondary">
+          <ng-container
+            *ngTemplateOutlet="paymentInfo; context: { $implicit: payment }"
+          />
+        </div>
+      }
+
+      @if (canPay(period)) {
+        <!-- Paying is what matters here: adjusting shrinks to its icon -->
+        <div class="mt-3 flex gap-2">
+          <button
+            (click)="pay.emit(period)"
+            class="app-action-success app-button-compact min-w-0 flex-1"
+            mat-stroked-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:payments" />
+            {{ "billing.payment.mark" | transloco }}
+          </button>
+          @if (canAdjust(period)) {
+            <!-- The dot sits outside: inside, the button places it in its label -->
+            <div class="relative flex shrink-0">
+              <button
+                (click)="adjust.emit(period)"
+                [attr.aria-label]="'billing.adjustment.action' | transloco"
+                class="app-action-primary app-button-compact !min-w-0 !px-4 [&_mat-icon]:!m-0"
+                mat-stroked-button
+                type="button"
+              >
+                <mat-icon svgIcon="mat:tune" />
+              </button>
+              @if (period.adjustment) {
+                <!-- A manual discount is already set; its chip says it in text -->
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute right-2.5 top-1.5 size-2 rounded-full bg-violet-600 dark:bg-violet-400"
+                  data-testid="adjusted-dot"
+                ></span>
+              }
+            </div>
+          }
+        </div>
+      }
+      @if (canUndo(period)) {
+        <button
+          (click)="undoPay.emit(period)"
+          class="app-action-danger !text-red-600 dark:!text-red-400 app-button-compact mt-3 w-full"
+          mat-stroked-button
+          type="button"
+        >
+          <mat-icon svgIcon="mat:undo" />
+          {{ "billing.payment.undoAction" | transloco }}
+        </button>
+      }
+      @if (canAdjust(period) && !canPay(period)) {
         <button
           (click)="adjust.emit(period)"
-          class="app-action-primary app-button-compact relative z-10 mt-3 w-full"
+          class="app-action-primary app-button-compact mt-3 w-full"
           mat-stroked-button
           type="button"
         >

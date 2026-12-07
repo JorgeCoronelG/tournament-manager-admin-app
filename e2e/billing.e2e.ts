@@ -7,6 +7,7 @@ import {
   makeLeagues,
   makeUsers,
   mockBillingApi,
+  mockLeagueBillingApi,
   mockLeaguesApi,
   mockUsersApi,
   MockBillingRow,
@@ -375,11 +376,19 @@ test.describe("billing on a 360x640 phone", () => {
       page,
     }) => {
       const api = await open(page, { path });
-      const cards = page.locator("app-billing-periods li");
+      // The "select all" row is an item too: a card is the one with data
+      const cards = page
+        .locator("app-billing-periods li")
+        .filter({ has: page.locator("dl") });
       await expect(cards).toHaveCount(2);
 
-      // The whole card opens the tournament
-      await cards.first().click({ position: { x: 20, y: 20 } });
+      // Only the arrow opens the tournament, not the rest of the card
+      await cards.first().click({ position: { x: 120, y: 60 } });
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await cards
+        .first()
+        .getByRole("button", { name: /^Ver torneo/ })
+        .click();
       await expect(page.getByRole("dialog")).toContainText("Torneo 01");
       await page.getByRole("button", { name: "Cerrar" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -630,24 +639,29 @@ test.describe("manual adjustment of a period", () => {
   test.describe("on a 360x640 phone", () => {
     test.use({ viewport: { width: 360, height: 640 } });
 
-    test("adjusts from a card with a button that says what it does", async ({
-      page,
-    }) => {
+    test("adjusts from a card next to its payment button", async ({ page }) => {
       await open(page, { rows: ROWS });
-      const cards = page.locator("app-billing-periods li");
+      // The "select all" row is an item too: a card is the one with data
+      const cards = page
+        .locator("app-billing-periods li")
+        .filter({ has: page.locator("dl") });
       await expect(cards).toHaveCount(3);
       await expect(
         cards.nth(2).getByRole("button", { name: "Ajustar descuento" }),
       ).toHaveCount(0);
 
+      // Pending: paying has the text and adjusting is its icon
+      await expect(
+        cards.first().getByRole("button", { name: "Marcar como pagado" }),
+      ).toContainText("Marcar como pagado");
       await expect(
         cards.first().getByRole("button", { name: "Ajustar descuento" }),
-      ).toContainText("Ajustar descuento");
+      ).toHaveText("");
       await cards
         .first()
         .getByRole("button", { name: "Ajustar descuento" })
         .click();
-      // It is not the tap target that opens the tournament
+      // It opens the adjustment, not the tournament
       await expect(page.getByRole("dialog")).toContainText(
         "Ajustar descuento del periodo",
       );
@@ -656,6 +670,7 @@ test.describe("manual adjustment of a period", () => {
 
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(cards.first()).toContainText("25% · Manual");
+      await expect(cards.first().getByTestId("adjusted-dot")).toBeVisible();
       expect(
         await page.evaluate(
           () =>
@@ -664,5 +679,185 @@ test.describe("manual adjustment of a period", () => {
         ),
       ).toBe(0);
     });
+  });
+});
+
+const PAID = {
+  paid_on: "2026-09-05",
+  paid_at: "2026-09-05T15:30:00.000Z",
+  paid_by: { id: 1, name: "Ada Lovelace" },
+  method: "transfer" as const,
+  note: "Folio 123",
+};
+/** Two pending, one paid and one without charge */
+const TO_PAY = [
+  makeBillingRow(1),
+  makeBillingRow(2),
+  makeBillingRow(3, { payment_status: "paid", payment: PAID }),
+  makeBillingRow(4, { amount: 0, payment_status: "no_charge" }),
+];
+
+test.describe("payments", () => {
+  const dialogOf = (page: Page) =>
+    page.getByRole("dialog", { name: "Registrar pago" });
+  const confirmButton = (page: Page) =>
+    dialogOf(page).getByRole("button", { name: "Confirmar" });
+  const bar = (page: Page) =>
+    page.getByRole("region", { name: "Periodos seleccionados" });
+
+  async function chooseMethod(page: Page) {
+    await dialogOf(page)
+      .getByRole("combobox", { name: "Método de pago" })
+      .click();
+    await page.getByRole("option", { name: "Transferencia" }).click();
+  }
+
+  test("selects only pending periods and adds them up", async ({ page }) => {
+    await open(page, { rows: TO_PAY });
+
+    await expect(rowsOf(page).getByRole("checkbox")).toHaveCount(2);
+    await expect(bar(page)).toHaveCount(0);
+    await page
+      .getByRole("checkbox", { name: "Seleccionar pendientes" })
+      .check();
+    await expect(bar(page)).toContainText("2 seleccionados · Total $798.00");
+
+    await bar(page).getByRole("button", { name: "Cancelar selección" }).click();
+    await expect(bar(page)).toHaveCount(0);
+  });
+
+  test("drops the selection when the month changes", async ({ page }) => {
+    await open(page, { rows: TO_PAY });
+    await rowsOf(page).first().getByRole("checkbox").check();
+    await page.getByRole("button", { name: "Mes siguiente" }).click();
+
+    await expect(bar(page)).toHaveCount(0);
+  });
+
+  test("pays several periods at once", async ({ page }) => {
+    const api = await open(page, { rows: TO_PAY });
+    await page
+      .getByRole("checkbox", { name: "Seleccionar pendientes" })
+      .check();
+    await bar(page)
+      .getByRole("button", { name: "Marcar como pagados" })
+      .click();
+
+    await expect(dialogOf(page)).toContainText("2 periodos");
+    await dialogOf(page).getByText("Ver periodos").click();
+    await expect(dialogOf(page).getByRole("listitem")).toHaveCount(2);
+    await expect(confirmButton(page)).toBeDisabled();
+    await chooseMethod(page);
+    await confirmButton(page).click();
+
+    await expect(page.getByText("Pagos registrados.")).toBeVisible();
+    expect(api.payments[0]).toMatchObject({
+      period_ids: [11, 21],
+      method: "transfer",
+      note: null,
+    });
+    await expect(bar(page)).toHaveCount(0);
+    await expect(rowsOf(page).first()).toContainText("Pagado");
+    // Paid: no longer adjustable
+    await expect(
+      rowsOf(page).first().getByRole("button", { name: "Ajustar descuento" }),
+    ).toHaveCount(0);
+  });
+
+  test("takes the payment date only from the calendar, never a future one", async ({
+    page,
+  }) => {
+    await open(page, { rows: TO_PAY });
+    await rowsOf(page)
+      .first()
+      .getByRole("button", { name: "Marcar como pagado" })
+      .click();
+    const date = dialogOf(page).getByRole("textbox", { name: "Fecha de pago" });
+    const today = await date.inputValue();
+
+    await date.press("1");
+    await expect(date).toHaveValue(today);
+    await date.click();
+    await expect(page.locator(".mat-calendar-next-button")).toBeDisabled();
+  });
+
+  test("keeps the dialog and names the periods no longer pending", async ({
+    page,
+  }) => {
+    await open(page, { rows: TO_PAY, paidBehind: [11] });
+    await rowsOf(page)
+      .first()
+      .getByRole("button", { name: "Marcar como pagado" })
+      .click();
+    await chooseMethod(page);
+    await confirmButton(page).click();
+
+    await expect(dialogOf(page).getByRole("alert")).toContainText(
+      "No se marcó ninguno.",
+    );
+    await expect(dialogOf(page).getByRole("alert")).toContainText(
+      "Torneo 01 · Periodo 1",
+    );
+  });
+
+  test("undoes a payment after confirming", async ({ page }) => {
+    const api = await open(page, { rows: TO_PAY });
+    const row = rowsOf(page).nth(2);
+    await expect(row).toContainText("5 sep 2026");
+    await row.getByRole("button", { name: "Deshacer pago" }).click();
+    const confirm = page.getByRole("dialog", { name: "¿Deshacer el pago?" });
+    await expect(confirm).toContainText("Torneo 03");
+    await expect(confirm).toContainText("$399.00");
+    await expect(confirm).toContainText("5 sep 2026");
+    await expect(confirm).toContainText("se borrará el registro del pago");
+    await confirm.getByRole("button", { name: "Deshacer pago" }).click();
+
+    await expect(page.getByText("Pago deshecho.")).toBeVisible();
+    expect(api.undone).toEqual([{ tournamentId: 3, periodId: 31 }]);
+    await expect(
+      row.getByRole("button", { name: "Ajustar descuento" }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("the league's own billing", () => {
+  async function openLeague(page: Page) {
+    await freezeTime(page);
+    await mockLeagueBillingApi(page, { rows: TO_PAY });
+    await gotoApp(page, "/dashboard/mi-facturacion", {
+      role: "league_admin",
+      leagues: [{ id: 1, name: "Liga 01" }],
+    });
+  }
+
+  test("opens on Gestión, read only", async ({ page }) => {
+    await openLeague(page);
+
+    await expect(page).toHaveURL(/mi-facturacion\/gestion$/);
+    await expect(rowsOf(page)).toHaveCount(4);
+    await expect(rowsOf(page).nth(2)).toContainText("5 sep 2026");
+    await expect(rowsOf(page).getByRole("checkbox")).toHaveCount(0);
+    await expect(rowsOf(page).getByRole("button")).toHaveCount(4);
+    await expect(
+      page.getByRole("combobox", { name: "Liga", exact: true }),
+    ).toHaveCount(0);
+  });
+
+  test("details a tournament without internal data", async ({ page }) => {
+    await openLeague(page);
+    await rowsOf(page)
+      .nth(2)
+      .getByRole("button", { name: "Ver torneo" })
+      .click();
+    const detail = page.getByRole("dialog");
+
+    await expect(detail).toContainText("Pagado");
+    await expect(detail).toContainText("5 sep 2026");
+    await expect(detail).not.toContainText("Transferencia");
+    await expect(detail).not.toContainText("Folio 123");
+    await expect(detail).not.toContainText("Ada Lovelace");
+    await expect(
+      detail.getByRole("button", { name: /pago|Ajustar/ }),
+    ).toHaveCount(0);
   });
 });

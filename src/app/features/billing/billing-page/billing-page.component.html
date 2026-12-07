@@ -4,132 +4,207 @@
 
 <app-page-layout>
   <app-page-layout-content>
-    <!-- Phones: the fields stacked as close as the month and the league -->
-    <div
-      class="mb-2 flex flex-wrap items-start gap-x-4 gap-y-2 max-sm:[&_app-billing-filters_mat-form-field]:-mb-2.5 max-sm:[&_app-billing-filters_p]:-mt-3.5"
-    >
-      <!-- Outlined like the fields next to it; the legend sits on the border -->
-      <fieldset
-        class="m-0 -mt-2 flex h-14 min-w-0 items-center justify-between gap-1 rounded-lg border border-solid border-[var(--mat-sys-outline)] px-1 pb-2 pt-0 max-sm:mb-3 max-sm:w-full"
+    @if (ofLeague && !leagueContext?.activeLeague()) {
+      <app-league-required />
+    } @else {
+      <!-- Phones: the fields stacked as close as the month and the league -->
+      <div
+        class="mb-2 flex flex-wrap items-start gap-x-4 gap-y-2 max-sm:[&_app-billing-filters_mat-form-field]:-mb-2.5 max-sm:[&_app-billing-filters_p]:-mt-3.5"
       >
-        <legend class="ml-2 px-1 text-xs leading-4 text-secondary">
-          {{ "billing.fields.month" | transloco }}
-        </legend>
-        <button
-          (click)="moveMonth(-1)"
-          [attr.aria-label]="'billing.previousMonth' | transloco"
-          mat-icon-button
-          type="button"
+        <!-- Outlined like the fields next to it; the legend sits on the border -->
+        <fieldset
+          class="m-0 -mt-2 flex h-14 min-w-0 items-center justify-between gap-1 rounded-lg border border-solid border-[var(--mat-sys-outline)] px-1 pb-2 pt-0 max-sm:mb-3 max-sm:w-full"
         >
-          <mat-icon svgIcon="mat:chevron_left" />
-        </button>
-        <span class="min-w-40 text-center font-semibold" aria-live="polite">
-          {{ monthLabel() }}
-        </span>
-        <button
-          (click)="moveMonth(1)"
-          [attr.aria-label]="'billing.nextMonth' | transloco"
-          mat-icon-button
-          type="button"
-        >
-          <mat-icon svgIcon="mat:chevron_right" />
-        </button>
-      </fieldset>
-
-      <app-billing-filters [state]="scope" />
-
-      <mat-form-field class="max-sm:w-full sm:w-48">
-        <mat-label>{{ "billing.fields.status" | transloco }}</mat-label>
-        <mat-select [formField]="statusField" [panelWidth]="null">
-          <mat-option value="">{{
-            "billing.allStatuses" | transloco
-          }}</mat-option>
-          @for (value of statuses; track value) {
-            <mat-option [value]="value">{{
-              "billing.paymentStatus." + value | transloco
-            }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-    </div>
-
-    @if (!resource.error()) {
-      @let figures = totals();
-      @let discounted = (figures?.total_discount ?? 0) > 0;
-      <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <app-billing-stat
-          [compact]="true"
-          [label]="'billing.summary.subtotal' | transloco"
-          [value]="
-            figures?.total_list_price | currency: 'MXN' : 'symbol-narrow'
-          "
-        />
-        <app-billing-stat
-          [compact]="true"
-          [label]="'billing.summary.discounts' | transloco"
-          [saving]="discounted"
-          [value]="
-            figures
-              ? (discounted ? '−' : '') +
-                (figures.total_discount | currency: 'MXN' : 'symbol-narrow')
-              : null
-          "
-        />
-        <app-billing-stat
-          class="max-sm:col-span-2"
-          [highlighted]="true"
-          [inline]="true"
-          [label]="'billing.summary.total' | transloco"
-          [value]="figures?.total_amount | currency: 'MXN' : 'symbol-narrow'"
-        />
-      </div>
-    }
-
-    <p class="mt-0 mb-4 flex items-start gap-2 text-sm text-secondary">
-      <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
-      <span>{{ "billing.notice" | transloco }}</span>
-    </p>
-
-    <div class="app-table-card bg-foreground rounded shadow">
-      <mat-progress-bar [class.invisible]="!loading()" mode="indeterminate" />
-
-      <div class="app-table-scroll">
-        @if (rows().length) {
-          <app-billing-periods
-            (adjust)="adjustPeriod($event)"
-            (sortChange)="sort($event)"
-            (view)="openTournament($event)"
-            [periods]="rows()"
-            [sort]="sortState()"
-            variant="month"
-          />
-        }
-      </div>
-
-      @if (resource.error()) {
-        <div class="py-10 px-6 text-center" role="alert">
-          <p class="text-secondary mb-4">{{ "billing.error" | transloco }}</p>
-          <button (click)="resource.reload()" mat-stroked-button type="button">
-            {{ "common.retry" | transloco }}
+          <legend class="ml-2 px-1 text-xs leading-4 text-secondary">
+            {{ "billing.fields.month" | transloco }}
+          </legend>
+          <button
+            (click)="moveMonth(-1)"
+            [attr.aria-label]="'billing.previousMonth' | transloco"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:chevron_left" />
           </button>
+          <span class="min-w-40 text-center font-semibold" aria-live="polite">
+            {{ monthLabel() }}
+          </span>
+          <button
+            (click)="moveMonth(1)"
+            [attr.aria-label]="'billing.nextMonth' | transloco"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:chevron_right" />
+          </button>
+        </fieldset>
+
+        <app-billing-filters [state]="scope" />
+
+        <mat-form-field class="max-sm:w-full sm:w-48">
+          <mat-label>{{ "billing.fields.status" | transloco }}</mat-label>
+          <mat-select [formField]="statusField" [panelWidth]="null">
+            <mat-option value="">{{
+              "billing.allStatuses" | transloco
+            }}</mat-option>
+            @for (value of statuses; track value) {
+              <mat-option [value]="value">{{
+                "billing.paymentStatus." + value | transloco
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (!resource.error()) {
+        @let figures = totals();
+        @let discounted = (figures?.total_discount ?? 0) > 0;
+        <div class="mb-2 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <app-billing-stat
+            [compact]="true"
+            [label]="'billing.summary.subtotal' | transloco"
+            [value]="
+              figures?.total_list_price | currency: 'MXN' : 'symbol-narrow'
+            "
+          />
+          <app-billing-stat
+            [compact]="true"
+            [label]="'billing.summary.discounts' | transloco"
+            [saving]="discounted"
+            [value]="
+              figures
+                ? (discounted ? '−' : '') +
+                  (figures.total_discount | currency: 'MXN' : 'symbol-narrow')
+                : null
+            "
+          />
+          <app-billing-stat
+            class="max-sm:col-span-2"
+            [highlighted]="true"
+            [inline]="true"
+            [label]="'billing.summary.total' | transloco"
+            [value]="figures?.total_amount | currency: 'MXN' : 'symbol-narrow'"
+          />
         </div>
-      } @else if (!loading() && rows().length === 0) {
-        <p class="py-10 px-6 text-center text-secondary">
-          {{
-            "billing.empty" | transloco: { month: monthLabel().toLowerCase() }
-          }}
-        </p>
       }
 
-      <mat-paginator
-        (page)="changePage($event)"
-        [hidePageSize]="isMobile()"
-        [length]="total()"
-        [pageIndex]="paging().page"
-        [pageSizeOptions]="[5, 10, 25]"
-        [pageSize]="paging().pageSize"
-        [showFirstLastButtons]="!isMobile()"
-      />
-    </div>
+      <p class="mt-0 mb-4 flex items-start gap-2 text-sm text-secondary">
+        <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+        <span>{{ "billing.notice" | transloco }}</span>
+      </p>
+
+      <div class="app-table-card bg-foreground rounded shadow">
+        <mat-progress-bar [class.invisible]="!loading()" mode="indeterminate" />
+
+        <div class="app-table-scroll">
+          @if (rows().length) {
+            <app-billing-periods
+              (adjust)="adjustPeriod($event)"
+              (pay)="payPeriod($event)"
+              (selectionAll)="toggleAll()"
+              (selectionToggle)="toggleSelected($event)"
+              (undoPay)="undoPay($event)"
+              (sortChange)="sort($event)"
+              (view)="openTournament($event)"
+              [periods]="rows()"
+              [readOnly]="ofLeague"
+              [selected]="selected()"
+              [sort]="sortState()"
+              variant="month"
+            />
+          }
+        </div>
+
+        @if (resource.error()) {
+          <div class="py-10 px-6 text-center" role="alert">
+            <p class="text-secondary mb-4">{{ "billing.error" | transloco }}</p>
+            <button
+              (click)="resource.reload()"
+              mat-stroked-button
+              type="button"
+            >
+              {{ "common.retry" | transloco }}
+            </button>
+          </div>
+        } @else if (!loading() && rows().length === 0) {
+          <p class="py-10 px-6 text-center text-secondary">
+            {{
+              "billing.empty" | transloco: { month: monthLabel().toLowerCase() }
+            }}
+          </p>
+        }
+
+        <mat-paginator
+          (page)="changePage($event)"
+          [hidePageSize]="isMobile()"
+          [length]="total()"
+          [pageIndex]="paging().page"
+          [pageSizeOptions]="[5, 10, 25]"
+          [pageSize]="paging().pageSize"
+          [showFirstLastButtons]="!isMobile()"
+        />
+      </div>
+
+      @if (selection().count; as count) {
+        <!-- Stays at the bottom while scrolling; at the end it sits below the paginator -->
+        <div
+          [attr.aria-label]="'billing.payment.selection' | transloco"
+          class="sticky bottom-2 [.app-layout-footer-fixed_&]:bottom-[calc(var(--app-footer-height)+0.5rem)] z-10 mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-solid border-primary-600 bg-foreground p-3 shadow-lg"
+          role="region"
+        >
+          <!-- Phones: two lines, with the icon that clears beside them -->
+          <p
+            aria-live="polite"
+            class="m-0 font-semibold max-sm:min-w-0 max-sm:flex-1"
+          >
+            <span class="max-sm:block">{{
+              (count === 1
+                ? "billing.payment.selectedOne"
+                : "billing.payment.selected"
+              ) | transloco: { count: count }
+            }}</span>
+            <span class="max-sm:hidden"> · </span>
+            <span
+              class="max-sm:block max-sm:text-sm max-sm:font-normal max-sm:text-secondary"
+            >
+              {{ "billing.payment.total" | transloco }}
+              {{ selection().total | currency: "MXN" : "symbol-narrow" }}
+            </span>
+          </p>
+          <button
+            (click)="clearSelection()"
+            [attr.aria-label]="'billing.payment.clear' | transloco"
+            class="shrink-0 sm:!hidden"
+            mat-icon-button
+            type="button"
+          >
+            <mat-icon svgIcon="mat:close" />
+          </button>
+          <div class="flex gap-2 max-sm:w-full">
+            <button
+              (click)="clearSelection()"
+              class="max-sm:!hidden"
+              mat-button
+              type="button"
+            >
+              {{ "billing.payment.clear" | transloco }}
+            </button>
+            <button
+              (click)="paySelected()"
+              class="max-sm:w-full"
+              mat-flat-button
+              type="button"
+            >
+              {{
+                (count === 1
+                  ? "billing.payment.markSelectedOne"
+                  : "billing.payment.markSelected"
+                ) | transloco
+              }}
+            </button>
+          </div>
+        </div>
+      }
+    }
   </app-page-layout-content>
 </app-page-layout>
