@@ -7,6 +7,7 @@ import {
   signal,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatTooltipModule } from "@angular/material/tooltip";
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -31,7 +32,6 @@ import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { resourceValue } from "../../../core/http/resource-value";
 import { discountDuration } from "../../discounts/discount-duration";
 import { discountedPrice } from "../../discounts/discounted-price";
-import { FieldHelpComponent } from "../../../shared/field-help/field-help.component";
 import { FormSubmitService } from "../../../shared/form-submit/form-submit.service";
 import { formUnchanged } from "../../../shared/form-unchanged/form-unchanged";
 import {
@@ -68,10 +68,10 @@ interface LeaguePlanFormModel {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CurrencyPipe,
-    FieldHelpComponent,
     FormField,
     LowerCasePipe,
     MatButtonModule,
+    MatTooltipModule,
     MatDialogModule,
     MatFormFieldModule,
     MatIconModule,

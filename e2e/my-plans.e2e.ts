@@ -288,7 +288,9 @@ test.describe("my upcoming charges", () => {
     await expect(page.locator("app-billing-stat")).toHaveCount(0);
     await expect(page.locator("mat-paginator")).toHaveCount(0);
     await expect(page.getByText("Importes informativos.")).toBeVisible();
-    await expect(page.locator("app-field-help")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /siguiente cobro/ }),
+    ).toHaveCount(0);
 
     await page.getByRole("link", { name: "Ir a Torneos" }).click();
     await expect(page).toHaveURL(/\/dashboard\/torneos$/);
@@ -362,8 +364,8 @@ test.describe("my upcoming charges", () => {
       const note = "El siguiente cobro solo aplica si el torneo sigue activo";
 
       await expect(page.getByText(note)).toHaveCount(0);
-      await page.locator("app-my-upcoming-page app-field-help button").click();
-      await expect(page.getByRole("menu")).toContainText(note);
+      await page.getByRole("button", { name: new RegExp(note) }).click();
+      await expect(page.locator(".mat-mdc-tooltip")).toContainText(note);
     });
 
     test("tells the duration on the cards too", async ({ page }) => {

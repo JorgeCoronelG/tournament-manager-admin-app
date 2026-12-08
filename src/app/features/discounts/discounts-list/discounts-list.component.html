@@ -134,10 +134,18 @@
             <th *matHeaderCellDef mat-header-cell>
               <span class="inline-flex items-center gap-1 whitespace-nowrap">
                 {{ "discounts.fields.plans" | transloco }}
-                <app-field-help
-                  class="[&_button]:!flex [&_button]:!size-5 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-4 [&_mat-icon]:!text-base"
-                  key="discounts.help.plans"
-                />
+                <button
+                  #plansTip="matTooltip"
+                  (click)="$event.stopPropagation(); plansTip.show()"
+                  [attr.aria-label]="'discounts.help.plans' | transloco"
+                  [matTooltip]="'discounts.help.plans' | transloco"
+                  class="text-secondary !flex !size-5 items-center justify-center !p-0 [&_.mat-mdc-button-touch-target]:hidden"
+                  matIconButton
+                  matTooltipTouchGestures="off"
+                  type="button"
+                >
+                  <mat-icon class="!size-4 !text-base" svgIcon="mat:info" />
+                </button>
               </span>
             </th>
             <td *matCellDef="let discount" class="whitespace-nowrap" mat-cell>
@@ -154,10 +162,18 @@
             <th *matHeaderCellDef mat-header-cell>
               <span class="inline-flex items-center gap-1 whitespace-nowrap">
                 {{ "discounts.fields.tournaments" | transloco }}
-                <app-field-help
-                  class="[&_button]:!flex [&_button]:!size-5 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-4 [&_mat-icon]:!text-base"
-                  key="discounts.help.tournaments"
-                />
+                <button
+                  #tournamentsTip="matTooltip"
+                  (click)="$event.stopPropagation(); tournamentsTip.show()"
+                  [attr.aria-label]="'discounts.help.tournaments' | transloco"
+                  [matTooltip]="'discounts.help.tournaments' | transloco"
+                  class="text-secondary !flex !size-5 items-center justify-center !p-0 [&_.mat-mdc-button-touch-target]:hidden"
+                  matIconButton
+                  matTooltipTouchGestures="off"
+                  type="button"
+                >
+                  <mat-icon class="!size-4 !text-base" svgIcon="mat:info" />
+                </button>
               </span>
             </th>
             <td *matCellDef="let discount" class="whitespace-nowrap" mat-cell>

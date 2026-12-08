@@ -35,7 +35,6 @@ import {
   mobileList,
   mobilePageSize,
 } from "../../../shared/responsive/mobile-list";
-import { FieldHelpComponent } from "../../../shared/field-help/field-help.component";
 import {
   RowAction,
   RowActionsComponent,
@@ -59,7 +58,6 @@ import { PlansApi } from "../plans.api";
     AppPageLayoutContentDirective,
     AppSecondaryToolbarComponent,
     CurrencyPipe,
-    FieldHelpComponent,
     FiltersPanelComponent,
     FiltersToggleComponent,
     FormField,

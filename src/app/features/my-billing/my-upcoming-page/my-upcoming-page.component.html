@@ -9,12 +9,20 @@
     } @else {
       <p class="mt-0 mb-3">
         {{ "myBilling.support" | transloco }}
-        <!-- Phones: the note goes in a menu, so the page leaves room to the data -->
+        <!-- Phones: the note goes in a tooltip, so the page leaves room to the data -->
         @if (isMobile() && !noPlans()) {
-          <app-field-help
-            class="align-middle [&_button]:!flex [&_button]:!size-6 [&_button]:items-center [&_button]:justify-center [&_button]:!p-0 [&_mat-icon]:!size-5 [&_mat-icon]:!text-xl"
-            key="myBilling.notice"
-          />
+          <button
+            #noticeTip="matTooltip"
+            (click)="$event.stopPropagation(); noticeTip.show()"
+            [attr.aria-label]="'myBilling.notice' | transloco"
+            [matTooltip]="'myBilling.notice' | transloco"
+            class="text-secondary align-middle !inline-flex !size-6 items-center justify-center !p-0 [&_.mat-mdc-button-touch-target]:hidden"
+            matIconButton
+            matTooltipTouchGestures="off"
+            type="button"
+          >
+            <mat-icon class="!size-5 !text-xl" svgIcon="mat:info" />
+          </button>
         }
       </p>
 

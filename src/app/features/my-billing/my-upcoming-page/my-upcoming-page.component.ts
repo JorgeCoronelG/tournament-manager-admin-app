@@ -6,6 +6,7 @@ import {
   inject,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
+import { MatTooltipModule } from "@angular/material/tooltip";
 import { MatIconModule } from "@angular/material/icon";
 import { MatPaginatorModule } from "@angular/material/paginator";
 import { MatProgressBarModule } from "@angular/material/progress-bar";
@@ -25,7 +26,6 @@ import {
   BillingPeriodsComponent,
 } from "../../billing/billing-periods/billing-periods.component";
 import { BillingStatComponent } from "../../billing/billing-stat/billing-stat.component";
-import { FieldHelpComponent } from "../../../shared/field-help/field-help.component";
 import { EmptyStateComponent } from "../../../shared/empty-state/empty-state.component";
 import { MyPlansApi } from "../../my-plans/my-plans.api";
 import { MyBillingApi } from "../my-billing.api";
@@ -45,9 +45,9 @@ import { MyBillingApi } from "../my-billing.api";
     BillingStatComponent,
     CurrencyPipe,
     EmptyStateComponent,
-    FieldHelpComponent,
     LeagueRequiredComponent,
     MatButtonModule,
+    MatTooltipModule,
     MatIconModule,
     MatPaginatorModule,
     MatProgressBarModule,

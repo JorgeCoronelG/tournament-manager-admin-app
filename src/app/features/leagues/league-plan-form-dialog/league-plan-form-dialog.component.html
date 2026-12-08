@@ -122,11 +122,19 @@
         matInput
         type="number"
       />
-      <app-field-help
-        [key]="quantityHelpKey"
-        [params]="{ min: occupied }"
+      <button
+        #quantityTip="matTooltip"
+        (click)="$event.stopPropagation(); quantityTip.show()"
+        [attr.aria-label]="quantityHelpKey | transloco: { min: occupied }"
+        [matTooltip]="quantityHelpKey | transloco: { min: occupied }"
+        class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+        matIconButton
+        matTooltipTouchGestures="off"
+        type="button"
         matSuffix
-      />
+      >
+        <mat-icon svgIcon="mat:info" />
+      </button>
       @if (leaguePlanForm.quantity().errors().length) {
         <mat-error>{{
           errorText(leaguePlanForm.quantity().errors())

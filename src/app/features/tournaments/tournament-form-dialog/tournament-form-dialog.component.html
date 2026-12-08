@@ -126,7 +126,19 @@
               class="[&_.mat-mdc-button-touch-target]:hidden"
               matIconSuffix
             />
-            <app-field-help key="tournaments.form.startDateHelp" matSuffix />
+            <button
+              #startDateHelpTip="matTooltip"
+              (click)="$event.stopPropagation(); startDateHelpTip.show()"
+              [attr.aria-label]="'tournaments.form.startDateHelp' | transloco"
+              [matTooltip]="'tournaments.form.startDateHelp' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
+              matSuffix
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
             <mat-datepicker #picker />
             @if (tournamentForm.start_date().errors().length) {
               <mat-error>{{
@@ -146,10 +158,21 @@
               matInput
               type="number"
             />
-            <app-field-help
-              key="tournaments.form.matchDurationHint"
+            <button
+              #matchDurationHintTip="matTooltip"
+              (click)="$event.stopPropagation(); matchDurationHintTip.show()"
+              [attr.aria-label]="
+                'tournaments.form.matchDurationHint' | transloco
+              "
+              [matTooltip]="'tournaments.form.matchDurationHint' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
               matSuffix
-            />
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
             @if (tournamentForm.match_duration_minutes().errors().length) {
               <mat-error>{{
                 errorText(tournamentForm.match_duration_minutes().errors())
@@ -168,10 +191,21 @@
               matInput
               type="number"
             />
-            <app-field-help
-              key="tournaments.form.walkoverGoalsHint"
+            <button
+              #walkoverGoalsHintTip="matTooltip"
+              (click)="$event.stopPropagation(); walkoverGoalsHintTip.show()"
+              [attr.aria-label]="
+                'tournaments.form.walkoverGoalsHint' | transloco
+              "
+              [matTooltip]="'tournaments.form.walkoverGoalsHint' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
               matSuffix
-            />
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
             @if (tournamentForm.walkover_goals().errors().length) {
               <mat-error>{{
                 errorText(tournamentForm.walkover_goals().errors())
@@ -239,10 +273,21 @@
               matInput
               type="number"
             />
-            <app-field-help
-              key="tournaments.form.maxRosterSizeHint"
+            <button
+              #maxRosterSizeHintTip="matTooltip"
+              (click)="$event.stopPropagation(); maxRosterSizeHintTip.show()"
+              [attr.aria-label]="
+                'tournaments.form.maxRosterSizeHint' | transloco
+              "
+              [matTooltip]="'tournaments.form.maxRosterSizeHint' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
               matSuffix
-            />
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
             @if (tournamentForm.max_roster_size().errors().length) {
               <mat-error>{{
                 errorText(tournamentForm.max_roster_size().errors())
@@ -261,10 +306,25 @@
               matInput
               type="number"
             />
-            <app-field-help
-              key="tournaments.form.minMatchesForPlayoffsHint"
+            <button
+              #minMatchesForPlayoffsHintTip="matTooltip"
+              (click)="
+                $event.stopPropagation(); minMatchesForPlayoffsHintTip.show()
+              "
+              [attr.aria-label]="
+                'tournaments.form.minMatchesForPlayoffsHint' | transloco
+              "
+              [matTooltip]="
+                'tournaments.form.minMatchesForPlayoffsHint' | transloco
+              "
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
               matSuffix
-            />
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
             @if (tournamentForm.min_matches_for_playoffs().errors().length) {
               <mat-error>{{
                 errorText(tournamentForm.min_matches_for_playoffs().errors())
@@ -281,7 +341,19 @@
                 }}</mat-option>
               }
             </mat-select>
-            <app-field-help key="tournaments.form.roundsHint" matSuffix />
+            <button
+              #roundsHintTip="matTooltip"
+              (click)="$event.stopPropagation(); roundsHintTip.show()"
+              [attr.aria-label]="'tournaments.form.roundsHint' | transloco"
+              [matTooltip]="'tournaments.form.roundsHint' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
+              matSuffix
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
           </mat-form-field>
 
           <fieldset class="m-0 mb-2 p-0 border-0 min-w-0">
@@ -289,33 +361,20 @@
               class="flex items-center gap-1 p-0 mb-1 text-sm font-medium"
             >
               {{ "tournaments.fields.tiebreakers" | transloco }}
-              @if (isMobile()) {
-                <button
-                  [attr.aria-label]="
-                    'tournaments.form.tiebreakersHint' | transloco
-                  "
-                  [matMenuTriggerFor]="tiebreakersHelp"
-                  class="inline-flex size-8 items-center justify-center p-0 border-0 bg-transparent text-secondary"
-                  type="button"
-                >
-                  <mat-icon class="!size-4 !text-base" svgIcon="mat:info" />
-                </button>
-                <mat-menu #tiebreakersHelp="matMenu">
-                  <p class="m-0 px-4 py-2 text-sm font-normal">
-                    {{ "tournaments.form.tiebreakersHint" | transloco }}
-                  </p>
-                </mat-menu>
-              } @else {
-                <mat-icon
-                  [attr.aria-label]="
-                    'tournaments.form.tiebreakersHint' | transloco
-                  "
-                  [matTooltip]="'tournaments.form.tiebreakersHint' | transloco"
-                  class="!size-4 !text-base cursor-help"
-                  svgIcon="mat:info"
-                  tabindex="0"
-                />
-              }
+              <button
+                #tiebreakersTip="matTooltip"
+                (click)="$event.stopPropagation(); tiebreakersTip.show()"
+                [attr.aria-label]="
+                  'tournaments.form.tiebreakersHint' | transloco
+                "
+                [matTooltip]="'tournaments.form.tiebreakersHint' | transloco"
+                class="text-secondary !flex !size-5 items-center justify-center !p-0 [&_.mat-mdc-button-touch-target]:hidden"
+                matIconButton
+                matTooltipTouchGestures="off"
+                type="button"
+              >
+                <mat-icon class="!size-4 !text-base" svgIcon="mat:info" />
+              </button>
             </legend>
             <p class="text-secondary text-xs m-0 mb-2">
               {{ "tournaments.form.tiebreakersOrder" | transloco }}
