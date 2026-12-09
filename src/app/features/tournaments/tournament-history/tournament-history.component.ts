@@ -42,6 +42,7 @@ import {
 import { TournamentHistoryFilters } from "../tournament.model";
 import { TournamentsApi } from "../tournaments.api";
 import { TournamentHistoryMemory } from "./tournament-history-memory.service";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
 
 /** The league's finished tournaments, with the years that have any as a filter */
 @Component({
@@ -50,6 +51,7 @@ import { TournamentHistoryMemory } from "./tournament-history-memory.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "app-page-fill" },
   imports: [
+    BillingAccessChipComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,

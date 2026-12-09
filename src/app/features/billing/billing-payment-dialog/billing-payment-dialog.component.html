@@ -1,0 +1,162 @@
+<h2 mat-dialog-title>{{ "billing.payment.title" | transloco }}</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2">
+    @if (serverError(); as message) {
+      <div
+        class="mb-2 flex items-start gap-3 rounded border border-red-500 bg-red-50 p-3 text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+        role="alert"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:error" />
+        <div class="min-w-0 text-sm">
+          <p class="m-0">{{ message }}</p>
+          @if (affected().length) {
+            <ul class="mb-0 mt-1 pl-4">
+              @for (period of affected(); track period.id) {
+                <li class="break-words">
+                  {{ period.tournamentName }} ·
+                  {{
+                    "billing.periodNumber"
+                      | transloco: { number: period.number }
+                  }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="mb-2 rounded bg-hover p-3 text-sm">
+      @if (periods.length === 1) {
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 break-words">
+            <p class="text-default m-0 font-semibold">
+              {{ periods[0].tournamentName }}
+            </p>
+            <p class="m-0 text-secondary">
+              {{ periods[0].leagueName }} ·
+              {{
+                "billing.periodNumber"
+                  | transloco: { number: periods[0].number }
+              }}
+            </p>
+          </div>
+          <span
+            class="text-default whitespace-nowrap text-base font-semibold"
+            >{{ total | currency: "MXN" : "symbol-narrow" }}</span
+          >
+        </div>
+      } @else {
+        <div class="flex flex-wrap items-center justify-between gap-x-3">
+          <span class="text-secondary">
+            {{
+              (periods.length === 1
+                ? "billing.payment.countOne"
+                : "billing.payment.count"
+              ) | transloco: { count: periods.length }
+            }}
+          </span>
+          <span class="text-base font-semibold">{{
+            total | currency: "MXN" : "symbol-narrow"
+          }}</span>
+        </div>
+        <details class="mt-1">
+          <summary class="cursor-pointer text-secondary">
+            {{ "billing.payment.list" | transloco }}
+          </summary>
+          <app-scroll-fade
+            [mask]="true"
+            [thin]="true"
+            class="mt-2"
+            maxHeight="max-h-48"
+          >
+            <ul
+              [attr.aria-label]="'billing.payment.list' | transloco"
+              class="m-0 list-none p-0 pr-3"
+            >
+              @for (period of periods; track period.id) {
+                <li
+                  class="flex items-start justify-between gap-3 border-0 border-t border-solid border-divider py-1.5"
+                >
+                  <span class="min-w-0 break-words">
+                    <span class="text-default block font-bold">{{
+                      period.tournamentName
+                    }}</span>
+                    <span class="block text-xs text-secondary">
+                      {{ period.leagueName }} ·
+                      {{
+                        "billing.periodNumber"
+                          | transloco: { number: period.number }
+                      }}
+                    </span>
+                  </span>
+                  <span class="text-default whitespace-nowrap font-bold">{{
+                    period.amount | currency: "MXN" : "symbol-narrow"
+                  }}</span>
+                </li>
+              }
+            </ul>
+          </app-scroll-fade>
+        </details>
+      }
+    </div>
+
+    <mat-form-field>
+      <mat-label>{{ "billing.payment.paidOn" | transloco }}</mat-label>
+      <input
+        (beforeinput)="$event.preventDefault()"
+        (click)="picker.open()"
+        (keydown.enter)="$event.preventDefault(); picker.open()"
+        aria-readonly="true"
+        autocomplete="off"
+        [formField]="paymentForm.paidOn"
+        [matDatepicker]="picker"
+        [max]="today"
+        matInput
+        placeholder="DD/MM/AAAA"
+      />
+      <mat-datepicker-toggle [for]="picker" matIconSuffix />
+      <mat-datepicker #picker [touchUi]="isMobile()" />
+      @if (paymentForm.paidOn().errors().length) {
+        <mat-error>{{ errorText(paymentForm.paidOn().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "billing.payment.method" | transloco }}</mat-label>
+      <mat-select [formField]="paymentForm.method">
+        @for (method of methods; track method) {
+          <mat-option [value]="method">{{
+            "billing.payment.methods." + method | transloco
+          }}</mat-option>
+        }
+      </mat-select>
+      @if (paymentForm.method().errors().length) {
+        <mat-error>{{ errorText(paymentForm.method().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "billing.payment.note" | transloco }}</mat-label>
+      <textarea [formField]="paymentForm.note" matInput rows="3"></textarea>
+      <mat-hint align="end">{{ noteLength() }}/{{ noteMax }}</mat-hint>
+      @if (paymentForm.note().errors().length) {
+        <mat-error>{{ errorText(paymentForm.note().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="paymentForm().invalid() || paymentForm().submitting()"
+      mat-flat-button
+      type="submit"
+    >
+      {{ "billing.payment.confirm" | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

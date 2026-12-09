@@ -1,0 +1,120 @@
+<h2 class="break-words" mat-dialog-title>
+  {{ "billing.detail.title" | transloco }}
+  <span class="block text-sm leading-snug text-secondary break-words">
+    {{ row.tournament.name }} · {{ row.league.name }}
+  </span>
+</h2>
+
+<mat-dialog-content class="!pt-2">
+  <mat-progress-bar
+    [class.invisible]="!resource.isLoading()"
+    mode="indeterminate"
+  />
+
+  @if (errorText()) {
+    <div class="py-6 text-center" role="alert">
+      <p class="mb-4 text-secondary">{{ errorText() }}</p>
+      <button (click)="resource.reload()" mat-stroked-button type="button">
+        {{ "common.retry" | transloco }}
+      </button>
+    </div>
+  } @else if (billing(); as detail) {
+    <div class="mb-4 flex flex-wrap gap-2 text-sm">
+      <span class="rounded-full bg-hover px-3 py-1">
+        {{
+          "billing.detail.planPrice"
+            | transloco
+              : {
+                  plan: detail.plan_name,
+                  price:
+                    detail.monthly_price | currency: "MXN" : "symbol-narrow",
+                }
+        }}
+      </span>
+      @if (blockedSince(); as date) {
+        <span
+          class="flex items-center gap-1.5 rounded-full bg-red-600/10 px-3 py-1 font-medium text-red-800 dark:text-red-400"
+        >
+          <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:lock" />
+          {{ "billingAccess.blockedSince" | transloco: { date } }}
+        </span>
+      }
+      @if (detail.discount; as discount) {
+        <span
+          class="flex items-center gap-1.5 rounded-full bg-green-600/10 px-3 py-1 font-medium text-green-800 dark:text-green-400"
+        >
+          <mat-icon
+            [attr.aria-label]="'billing.fields.discount' | transloco"
+            class="shrink-0 !size-4 !text-base"
+            svgIcon="mat:discount"
+          />
+          <span>
+            {{ discount.percentage }}%
+            @if (duration(); as text) {
+              {{ text.key | transloco: text.params }}
+            }
+          </span>
+        </span>
+      }
+    </div>
+
+    <!-- On phones the next billing, the one to act on, goes first and wide -->
+    <div class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+      <div class="rounded-lg border border-divider px-3 py-2 sm:p-3">
+        <span class="block text-xs text-secondary">
+          {{ "billing.detail.startedCount" | transloco }}
+        </span>
+        <span class="block text-base font-semibold sm:text-lg">{{
+          detail.started_count
+        }}</span>
+      </div>
+      <div class="rounded-lg border border-divider px-3 py-2 sm:p-3">
+        <span class="block text-xs text-secondary">
+          {{ "billing.detail.totalToDate" | transloco }}
+        </span>
+        <span class="block text-base font-semibold sm:text-lg">{{
+          detail.total_amount_to_date | currency: "MXN" : "symbol-narrow"
+        }}</span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-lg border border-divider px-3 py-2 max-sm:order-first max-sm:col-span-2 sm:block sm:p-3"
+      >
+        <div>
+          <span class="block text-xs text-secondary">
+            {{ "billing.detail.next" | transloco }}
+          </span>
+          @if (detail.next_period; as next) {
+            <span class="block text-xl font-semibold sm:text-lg">{{
+              next.amount | currency: "MXN" : "symbol-narrow"
+            }}</span>
+          } @else {
+            <span class="block font-semibold">{{
+              "billing.detail.finished" | transloco
+            }}</span>
+          }
+        </div>
+        @if (detail.next_period; as next) {
+          <span
+            class="block whitespace-nowrap text-sm text-secondary sm:text-xs"
+            >{{ date(next.starts_on) }}</span
+          >
+        }
+      </div>
+    </div>
+
+    <app-billing-periods
+      (adjust)="adjustPeriod($event)"
+      (pay)="payPeriod($event)"
+      (undoPay)="undoPay($event)"
+      [readOnly]="ofLeague"
+      [periods]="periods()"
+      class="overflow-x-auto"
+    />
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close type="button">
+    {{ "common.close" | transloco }}
+  </button>
+</mat-dialog-actions>

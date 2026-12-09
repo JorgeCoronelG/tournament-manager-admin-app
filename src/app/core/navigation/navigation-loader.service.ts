@@ -61,6 +61,63 @@ const NAVIGATION: NavigationItem[] = [
       },
       {
         type: "dropdown",
+        label: "nav.discounts",
+        icon: "mat:percent",
+        capability: "discounts.manage",
+        children: [
+          {
+            type: "link",
+            label: "nav.manage",
+            route: "/dashboard/descuentos",
+          },
+        ],
+      },
+      {
+        type: "dropdown",
+        label: "nav.billing",
+        icon: "mat:receipt_long",
+        capability: "billing.view",
+        children: [
+          {
+            type: "link",
+            label: "nav.manage",
+            route: "/dashboard/facturacion",
+            routerLinkActiveOptions: { exact: true },
+          },
+          {
+            type: "link",
+            label: "nav.upcoming",
+            route: "/dashboard/facturacion/proximos",
+          },
+        ],
+      },
+      {
+        type: "link",
+        label: "nav.myPlans",
+        route: "/dashboard/mis-planes",
+        icon: "mat:sell",
+        capability: "myPlans.view",
+      },
+      {
+        type: "dropdown",
+        label: "nav.billing",
+        icon: "mat:receipt_long",
+        capability: "myBilling.view",
+        children: [
+          {
+            type: "link",
+            label: "nav.manage",
+            route: "/dashboard/mi-facturacion/gestion",
+          },
+          {
+            type: "link",
+            label: "nav.upcoming",
+            route: "/dashboard/mi-facturacion/proximos-cobros",
+          },
+        ],
+      },
+      {
+        type: "dropdown",
         label: "nav.tournaments",
         icon: "mat:emoji_events",
         capability: "tournaments.manage",

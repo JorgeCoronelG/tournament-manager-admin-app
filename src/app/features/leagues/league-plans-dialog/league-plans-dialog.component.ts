@@ -23,6 +23,7 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { LeaguePlanSummaryComponent } from "../league-plan-summary/league-plan-summary.component";
+import { LeaguePlanUsageComponent } from "../league-plan-usage/league-plan-usage.component";
 import { League } from "../league.model";
 import { LeaguePlan } from "../league-plan.model";
 import {
@@ -38,6 +39,7 @@ import { LeaguePlansApi } from "../league-plans.api";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LeaguePlanSummaryComponent,
+    LeaguePlanUsageComponent,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,
@@ -59,6 +61,10 @@ export class LeaguePlansDialogComponent {
 
   readonly resource = this.api.list(this.league.id);
   readonly leaguePlans = computed(() => resourceValue(this.resource));
+  /** The cards with a discount are taller: the list shows a bit more */
+  readonly hasDiscounts = computed(
+    () => !!this.leaguePlans()?.some((leaguePlan) => leaguePlan.discount),
+  );
 
   /** The "⋮" menu of a card on phones, where the icon buttons do not fit */
   leaguePlanActions(leaguePlan: LeaguePlan): RowAction[] {

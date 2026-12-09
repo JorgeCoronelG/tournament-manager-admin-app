@@ -18,12 +18,15 @@ import { TranslocoPipe } from "@jsverse/transloco";
 import { fieldErrors } from "../../../core/http/api-errors";
 import { resourceValue } from "../../../core/http/resource-value";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
+import { DiscountChipComponent } from "../../discounts/discount-chip/discount-chip.component";
+import { discountedPrice } from "../../discounts/discounted-price";
 import { LeagueLimitsApi } from "../../leagues/league-limits.api";
 import { LeaguePlan } from "../../leagues/league-plan.model";
 import { LeaguePlansApi } from "../../leagues/league-plans.api";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { parseDate, Tournament } from "../tournament.model";
 import { TournamentsApi } from "../tournaments.api";
+import { leagueBillingAccess } from "../../../shared/billing-access/billing-access";
 
 const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   day: "numeric",
@@ -41,6 +44,7 @@ const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CurrencyPipe,
+    DiscountChipComponent,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,
@@ -100,6 +104,11 @@ export class ActivateTournamentDialogComponent {
     return !!options?.length && !options.some((plan) => this.fits(plan));
   });
 
+  /** The cards with a discount are taller: the list shows a bit more */
+  readonly hasDiscounts = computed(
+    () => !!this.options()?.some((plan) => plan.discount_available),
+  );
+
   private readonly chosen = signal<number | null>(null);
   /** The chosen plan or, when only one can be chosen, that one */
   readonly selected = computed(() => {
@@ -109,9 +118,31 @@ export class ActivateTournamentDialogComponent {
     return (chosen ?? (eligible.length === 1 ? eligible[0] : undefined))?.id;
   });
 
+  private readonly billing = leagueBillingAccess();
+  /** A suspended tournament of the league stops any activation */
+  readonly overdue = computed(
+    () =>
+      resourceValue(this.billing)?.tournaments.find(
+        (item) => item.state === "suspended",
+      )?.name,
+  );
+  readonly checkingPayments = this.billing.isLoading;
+
   readonly saving = signal(false);
   /** Why the backend did not start it */
   readonly error = signal("");
+
+  /** What the tournament would pay with the plan's discount; null without one */
+  discounted(plan: LeaguePlan) {
+    return plan.discount_available && plan.discount
+      ? discountedPrice(plan.monthly_price, plan.discount)
+      : null;
+  }
+
+  /** Whole amounts without decimals */
+  digits(amount: number): string {
+    return amount % 1 ? "1.2-2" : "1.0-0";
+  }
 
   fits(plan: LeaguePlan): boolean {
     return (this.teams() ?? 0) <= plan.max_teams;
@@ -130,7 +161,11 @@ export class ActivateTournamentDialogComponent {
   activate(): void {
     const leaguePlanId = this.selected();
 
-    if (leaguePlanId === undefined || this.saving()) {
+    if (
+      leaguePlanId === undefined ||
+      this.saving() ||
+      this.overdue() !== undefined
+    ) {
       return;
     }
 

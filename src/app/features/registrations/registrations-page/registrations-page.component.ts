@@ -70,6 +70,9 @@ import {
 } from "../team-changes-dialog/team-changes-dialog.component";
 import { RegistrationsApi } from "../registrations.api";
 import { resourceValue } from "../../../core/http/resource-value";
+import { billingGate } from "../../../shared/billing-access/billing-access";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
+import { TournamentBillingNoticeComponent } from "../../../shared/billing-access/tournament-billing-notice.component";
 
 @Component({
   selector: "app-registrations-page",
@@ -77,6 +80,8 @@ import { resourceValue } from "../../../core/http/resource-value";
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "app-page-fill" },
   imports: [
+    BillingAccessChipComponent,
+    TournamentBillingNoticeComponent,
     AppBreadcrumbsComponent,
     AppDateFormatRelativePipe,
     AppPageLayoutComponent,
@@ -122,11 +127,18 @@ export class RegistrationsPageComponent {
   readonly picker = signal<{ tournament: number | "" }>({ tournament: "" });
   readonly pickerForm = form(this.picker);
 
-  readonly tournament = computed(() => {
+  readonly selected = computed(() => {
     const id = this.picker().tournament;
 
     return this.tournaments().find((item) => item.id === id);
   });
+  private readonly billing = billingGate(
+    this.selected,
+    this.tournamentsResource,
+  );
+  /** The picked tournament, unless its payments suspended it */
+  readonly tournament = this.billing.tournament;
+  readonly suspended = this.billing.suspended;
   private readonly tournamentId = computed(() => this.tournament()?.id);
 
   /** Only a tournament in planning takes or loses teams */
@@ -161,7 +173,7 @@ export class RegistrationsPageComponent {
     if (
       this.picker().tournament !== "" &&
       this.tournamentsResource.hasValue() &&
-      !this.tournament()
+      !this.selected()
     ) {
       this.picker.set({ tournament: "" });
     }

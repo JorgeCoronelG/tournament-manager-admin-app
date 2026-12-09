@@ -4,6 +4,8 @@
 
 <app-page-layout>
   <app-page-layout-content>
+    <app-league-billing-banner />
+
     @if (leagueMessage(); as message) {
       @if (isLeagueAdmin()) {
         <p
@@ -69,7 +71,7 @@
       (click)="tooltip.toggle()"
       [attr.aria-label]="tip(card.key)"
       [matTooltip]="tip(card.key)"
-      class="size-10 sm:size-12 shrink-0 cursor-help rounded-full border-0 bg-primary-600/10 p-0 text-primary-600 flex items-center justify-center"
+      class="size-10 sm:size-12 shrink-0 cursor-help rounded-full border-0 bg-primary-600/10 p-0 text-primary-600 dark:text-primary-400 flex items-center justify-center"
       type="button"
     >
       <mat-icon [svgIcon]="card.icon" />

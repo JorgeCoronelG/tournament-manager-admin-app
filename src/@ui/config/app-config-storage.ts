@@ -1,20 +1,15 @@
-import {
-  AppColorSchemePreference,
-  AppConfig,
-  AppConfigName,
-} from "./app-config.interface";
+import { AppColorSchemePreference, AppConfig } from "./app-config.interface";
 import { CSSValue } from "../interfaces/css-value.type";
 
 // `src/color-scheme-init.js` also reads this key and `style.colorSchemePreference`
 const STORAGE_KEY = "app.preferences.v1";
 
 /**
- * The subset of the config that the user can change from the config panel.
+ * The subset of the config that is remembered between visits.
  * Everything else (titles, sidenav options, ...) always comes from the code, so
  * changing a default does not get shadowed by stale stored values.
  */
 export interface AppPreferences {
-  id: AppConfigName;
   direction: AppConfig["direction"];
   style: {
     themeClassName: string;
@@ -29,7 +24,6 @@ export interface AppPreferences {
 
 export function toPreferences(config: AppConfig): AppPreferences {
   return {
-    id: config.id,
     direction: config.direction,
     style: {
       themeClassName: config.style.themeClassName,
@@ -70,8 +64,8 @@ export function readPreferences(
     const raw = localStorage.getItem(STORAGE_KEY);
     const value: unknown = raw ? JSON.parse(raw) : null;
 
-    return isPreferences(value, validThemes)
-      ? withColorSchemePreference(value)
+    return isPreferences(value)
+      ? withValidTheme(withColorSchemePreference(value), validThemes)
       : null;
   } catch {
     return null;
@@ -84,6 +78,19 @@ export function writePreferences(preferences: AppPreferences): void {
   } catch {
     // Storage can be unavailable (private mode, quota): preferences just won't persist
   }
+}
+
+/** A theme that no longer exists becomes the default, keeping the rest */
+function withValidTheme(
+  preferences: AppPreferences,
+  validThemes: readonly string[],
+): AppPreferences {
+  return validThemes.includes(preferences.style.themeClassName)
+    ? preferences
+    : {
+        ...preferences,
+        style: { ...preferences.style, themeClassName: validThemes[0] },
+      };
 }
 
 /**
@@ -117,18 +124,14 @@ function isCssValue(value: unknown): value is CSSValue {
   return !!css && typeof css.value === "number" && typeof css.unit === "string";
 }
 
-function isPreferences(
-  value: unknown,
-  validThemes: readonly string[],
-): value is AppPreferences {
+function isPreferences(value: unknown): value is AppPreferences {
   const p = value as AppPreferences | null;
 
   return (
     !!p &&
-    Object.values(AppConfigName).includes(p.id) &&
     (p.direction === "ltr" || p.direction === "rtl") &&
     !!p.style &&
-    validThemes.includes(p.style.themeClassName) &&
+    typeof p.style.themeClassName === "string" &&
     isCssValue(p.style.borderRadius) &&
     (p.style.buttonBorderRadius === null ||
       isCssValue(p.style.buttonBorderRadius)) &&

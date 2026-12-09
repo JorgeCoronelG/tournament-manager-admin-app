@@ -17,6 +17,7 @@ import { AppSecondaryToolbarComponent } from "@ui/components/app-secondary-toolb
 import { LeagueContextService } from "../../core/league-context/league-context.service";
 import { SettingsService } from "../../core/settings/settings.service";
 import { CurrentUserService } from "../../core/user/current-user.service";
+import { LeagueBillingBannerComponent } from "../../shared/billing-access/league-billing-banner.component";
 
 /**
  * `GET /dashboard/summary` (superadmin, with `?league_id` for one league) and
@@ -40,6 +41,7 @@ interface DashboardSummary {
   templateUrl: "./dashboard.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LeagueBillingBannerComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,

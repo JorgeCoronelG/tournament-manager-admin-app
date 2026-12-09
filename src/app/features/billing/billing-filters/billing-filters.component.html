@@ -1,0 +1,66 @@
+@if (!state().ofLeague) {
+  @if (state().ready()) {
+    @let unavailable = state().unavailableLeague();
+    <mat-form-field class="max-sm:w-full sm:w-52">
+      <mat-label>{{ "billing.fields.league" | transloco }}</mat-label>
+      <mat-select [formField]="state().leagueField">
+        <mat-option value="">{{ "billing.allLeagues" | transloco }}</mat-option>
+        @for (league of state().leagues(); track league.id) {
+          <mat-option [value]="league.id">
+            {{ league.name }}
+            @if (!league.is_active) {
+              {{ "billing.inactive" | transloco }}
+            }
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (unavailable) {
+      <!-- A row of its own, pulled up over the space the field keeps for errors -->
+      <p
+        class="-mt-6 mb-2 flex w-full sm:order-last items-start gap-1.5 text-sm text-secondary"
+      >
+        <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+        <span>{{
+          "billing.noActivePlans" | transloco: { name: unavailable }
+        }}</span>
+      </p>
+    }
+  } @else {
+    <!-- Waits to know the options before showing a league: no flicker -->
+    <mat-form-field class="max-sm:w-full sm:w-52">
+      <mat-label>{{ "billing.fields.league" | transloco }}</mat-label>
+      <mat-select [value]="0" disabled>
+        <mat-option [value]="0">{{
+          "leagueSelector.loading" | transloco
+        }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  }
+}
+
+@if (state().leagueId() !== "") {
+  <mat-form-field class="max-sm:w-full sm:w-60">
+    <mat-label>{{ "billing.fields.tournament" | transloco }}</mat-label>
+    <mat-select [formField]="state().tournamentField">
+      <!-- Closed, the field shows only the name -->
+      <mat-select-trigger>
+        {{ selectedTournament() ?? ("billing.allTournaments" | transloco) }}
+      </mat-select-trigger>
+      <mat-option value="">{{
+        "billing.allTournaments" | transloco
+      }}</mat-option>
+      @for (tournament of tournaments(); track tournament.id) {
+        <mat-option [value]="tournament.id">
+          <span class="flex items-center gap-2">
+            <span class="min-w-0 leading-snug">{{ tournament.name }}</span>
+            <app-tournament-status-chip
+              [status]="tournament.status"
+              class="shrink-0 whitespace-nowrap leading-normal"
+            />
+          </span>
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+}

@@ -90,6 +90,8 @@ export class PlansListComponent {
     "max_teams",
     "monthly_price",
     "status",
+    "leagues_count",
+    "tournaments_count",
   ];
 
   /** Desktop: icon buttons in a sticky last column. Phones: a "⋮" menu as the first one. */

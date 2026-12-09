@@ -79,6 +79,11 @@
                 mat-cell
               >
                 {{ row.name }}
+                <app-billing-access-chip
+                  [access]="row.billing_access"
+                  [informative]="true"
+                  class="block"
+                />
               </td>
             </ng-container>
 

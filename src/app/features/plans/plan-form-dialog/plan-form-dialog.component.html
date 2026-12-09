@@ -5,15 +5,21 @@
 <form (submit)="$event.preventDefault(); save()" novalidate>
   <mat-dialog-content class="flex flex-col gap-2 !pt-2">
     @if (inUse) {
-      <div class="mb-2 flex flex-col items-start gap-2">
-        <p class="m-0 flex items-start gap-2 text-sm text-secondary">
-          <mat-icon class="shrink-0" svgIcon="mat:info" />
-          <span>{{ "plans.form.inUse" | transloco }}</span>
+      <div
+        class="flex items-center gap-3 mb-4 p-3 rounded border border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-200"
+        role="status"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:info" />
+        <p class="m-0 text-sm">
+          {{ "plans.form.inUse" | transloco }}
+          <button
+            (click)="duplicate()"
+            class="inline cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-600 dark:text-primary-400 underline"
+            type="button"
+          >
+            {{ "plans.form.inUseDuplicate" | transloco }}</button
+          >.
         </p>
-        <button (click)="duplicate()" mat-stroked-button type="button">
-          <mat-icon svgIcon="mat:content_copy" />
-          {{ "plans.actions.duplicate" | transloco }}
-        </button>
       </div>
     }
 

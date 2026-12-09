@@ -58,16 +58,12 @@ export class BaseLayoutComponent implements AfterViewInit {
   readonly sidenavContainer = contentChild.required(MatSidenavContainer);
 
   constructor() {
-    /**
-     * Open sidenav on desktop when layout is not vertical
-     * Close sidenav on mobile or when layout is vertical
-     */
+    /** Open the sidenav on desktop, close it on phones and tablets */
     effect(() => {
       const isDesktop = this.isDesktop();
-      const isVerticalLayout = this.config().layout === "vertical";
 
       untracked(() =>
-        isDesktop && !isVerticalLayout
+        isDesktop
           ? this.layoutService.openSidenav()
           : this.layoutService.closeSidenav(),
       );

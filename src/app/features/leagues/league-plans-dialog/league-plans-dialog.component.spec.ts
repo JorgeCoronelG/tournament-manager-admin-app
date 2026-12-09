@@ -74,6 +74,30 @@ describe("LeaguePlansDialogComponent", () => {
     leaguePlans = signal([leaguePlan(1), leaguePlan(2, 1)]);
   });
 
+  it("shows the discount of a league plan, muted once used up", () => {
+    const discount = {
+      id: 1,
+      name: "Primer torneo",
+      percentage: 50,
+      duration_type: "months" as const,
+      duration_months: 1,
+    };
+    leaguePlans.set([
+      { ...leaguePlan(1), discount, discount_available: true },
+      { ...leaguePlan(2), discount, discount_available: false },
+      leaguePlan(3),
+    ]);
+    const element: HTMLElement = setup().nativeElement;
+    const [available, used, none] = Array.from(element.querySelectorAll("li"));
+
+    expect(available.textContent).toContain(
+      "Primer torneo · 50% el primer mes",
+    );
+    expect(available.textContent).not.toContain("Descuento ya utilizado");
+    expect(used.textContent).toContain("Descuento ya utilizado");
+    expect(none.querySelector("app-discount-chip")).toBeNull();
+  });
+
   it("lists the league plans and blocks removing the ones in use, saying why", () => {
     const element: HTMLElement = setup().nativeElement;
     const [free, used] = Array.from(element.querySelectorAll("li"));

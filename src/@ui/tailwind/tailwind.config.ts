@@ -21,7 +21,8 @@ function createPalette(base: string): AppThemeColorPalette {
     100: lighten(0.85),
     200: lighten(0.7),
     300: lighten(0.5),
-    400: lighten(0.25),
+    // Text and icons on dark surfaces: 0.35 reaches 4.5:1 on cards and hovers
+    400: lighten(0.35),
     500: lighten(0.1),
     600: chroma(base).hex(),
     700: darken(0.2),
@@ -60,7 +61,7 @@ export const themes: AppThemes = {
       accent: {
         defaults: {
           lighter: "100",
-          default: "500",
+          default: "700",
           darker: "700",
         },
         palette: {
@@ -84,7 +85,7 @@ export const themes: AppThemes = {
       warn: {
         defaults: {
           lighter: "100",
-          default: "500",
+          default: "700",
           darker: "700",
         },
         palette: {
@@ -179,55 +180,6 @@ export const themes: AppThemes = {
             "disabled-list-option": chroma(colors.white).alpha(0.12).css(),
             tooltip: colors.gray["700"],
           },
-        },
-      },
-    },
-  },
-  /**
-   * All themes inherit from the default theme
-   * You can add your own theme here and overwrite any values or just edit the default theme
-   */
-  teal: {
-    colors: {
-      primary: {
-        palette: {
-          ...colors.teal,
-        },
-      },
-    },
-  },
-  green: {
-    colors: {
-      primary: {
-        palette: {
-          ...colors.green,
-        },
-      },
-    },
-  },
-  purple: {
-    colors: {
-      primary: {
-        palette: {
-          ...colors.purple,
-        },
-      },
-    },
-  },
-  red: {
-    colors: {
-      primary: {
-        palette: {
-          ...colors.red,
-        },
-      },
-    },
-  },
-  orange: {
-    colors: {
-      primary: {
-        palette: {
-          ...colors.orange,
         },
       },
     },

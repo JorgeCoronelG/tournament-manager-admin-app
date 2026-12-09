@@ -82,7 +82,6 @@ test.describe("visual regression", () => {
   for (const [scheme, theme] of [
     ["light", "app-theme-default"],
     ["dark", "app-theme-default"],
-    ["dark", "app-theme-teal"],
   ]) {
     test(`style guide, ${scheme} ${theme}`, async ({ page }) => {
       // The page scrolls inside the layout, so use a viewport tall enough for all of it

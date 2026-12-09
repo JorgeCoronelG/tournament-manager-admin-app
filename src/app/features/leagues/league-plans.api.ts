@@ -3,11 +3,16 @@ import { inject, Service } from "@angular/core";
 import { SKIP_ERROR_NOTIFICATION } from "../../core/http/error.interceptor";
 import { PaginatedResponse } from "../../core/http/paginated-response.model";
 import { SettingsService } from "../../core/settings/settings.service";
+import { Discount } from "../discounts/discount.model";
 import { Plan } from "../plans/plan.model";
-import { NewLeaguePlan, LeaguePlan } from "./league-plan.model";
+import {
+  LeaguePlan,
+  LeaguePlanChanges,
+  NewLeaguePlan,
+} from "./league-plan.model";
 
-/** The catalog is small: one page this size holds every active plan */
-const PLAN_OPTIONS = 1000;
+/** The catalogs are small: one page this size holds every active option */
+const CATALOG_OPTIONS = 1000;
 
 /**
  * Plans of a league (superadmin only; the backend authorizes them). Writes skip
@@ -35,7 +40,15 @@ export class LeaguePlansApi {
   activePlans() {
     return httpResource<PaginatedResponse<Plan>>(() => ({
       url: this.settings.authApi("/plans"),
-      params: { is_active: "true", per_page: PLAN_OPTIONS },
+      params: { is_active: "true", per_page: CATALOG_OPTIONS },
+    }));
+  }
+
+  /** The discounts that can be assigned: only the active ones */
+  activeDiscounts() {
+    return httpResource<PaginatedResponse<Discount>>(() => ({
+      url: this.settings.authApi("/discounts"),
+      params: { is_active: "true", per_page: CATALOG_OPTIONS },
     }));
   }
 
@@ -47,10 +60,10 @@ export class LeaguePlansApi {
     );
   }
 
-  update(leagueId: number, id: number, quantity: number) {
+  update(leagueId: number, id: number, changes: LeaguePlanChanges) {
     return this.http.put<LeaguePlan>(
       this.url(leagueId, `/${id}`),
-      { quantity },
+      changes,
       this.ownErrors,
     );
   }

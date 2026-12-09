@@ -2,6 +2,7 @@ import { expect, Page, test } from "@playwright/test";
 import {
   freezeTime,
   gotoApp,
+  makeDiscounts,
   makeLeagues,
   makePlans,
   makeLeaguePlan,
@@ -11,6 +12,7 @@ import {
   MockLeaguePlan,
   makeUsers,
   mockUsersApi,
+  mockDiscountsApi,
 } from "./support";
 
 // The fourth plan is inactive
@@ -22,7 +24,13 @@ async function open(page: Page, leaguePlans: MockLeaguePlan[], mobile = false) {
   await mockUsersApi(page, { users: makeUsers(3) });
   await mockLeaguesApi(page, { leagues: makeLeagues(2) });
   await mockPlansApi(page, { plans });
-  const api = await mockLeaguePlansApi(page, { leaguePlans, plans });
+  const discounts = makeDiscounts();
+  await mockDiscountsApi(page, { discounts });
+  const api = await mockLeaguePlansApi(page, {
+    leaguePlans,
+    plans,
+    discounts,
+  });
   await gotoApp(page, "/dashboard/ligas");
 
   const row = page.locator("tr[mat-row]").first();
@@ -53,7 +61,9 @@ test.describe("league plans", () => {
 
     await dialog.getByRole("button", { name: "Editar" }).click();
     const form = page.getByRole("dialog").last();
-    await expect(form).toContainText("Mínimo 2, los que ya están en uso.");
+    await expect(
+      form.getByRole("button", { name: /Mínimo 2, los que ya están en uso/ }),
+    ).toBeVisible();
     await form.getByLabel("Torneos permitidos").fill("1");
     await form.getByRole("button", { name: "Guardar" }).click();
     await expect(form).toContainText(
@@ -76,12 +86,43 @@ test.describe("league plans", () => {
     ).toHaveCount(0);
     await page.getByRole("option", { name: /Hasta 16 equipos/ }).click();
     await form.getByLabel("Torneos permitidos").fill("2");
-    await form.getByRole("button", { name: "Asignar plan" }).click();
+    await expect(form).toContainText("Precio acordado");
+    await form.getByRole("button", { name: "Agregar", exact: true }).click();
 
     await expect(dialog.getByRole("listitem")).toContainText(
       "Hasta 16 equipos",
     );
-    expect(api.created).toEqual([{ plan_id: 2, quantity: 2 }]);
+    expect(api.created).toEqual([
+      { plan_id: 2, quantity: 2, discount_id: null },
+    ]);
+  });
+
+  test("assigns a discount and shows it on the card", async ({ page }) => {
+    const { api, dialog } = await open(page, [
+      {
+        ...makeLeaguePlan(plans[0], 1, 1),
+        discount: makeDiscounts()[0],
+        discount_uses: 1,
+        discount_available: false,
+      },
+    ]);
+    const card = dialog.getByRole("listitem");
+    await expect(card).toContainText("Descuento ya utilizado");
+
+    await dialog.getByRole("button", { name: "Editar" }).click();
+    const form = page.getByRole("dialog").last();
+    await form.getByRole("combobox", { name: "Descuento" }).click();
+    // "Sin descuento" and the two active ones
+    await expect(page.getByRole("option")).toHaveCount(3);
+    await page.getByRole("option", { name: /Liga fundadora/ }).click();
+    await expect(form).toContainText("se reinicia el conteo");
+    await form.getByRole("button", { name: "Guardar" }).click();
+
+    await expect(card).toContainText("Liga fundadora · 15% todo el torneo");
+    await expect(card).not.toContainText("Descuento ya utilizado");
+    expect(api.updated).toEqual([
+      { id: 1, body: { quantity: 1, discount_id: 2 } },
+    ]);
   });
 
   test("edits the quantity and removes after confirming", async ({ page }) => {
@@ -92,7 +133,9 @@ test.describe("league plans", () => {
     await form.getByLabel("Torneos permitidos").fill("5");
     await form.getByRole("button", { name: "Guardar" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(1);
-    expect(api.updated).toEqual([{ id: 1, body: { quantity: 5 } }]);
+    expect(api.updated).toEqual([
+      { id: 1, body: { quantity: 5, discount_id: null } },
+    ]);
 
     await dialog.getByRole("button", { name: "Quitar" }).click();
     const confirm = page.getByRole("dialog").last();

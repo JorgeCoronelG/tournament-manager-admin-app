@@ -1,6 +1,4 @@
 .app-layout-horizontal {
-  // Workaround: CSS calc() functions can't deal with values without a unit (e.g. 0 instead of 0px), when this is 0, SCSS or PostCSS make it a 0 instead of 0px, breaking the layout.
-  --app-navigation-height: 0.00001px;
   --app-toolbar-width: 100%;
 
   @variant lg {

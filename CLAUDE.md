@@ -44,6 +44,7 @@ Node no siempre está instalado en la máquina: si falta, ejecuta los comandos d
 
 - Sass siempre con `@use` (o `meta.load-css`), **nunca `@import`**.
 - Los colores salen de `themes` en `src/@ui/tailwind/tailwind.config.ts` → variables CSS (plugin `@ui/tailwind/plugins/themes.ts`) → tokens `--mat-sys-*` en `@ui/styles/_themes.scss`. No hardcodees colores en componentes: usa las clases de Tailwind (`bg-primary-600`, `text-default`) o las variables `--app-*`.
+- Contraste mínimo 4.5:1 en claro y oscuro. Texto o ícono de color: `text-primary-600 dark:text-primary-400`, `text-red-600 dark:text-red-400`. No atenúes texto con `opacity-*` ni con `text-gray-400`: usa `text-secondary`, o `app-muted` en una fila o tarjeta apartada (retirado, no clasificado). Hay un solo tema (el verde de Velto) y un solo layout.
 - Angular Material 3: solo `primary` viene de serie. `color="accent"` y `color="warn"` funcionan únicamente en botones y `mat-icon` (`partials/plugins/@angular/material/_button.scss` y `_icon.scss`).
 - Overrides de tokens de Material (`mat.*-overrides`) van dentro de `body`, no de `:root`: las variables que referencian a otras se resuelven donde se declaran.
 - Los breakpoints se definen solo en `src/@ui/tailwind/breakpoints.ts`. En HTML usa `sm:`/`max-sm:`/`lg:`; en SCSS, `@variant lg { }` y `theme(--breakpoint-lg)` (nunca `theme("screens.lg")`, que ignora la config); en TypeScript, `mediaUp`/`mediaDown`. No escribas píxeles de breakpoint a mano.

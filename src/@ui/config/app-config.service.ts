@@ -11,13 +11,10 @@ import {
 import { DeepPartial } from "../interfaces/deep-partial.type";
 import { mergeDeep } from "../utils/merge-deep";
 import { AppLayoutService } from "../services/app-layout.service";
-import { appConfigs } from "./app-configs";
 import {
   AppColorScheme,
   AppColorSchemePreference,
   AppConfig,
-  AppConfigName,
-  AppConfigs,
 } from "./app-config.interface";
 import { CSSValue } from "../interfaces/css-value.type";
 import { APP_CONFIG, APP_THEMES } from "@ui/config/config.token";
@@ -35,8 +32,6 @@ export class AppConfigService {
   private readonly document = inject<Document>(DOCUMENT);
   private readonly layoutService = inject(AppLayoutService);
 
-  readonly configMap: AppConfigs = appConfigs;
-  readonly configs: AppConfig[] = Object.values(this.configMap);
   private readonly _config = signal<AppConfig>(this.restoreConfig());
   readonly config = this._config.asReadonly();
 
@@ -77,20 +72,13 @@ export class AppConfigService {
     });
   }
 
-  /**
-   * Restores the preferences the user saved from the config panel, on top of
-   * the layout they were using.
-   */
+  /** Restores the preferences the user saved, on top of the default config */
   private restoreConfig(): AppConfig {
     const preferences = readPreferences(this.themes.map((t) => t.className));
 
-    if (!preferences) {
-      return this.initialConfig;
-    }
-
-    const base = this.configMap[preferences.id] ?? this.initialConfig;
-
-    return applyPreferences(base, preferences);
+    return preferences
+      ? applyPreferences(this.initialConfig, preferences)
+      : this.initialConfig;
   }
 
   private watchSystemColorScheme(): void {
@@ -113,22 +101,12 @@ export class AppConfigService {
     );
   }
 
-  setConfig(configName: AppConfigName) {
-    const settings = this.configMap[configName];
-
-    if (!settings) {
-      throw new Error(`Config with name '${configName}' does not exist!`);
-    }
-
-    this._config.set(settings);
-  }
-
   updateConfig(config: DeepPartial<AppConfig>) {
     this._config.update((current) => mergeDeep({ ...current }, config));
   }
 
   private _updateConfig(config: AppConfig): void {
-    this._setLayoutClass(config.bodyClass);
+    this.document.body.classList.add(config.bodyClass);
     this._setStyle(config.style);
     this._setDensity();
     this._setDirection(config.direction);
@@ -191,15 +169,5 @@ export class AppConfigService {
     } else {
       this.layoutService.collapseSidenav();
     }
-  }
-
-  private _setLayoutClass(bodyClass: string): void {
-    this.configs.forEach((c) => {
-      if (this.document.body.classList.contains(c.bodyClass)) {
-        this.document.body.classList.remove(c.bodyClass);
-      }
-    });
-
-    this.document.body.classList.add(bodyClass);
   }
 }

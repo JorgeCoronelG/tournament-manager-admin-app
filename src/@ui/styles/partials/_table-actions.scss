@@ -47,6 +47,11 @@
   @include app-action(rgb(var(--app-status-success)));
 }
 
+// The fixed success green is for white backgrounds: lighter on dark ones
+.dark .app-action-success {
+  @include app-action(rgb(74 222 128)); // green-400
+}
+
 // A smaller button (height, padding, text and icon) for secondary actions
 // inside a panel: `app-button-compact`, with `app-action-*` if it should only
 // take color on hover.
@@ -73,4 +78,21 @@
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+// A row, cell or card set apart (withdrawn, not qualified): grey text, which
+// keeps its contrast, and faded pictures. Do not fade text with opacity.
+.app-muted {
+  color: var(--mat-sys-on-surface-variant);
+  --mat-table-row-item-label-text-color: var(--mat-sys-on-surface-variant);
+
+  img {
+    opacity: 0.6;
+  }
+}
+
+// On dark, tinted rows (a tie) need a lighter grey
+.dark .app-muted {
+  color: rgb(209 213 219); // gray-300
+  --mat-table-row-item-label-text-color: rgb(209 213 219);
 }

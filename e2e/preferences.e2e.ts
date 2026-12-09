@@ -57,7 +57,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 const SPLASH = {
   light: { background: "rgb(243, 244, 246)", loader: "rgb(14, 122, 61)" },
-  dark: { background: "rgb(17, 24, 39)", loader: "rgb(89, 155, 106)" },
+  dark: { background: "rgb(17, 24, 39)", loader: "rgb(111, 168, 125)" },
 };
 
 for (const system of ["light", "dark"] as const) {

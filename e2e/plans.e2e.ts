@@ -13,7 +13,7 @@ test.describe("plans", () => {
     const rows = page.locator("tr[mat-row]");
     await expect(rows).toHaveCount(5);
     await expect(rows.first()).toContainText("$299.00");
-    await expect(rows.first()).toContainText("En uso");
+    await expect(rows.first()).toContainText(/2 ligas.*1 torneo/);
 
     await page.getByRole("combobox", { name: "Estado" }).click();
     await page.getByRole("option", { name: "Inactivo" }).click();
@@ -50,13 +50,13 @@ test.describe("plans", () => {
 
     await page.getByRole("button", { name: "Editar" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText("Este plan ya está en uso.");
+    await expect(dialog).toContainText("Este plan ya está en uso:");
     await expect(
       dialog.getByLabel("Tope de equipos por torneo"),
     ).toBeDisabled();
     await expect(dialog.getByLabel("Precio mensual (MXN)")).toBeDisabled();
 
-    await dialog.getByRole("button", { name: "Duplicar" }).click();
+    await dialog.getByRole("button", { name: "duplica este plan" }).click();
 
     await expect(page.getByText("Plan duplicado")).toBeVisible();
     await expect(dialog.getByLabel("Nombre")).toHaveValue(

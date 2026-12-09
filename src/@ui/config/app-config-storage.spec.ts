@@ -1,8 +1,5 @@
 import { appConfigs } from "./app-configs";
-import {
-  AppColorSchemePreference,
-  AppConfigName,
-} from "./app-config.interface";
+import { AppColorSchemePreference } from "./app-config.interface";
 import {
   applyPreferences,
   readPreferences,
@@ -11,45 +8,40 @@ import {
 } from "./app-config-storage";
 
 describe("app config storage", () => {
-  const themes = ["app-theme-default", "app-theme-teal"];
+  const themes = ["app-theme-default"];
+  const config = appConfigs.poseidon;
 
   beforeEach(() => localStorage.clear());
 
-  it("round-trips the preferences that the config panel can change", () => {
-    const config = {
-      ...appConfigs.hermes,
-      direction: "rtl" as const,
-      style: {
-        ...appConfigs.hermes.style,
-        themeClassName: "app-theme-teal",
-        colorSchemePreference: AppColorSchemePreference.DARK,
-        button: { borderRadius: undefined },
-      },
-    };
+  it("round-trips the preferences", () => {
+    writePreferences(
+      toPreferences({
+        ...config,
+        direction: "rtl",
+        style: {
+          ...config.style,
+          colorSchemePreference: AppColorSchemePreference.DARK,
+          button: { borderRadius: undefined },
+        },
+      }),
+    );
 
-    writePreferences(toPreferences(config));
-    const restored = readPreferences(themes);
+    const applied = applyPreferences(config, readPreferences(themes)!);
 
-    expect(restored).not.toBeNull();
-
-    const applied = applyPreferences(appConfigs.hermes, restored!);
     expect(applied.direction).toBe("rtl");
-    expect(applied.style.themeClassName).toBe("app-theme-teal");
     expect(applied.style.colorSchemePreference).toBe(
       AppColorSchemePreference.DARK,
     );
     expect(applied.style.button.borderRadius).toBeUndefined();
-    expect(applied.id).toBe(AppConfigName.hermes);
   });
 
   it("ignores the old color scheme and keeps the other preferences", () => {
-    const current = toPreferences(appConfigs.hermes);
     localStorage.setItem(
       "app.preferences.v1",
       JSON.stringify({
-        ...current,
+        ...toPreferences(config),
         style: {
-          themeClassName: "app-theme-teal",
+          themeClassName: "app-theme-default",
           colorScheme: "dark",
           borderRadius: { value: 1, unit: "rem" },
           buttonBorderRadius: null,
@@ -61,7 +53,7 @@ describe("app config storage", () => {
     const restored = readPreferences(themes);
 
     expect(restored?.style).toEqual({
-      themeClassName: "app-theme-teal",
+      themeClassName: "app-theme-default",
       colorSchemePreference: AppColorSchemePreference.SYSTEM,
       borderRadius: { value: 1, unit: "rem" },
       buttonBorderRadius: null,
@@ -69,23 +61,40 @@ describe("app config storage", () => {
     expect(restored?.footer).toEqual({ visible: false, fixed: false });
   });
 
-  it("keeps everything else coming from the code", () => {
-    const stored = toPreferences(appConfigs.zeus);
-    const applied = applyPreferences(appConfigs.zeus, stored);
+  it("keeps the light or dark choice of a removed theme and layout", () => {
+    const stored = toPreferences(config);
+    localStorage.setItem(
+      "app.preferences.v1",
+      JSON.stringify({
+        ...stored,
+        id: "hermes",
+        style: {
+          ...stored.style,
+          themeClassName: "app-theme-teal",
+          colorSchemePreference: "dark",
+        },
+      }),
+    );
 
-    expect(applied.sidenav).toEqual(appConfigs.zeus.sidenav);
-    expect(applied.bodyClass).toBe(appConfigs.zeus.bodyClass);
+    const restored = readPreferences(themes);
+
+    expect(restored?.style.themeClassName).toBe("app-theme-default");
+    expect(restored?.style.colorSchemePreference).toBe(
+      AppColorSchemePreference.DARK,
+    );
   });
 
-  it("ignores missing, corrupt or unknown values", () => {
+  it("keeps everything else coming from the code", () => {
+    const applied = applyPreferences(config, toPreferences(config));
+
+    expect(applied.sidenav).toEqual(config.sidenav);
+    expect(applied.bodyClass).toBe(config.bodyClass);
+  });
+
+  it("ignores missing or corrupt values", () => {
     expect(readPreferences(themes)).toBeNull();
 
     localStorage.setItem("app.preferences.v1", "{not json");
-    expect(readPreferences(themes)).toBeNull();
-
-    const unknownTheme = toPreferences(appConfigs.apollo);
-    unknownTheme.style.themeClassName = "app-theme-removed";
-    writePreferences(unknownTheme);
     expect(readPreferences(themes)).toBeNull();
   });
 });

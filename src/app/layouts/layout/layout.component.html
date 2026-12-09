@@ -11,10 +11,7 @@
       <app-sidenav [collapsed]="sidenavCollapsed()" />
     </mat-sidenav>
     <mat-sidenav-content class="app-layout-sidenav-content">
-      <app-toolbar
-        [class.dark]="config().layout === 'vertical'"
-        class="app-toolbar"
-      />
+      <app-toolbar class="app-toolbar" />
       <main class="app-layout-content">
         <router-outlet />
       </main>
