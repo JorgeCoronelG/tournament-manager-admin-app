@@ -1,6 +1,7 @@
 import { HttpErrorResponse, HttpInterceptorFn } from "@angular/common/http";
 import { inject } from "@angular/core";
 import { catchError, throwError } from "rxjs";
+import { isBillingOverdue } from "../http/billing-overdue";
 import { LeagueContextService } from "./league-context.service";
 
 /**
@@ -16,6 +17,8 @@ export const leagueContextInterceptor: HttpInterceptorFn = (request, next) => {
       if (
         error instanceof HttpErrorResponse &&
         (error.status === 403 || error.status === 404) &&
+        // Overdue payments take no access to the league away
+        !isBillingOverdue(error) &&
         leagueContext.isActiveLeagueUrl(request.url)
       ) {
         if (

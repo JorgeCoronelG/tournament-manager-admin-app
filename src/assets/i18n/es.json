@@ -1,4 +1,60 @@
 {
+  "billingAccess": {
+    "chip": {
+      "grace": "Pago pendiente",
+      "suspended": "Suspendido"
+    },
+    "grace": "Tienes pagos pendientes en este torneo. Se bloqueará el {{date}}. Contacta a Velto para evitarlo.",
+    "message": {
+      "suspendedOne": "Hola, soy administrador de la liga {{league}}. El torneo «{{tournament}}» está suspendido por pagos pendientes y quiero reactivarlo.",
+      "suspendedMany": "Hola, soy administrador de la liga {{league}}. Tengo {{count}} torneos suspendidos por pagos pendientes ({{names}}) y quiero reactivarlos.",
+      "graceOne": "Hola, soy administrador de la liga {{league}}. El torneo «{{tournament}}» tiene pagos pendientes y se bloqueará el {{date}}. Quiero regularizarlos.",
+      "graceMany": "Hola, soy administrador de la liga {{league}}. Tengo {{count}} torneos con pagos pendientes y quiero regularizarlos antes de que se bloqueen."
+    },
+    "panel": {
+      "title": "Torneo suspendido",
+      "text": "Tiene pagos pendientes. Contacta a Velto para reactivarlo.",
+      "overdue": {
+        "one": "{{count}} periodo vencido",
+        "other": "{{count}} periodos vencidos"
+      },
+      "whatsapp": "Contactar por WhatsApp"
+    },
+    "suspendedTitle": "Suspendido por pagos pendientes",
+    "onlyFinish": "Solo puedes finalizarlo. Contacta a Velto para reactivarlo.",
+    "noActions": "Contacta a Velto para reactivarlo.",
+    "activate": "No puedes activar torneos mientras el torneo {{name}} tenga pagos pendientes vencidos. Contacta a Velto para reactivarlo.",
+    "league": {
+      "link": "Ver facturación",
+      "show": "Ver torneos",
+      "hide": "Ocultar torneos",
+      "suspended": {
+        "periods": "Ver periodos vencidos",
+        "one": {
+          "title": "“{{name}}” está suspendido por pagos pendientes",
+          "text": "Contacta a Velto para reactivarlo."
+        },
+        "many": {
+          "title": "{{count}} torneos suspendidos por pagos pendientes",
+          "text": "Contacta a Velto para reactivarlos."
+        }
+      },
+      "grace": {
+        "periods": "Ver periodos pendientes",
+        "one": {
+          "title": "“{{name}}” tiene pagos pendientes",
+          "text": "Se bloqueará el {{date}} ({{left}}). Contacta a Velto para evitarlo."
+        },
+        "many": {
+          "title": "{{count}} torneos con pagos pendientes",
+          "text": "Se bloquearán si no se regularizan. Contacta a Velto para evitarlo."
+        }
+      }
+    },
+    "blocksOn": "Se bloquea el {{date}}",
+    "blockedSince": "Bloqueado desde el {{date}}",
+    "expiredOn": "Venció el {{date}}"
+  },
   "common": {
     "ok": "Aceptar",
     "cancel": "Cancelar",
@@ -47,7 +103,37 @@
     "history": "Historial",
     "rosters": "Plantillas",
     "players": "Jugadores",
-    "list": "Listado"
+    "list": "Listado",
+    "discounts": "Descuentos",
+    "billing": "Facturación",
+    "upcoming": "Próximos cobros",
+    "myPlans": "Mis planes"
+  },
+  "myPlans": {
+    "title": "Mis planes",
+    "assigned": "Planes asignados",
+    "assignedOn": "Asignado el {{date}}",
+    "nextCharge": "Próximo cobro estimado",
+    "chargedOne": "{{count}} torneo con cobro · al cierre del periodo en curso",
+    "chargedMany": "{{count}} torneos con cobro · al cierre del periodo en curso",
+    "seeUpcoming": "Ver próximos cobros",
+    "upToTeams": "Hasta {{count}} equipos",
+    "discountApplied": "Aplicado en {{used}} de {{quantity}} torneos",
+    "noDiscount": "Sin descuento",
+    "emptyTitle": "Aún no tienes planes asignados",
+    "empty": "Para iniciar torneos necesitas un plan. Contacta al administrador de Velto para que te asigne uno.",
+    "plansError": "No pudimos cargar tus planes."
+  },
+  "myBilling": {
+    "support": "Lo que se cobrará en el siguiente periodo de cada torneo activo",
+    "notice": "Importes informativos. El siguiente cobro solo aplica si el torneo sigue activo en esa fecha; si lo finalizas antes, no se cobra ese periodo.",
+    "noPlans": "Sin un plan no hay cobros que mostrar. Contacta al administrador de Velto para que te asigne uno.",
+    "chargedOf": "{{charged}} de {{total}} torneos con cobro",
+    "chargedOfOne": "{{charged}} de {{total}} torneo con cobro",
+    "noChargesTitle": "No hay cobros próximos",
+    "noCharges": "Cuando inicies un torneo con uno de tus planes, aquí verás lo que se cobrará en su siguiente periodo.",
+    "goTournaments": "Ir a Torneos",
+    "error": "No pudimos cargar los próximos cobros."
   },
   "dashboard": {
     "title": "Panel",
@@ -184,22 +270,33 @@
     },
     "form": {
       "newTitle": "Agregar plan",
-      "editTitle": "Editar cantidad de torneos",
+      "editTitle": "Editar plan de la liga",
       "teams": "{{count}} equipos",
-      "price": "Precio pactado",
+      "price": "Precio del plan",
       "inUse": "Torneos en uso",
       "inUseValue": "{{occupied}} de {{quantity}}",
-      "minInUse": "Mínimo {{min}}, los que ya están en uso.",
       "priceKept": "El precio ya pactado no cambia.",
       "belowInUse": "No puede ser menor a los torneos en uso ({{min}}).",
-      "agreedPrice": "Precio que se pactará",
+      "agreedPrice": "Precio acordado",
       "quantityHint": "Cuántos torneos activos puede tener la liga con este plan.",
       "integer": "Ingresa un número entero.",
       "min": "La cantidad mínima es {{min}}.",
       "max": "La cantidad máxima es 65,535.",
       "noPlans": "No hay planes activos para asignar.",
-      "plansError": "No pudimos cargar los planes."
-    }
+      "plansError": "No pudimos cargar los planes.",
+      "discount": "Descuento",
+      "noDiscount": "Sin descuento",
+      "discountsError": "No pudimos cargar los descuentos.",
+      "discountRestarts": "Al cambiar el descuento se reinicia el conteo de lugares con descuento. Los torneos ya activos conservan el suyo.",
+      "quantityHintInUse": "Mínimo {{min}}, los que ya están en uso. El precio ya pactado no cambia.",
+      "freeWholeTournament": "Sin costo durante todo el torneo",
+      "submit": "Agregar",
+      "discountAppliesToNext": "Se aplicará al siguiente torneo que inicie con este plan. Los torneos ya iniciados conservan sus condiciones.",
+      "discountNoRoom": "Se aplicará cuando haya un lugar libre, al liberarse uno o al aumentar los torneos permitidos. Los torneos ya iniciados conservan sus condiciones.",
+      "whenApplied": "Cuando se aplique, {{duration}}",
+      "discountRemoved": "Se quitará el descuento para los próximos torneos. Los torneos ya iniciados conservan sus condiciones."
+    },
+    "discountUsed": "Descuento ya utilizado"
   },
   "leagues": {
     "title": "Ligas",
@@ -652,13 +749,14 @@
     "activated": "Plan activado",
     "deactivated": "Plan desactivado",
     "error": "No pudimos cargar los planes.",
-    "inUse": "En uso",
     "fields": {
       "name": "Nombre",
       "maxTeams": "Tope de equipos",
       "monthlyPrice": "Precio mensual",
       "status": "Estado",
-      "actions": "Acciones"
+      "actions": "Acciones",
+      "leagues": "En uso",
+      "tournaments": "Histórico"
     },
     "status": {
       "active": "Activo",
@@ -692,11 +790,22 @@
       "editTitle": "Editar plan",
       "maxTeams": "Tope de equipos por torneo",
       "monthlyPrice": "Precio mensual (MXN)",
-      "inUse": "Este plan ya está en uso. Para cambiar el tope o el precio, duplícalo como plan nuevo.",
+      "inUse": "Este plan ya está en uso: solo puedes editar su nombre. Para cambiar el tope o el precio,",
       "integer": "Ingresa un número entero.",
       "decimals": "Usa máximo 2 decimales.",
       "outOfRange": "Ingresa un número entre 2 y 65,535.",
-      "priceOutOfRange": "Ingresa un valor entre 0 y 99,999,999.99"
+      "priceOutOfRange": "Ingresa un valor entre 0 y 99,999,999.99",
+      "inUseDuplicate": "duplica este plan"
+    },
+    "help": {
+      "leagues": "Ligas que tienen este plan asignado actualmente.",
+      "tournaments": "Torneos que se han activado con este plan."
+    },
+    "count": {
+      "leaguesOne": "{{count}} liga",
+      "leaguesMany": "{{count}} ligas",
+      "tournamentsOne": "{{count}} torneo",
+      "tournamentsMany": "{{count}} torneos"
     }
   },
   "fields": {
@@ -1925,6 +2034,222 @@
       "pending": "Pendiente",
       "active": "Activo",
       "inactive": "Inactivo"
+    }
+  },
+  "discounts": {
+    "title": "Descuentos",
+    "add": "Nuevo descuento",
+    "search": "Buscar descuentos",
+    "created": "Descuento creado",
+    "updated": "Descuento actualizado",
+    "duplicated": "Descuento duplicado",
+    "activated": "Descuento activado",
+    "deactivated": "Descuento desactivado",
+    "error": "No pudimos cargar los descuentos.",
+    "fields": {
+      "name": "Nombre",
+      "percentage": "Descuento",
+      "duration": "Duración",
+      "status": "Estado",
+      "actions": "Acciones",
+      "plans": "En uso",
+      "tournaments": "Histórico"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "active": "{{count}} activos",
+      "allStatuses": "Todos los estados"
+    },
+    "actions": {
+      "menu": "Acciones",
+      "edit": "Editar",
+      "duplicate": "Duplicar",
+      "activate": "Activar",
+      "deactivate": "Desactivar"
+    },
+    "duration": {
+      "firstMonth": "el primer mes",
+      "firstMonths": "los primeros {{count}} meses",
+      "whole": "todo el torneo"
+    },
+    "durationColumn": {
+      "firstMonth": "Primer mes",
+      "firstMonths": "Primeros {{count}} meses",
+      "whole": "Todo el torneo"
+    },
+    "activate": {
+      "title": "¿Activar descuento?",
+      "message": "¿Seguro que quieres activar el descuento <b>{{name}}</b>?\n\nPodrá asignarse a los planes de las ligas.",
+      "confirm": "Activar"
+    },
+    "deactivate": {
+      "title": "¿Desactivar descuento?",
+      "message": "¿Seguro que quieres desactivar el descuento <b>{{name}}</b>?\n\nEl descuento dejará de poder asignarse. Los planes que ya lo tienen no cambian.",
+      "confirm": "Desactivar"
+    },
+    "form": {
+      "newTitle": "Nuevo descuento",
+      "editTitle": "Editar descuento",
+      "percentage": "Descuento",
+      "months": "Primeros meses",
+      "wholeTournament": "Todo el torneo",
+      "monthsCount": "Número de meses",
+      "inUse": "Este descuento ya está en uso, solo puedes editar su nombre. Para cambiar el porcentaje o la duración,",
+      "integer": "Ingresa un número entero.",
+      "decimals": "Usa máximo 2 decimales.",
+      "percentageOutOfRange": "Ingresa un valor entre 0.01 y 100.",
+      "monthsOutOfRange": "Ingresa un número entre 1 y 60.",
+      "monthsHint": "Se cuenta desde la fecha de inicio del torneo.",
+      "inUseDuplicate": "duplica este descuento"
+    },
+    "count": {
+      "plansOne": "{{count}} plan",
+      "plansMany": "{{count}} planes",
+      "tournamentsOne": "{{count}} torneo",
+      "tournamentsMany": "{{count}} torneos"
+    },
+    "help": {
+      "plans": "Planes asignados que hoy tienen este descuento.",
+      "tournaments": "Torneos que han usado este descuento en total, aunque su porcentaje haya cambiado después."
+    }
+  },
+  "billing": {
+    "title": "Facturación",
+    "allLeagues": "Todas las ligas",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "notice": "Se muestran los periodos que inician en este mes. Los importes son informativos.",
+    "empty": "No hay periodos de facturación en {{month}}.",
+    "error": "No pudimos cargar la facturación.",
+    "viewTournament": "Ver torneo",
+    "periodNumber": "Periodo {{number}}",
+    "summary": {
+      "total": "Total a facturar del mes",
+      "discounts": "Descuentos",
+      "subtotal": "Subtotal"
+    },
+    "fields": {
+      "league": "Liga",
+      "tournament": "Torneo",
+      "plan": "Plan",
+      "period": "Periodo",
+      "listPrice": "Precio de lista",
+      "discount": "Descuento",
+      "amount": "Importe final",
+      "status": "Estado",
+      "actions": "Acciones",
+      "nextPeriod": "Siguiente periodo",
+      "expectedAmount": "Importe esperado",
+      "month": "Mes"
+    },
+    "status": {
+      "started": "Iniciado",
+      "upcoming": "Por iniciar"
+    },
+    "detail": {
+      "title": "Facturación del torneo",
+      "startedCount": "Periodos iniciados",
+      "totalToDate": "Total a la fecha",
+      "next": "Próxima facturación",
+      "finished": "Torneo finalizado",
+      "planPrice": "{{plan}} · {{price}} / mes"
+    },
+    "allTournaments": "Todos los torneos",
+    "paymentStatus": {
+      "overdue": "Vencido",
+      "pending": "Pendiente",
+      "paid": "Pagado",
+      "no_charge": "Sin cobro"
+    },
+    "upcoming": {
+      "title": "Próximos cobros",
+      "total": "Total esperado",
+      "count": "Torneos con próximo cobro",
+      "notice": "Se muestra el siguiente periodo de cada torneo activo. Si el torneo finaliza antes de que inicie ese periodo, no se cobra.",
+      "empty": "No hay cobros próximos."
+    },
+    "adjustment": {
+      "action": "Ajustar descuento",
+      "title": "Ajustar descuento del periodo",
+      "current": "Descuento actual",
+      "planDiscount": "Descuento del plan",
+      "currentAdjustment": "Ajuste actual",
+      "none": "Sin descuento",
+      "chip": "{{percentage}}% · Manual",
+      "reasonLine": "Motivo: {{reason}}",
+      "percentage": "Porcentaje de descuento",
+      "reason": "Motivo del ajuste",
+      "range": "Escribe un porcentaje de 0 a 100.",
+      "decimals": "Usa como máximo 2 decimales.",
+      "previewDiscount": "Descuento",
+      "previewAmount": "Importe final",
+      "noCharge": "El periodo quedará sin cobro.",
+      "listPrice": "Se cobrará el precio de lista.",
+      "adjustedBy": "Ajustado por {{name}} · {{date}}",
+      "unknownUser": "un usuario desconocido",
+      "infoTitle": "Solo aplica a este periodo.",
+      "info": "Queda registrado con tu usuario y la fecha.",
+      "zeroWarning": "El periodo quedará en $0.00 y no generará cobro.",
+      "removeAction": "Quitar ajuste",
+      "remove": {
+        "title": "¿Quitar el ajuste?",
+        "message": "El periodo volverá a su precio sin ajuste: el importe final pasará de <strong>{{from}}</strong> a <strong>{{to}}</strong>.",
+        "confirm": "Quitar ajuste"
+      },
+      "removeToPlan": {
+        "title": "¿Quitar el ajuste?",
+        "message": "El periodo volverá al descuento del plan (<mark>{{discount}}</mark>): el importe final pasará de <strong>{{from}}</strong> a <strong>{{to}}</strong>.",
+        "confirm": "Quitar ajuste"
+      },
+      "saved": "Descuento ajustado.",
+      "removed": "Ajuste quitado."
+    },
+    "inactive": "(inactiva)",
+    "noActivePlans": "{{name}} no tiene planes activos. Mostrando todas las ligas.",
+    "allStatuses": "Todos los estados",
+    "payment": {
+      "confirm": "Confirmar",
+      "mark": "Marcar como pagado",
+      "title": "Registrar pago",
+      "countOne": "1 periodo",
+      "count": "{{count}} periodos",
+      "list": "Ver periodos",
+      "paidOn": "Fecha de pago",
+      "future": "La fecha de pago no puede ser futura.",
+      "method": "Método de pago",
+      "methods": {
+        "cash": "Efectivo",
+        "transfer": "Transferencia",
+        "other": "Otro"
+      },
+      "note": "Nota (opcional)",
+      "saved": "Pago registrado.",
+      "savedMany": "Pagos registrados.",
+      "recorded": "{{method}} · Registrado por {{name}} · {{date}}",
+      "noteLine": "Nota: {{note}}",
+      "undoAction": "Deshacer pago",
+      "undone": "Pago deshecho.",
+      "amount": "Importe",
+      "paidDate": "Pagado el",
+      "undo": {
+        "title": "¿Deshacer el pago?",
+        "message": "El periodo volverá a Pendiente y se borrará el registro del pago. Después podrás ajustarlo o marcarlo como pagado de nuevo.",
+        "confirm": "Deshacer pago"
+      },
+      "selectAll": "Seleccionar pendientes",
+      "select": "Seleccionar {{name}}, periodo {{number}}",
+      "selection": "Periodos seleccionados",
+      "selectedOne": "1 seleccionado",
+      "selected": "{{count}} seleccionados",
+      "total": "Total",
+      "markSelectedOne": "Marcar como pagado",
+      "markSelected": "Marcar como pagados",
+      "clear": "Cancelar selección"
     }
   }
 }

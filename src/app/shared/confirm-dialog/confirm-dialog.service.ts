@@ -5,6 +5,7 @@ import { map, Observable } from "rxjs";
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
+  ConfirmSummary,
 } from "./confirm-dialog.component";
 
 export interface ConfirmOptions {
@@ -19,6 +20,12 @@ export interface ConfirmOptions {
   tone?: "danger" | "primary";
   /** Cancel button with an outline instead of plain text */
   cancelOutlined?: boolean;
+  /** Fixed width (e.g. `440px`) for a long message; by default it fits its text */
+  width?: string;
+  /** What the action is about, shown before the message (already translated) */
+  summary?: ConfirmSummary;
+  /** Translation key of a warning shown under the message */
+  warningKey?: string;
 }
 
 /** The message is shown as HTML (so a text can bold a value): values are escaped */
@@ -43,6 +50,9 @@ export class ConfirmDialogService {
     params,
     tone,
     cancelOutlined,
+    width,
+    warningKey,
+    summary,
   }: ConfirmOptions): Observable<boolean> {
     return this.dialog
       .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(
@@ -51,9 +61,14 @@ export class ConfirmDialogService {
           // Focus the dialog itself, not its first button: nothing looks selected,
           // and the focus trap and Escape still work
           autoFocus: "dialog",
+          ...(width ? { width, maxWidth: "95vw" } : {}),
           data: {
             tone,
             cancelOutlined,
+            ...(summary ? { summary } : {}),
+            ...(warningKey
+              ? { warning: this.transloco.translate(warningKey) }
+              : {}),
             title: this.transloco.translate(`${key}.title`),
             message: this.transloco.translate(
               `${key}.message`,

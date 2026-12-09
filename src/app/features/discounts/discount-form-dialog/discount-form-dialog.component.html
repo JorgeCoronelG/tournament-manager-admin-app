@@ -1,0 +1,107 @@
+<h2 mat-dialog-title>
+  {{
+    (discount ? "discounts.form.editTitle" : "discounts.form.newTitle")
+      | transloco
+  }}
+</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2">
+    @if (inUse) {
+      <div
+        class="flex items-center gap-3 mb-4 p-3 rounded border border-blue-600 bg-blue-50 text-blue-900 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-200"
+        role="status"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:info" />
+        <p class="m-0 text-sm">
+          {{ "discounts.form.inUse" | transloco }}
+          <button
+            (click)="duplicate()"
+            class="inline cursor-pointer border-0 bg-transparent p-0 font-medium text-primary-600 dark:text-primary-400 underline"
+            type="button"
+          >
+            {{ "discounts.form.inUseDuplicate" | transloco }}</button
+          >.
+        </p>
+      </div>
+    }
+
+    <mat-form-field>
+      <mat-label>{{ "discounts.fields.name" | transloco }}</mat-label>
+      <input [formField]="discountForm.name" autocomplete="off" matInput />
+      @if (discountForm.name().errors().length) {
+        <mat-error>{{ errorText(discountForm.name().errors()) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "discounts.form.percentage" | transloco }}</mat-label>
+      <input
+        [formField]="discountForm.percentage"
+        autocomplete="off"
+        inputmode="decimal"
+        matInput
+        type="number"
+      />
+      <span class="pr-1 text-secondary" matTextSuffix>%</span>
+      @if (discountForm.percentage().errors().length) {
+        <mat-error>{{
+          errorText(discountForm.percentage().errors())
+        }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>{{ "discounts.fields.duration" | transloco }}</mat-label>
+      <mat-select [formField]="discountForm.duration_type">
+        <mat-option value="months">{{
+          "discounts.form.months" | transloco
+        }}</mat-option>
+        <mat-option value="whole_tournament">{{
+          "discounts.form.wholeTournament" | transloco
+        }}</mat-option>
+      </mat-select>
+      @if (discountForm.duration_type().errors().length) {
+        <mat-error>{{
+          errorText(discountForm.duration_type().errors())
+        }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (byMonths()) {
+      <mat-form-field>
+        <mat-label>{{ "discounts.form.monthsCount" | transloco }}</mat-label>
+        <input
+          [formField]="discountForm.duration_months"
+          autocomplete="off"
+          inputmode="numeric"
+          matInput
+          type="number"
+        />
+        <mat-hint>{{ "discounts.form.monthsHint" | transloco }}</mat-hint>
+        @if (discountForm.duration_months().errors().length) {
+          <mat-error>{{
+            errorText(
+              discountForm.duration_months().errors(),
+              "discounts.form.monthsOutOfRange"
+            )
+          }}</mat-error>
+        }
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="discountForm().submitting() || unchanged()"
+      color="primary"
+      mat-flat-button
+      type="submit"
+    >
+      {{ "common.save" | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

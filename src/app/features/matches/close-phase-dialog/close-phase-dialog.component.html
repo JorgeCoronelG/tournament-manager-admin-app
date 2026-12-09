@@ -233,7 +233,7 @@
                   </span>
                   <button
                     (click)="goToStandings()"
-                    class="mt-2 underline text-primary-600 cursor-pointer bg-transparent border-0 p-0 max-sm:min-h-10 max-sm:text-left"
+                    class="mt-2 underline text-primary-600 dark:text-primary-400 cursor-pointer bg-transparent border-0 p-0 max-sm:min-h-10 max-sm:text-left"
                     type="button"
                   >
                     {{ "matches.close.blockers.goToStandings" | transloco }}
@@ -599,12 +599,12 @@
       </p>
 
       @if (closeForm.playoffs[index].dates().errors().length) {
-        <p class="m-0 text-xs text-red-600" role="alert">
+        <p class="m-0 text-xs text-red-600 dark:text-red-400" role="alert">
           {{ "matches.closePhase.roundsOrder" | transloco }}
         </p>
       }
       @if (closeForm.playoffs[index].ties().errors().length) {
-        <p class="m-0 text-xs text-red-600" role="alert">
+        <p class="m-0 text-xs text-red-600 dark:text-red-400" role="alert">
           {{ "matches.close.tiesError" | transloco }}
         </p>
       }
@@ -660,7 +660,7 @@
           </thead>
           <tbody>
             @for (row of table.table; track row.registration_id) {
-              <tr [class.opacity-70]="!row.qualified && !row.tied">
+              <tr [class.app-muted]="!row.qualified && !row.tied">
                 <td class="p-2">{{ row.rank }}</td>
                 <td class="p-2">
                   <span class="font-medium">{{ row.team_name }}</span>
@@ -672,7 +672,7 @@
                   }
                   @if (row.tied) {
                     <span
-                      class="ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-800 dark:text-amber-400"
+                      class="ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-400"
                       >{{ "matches.standings.tie" | transloco }}</span
                     >
                   }
@@ -691,7 +691,7 @@
       <ul class="m-0 flex list-none flex-col gap-2 p-0 sm:hidden">
         @for (row of table.table; track row.registration_id) {
           <li
-            [class.opacity-70]="!row.qualified && !row.tied"
+            [class.app-muted]="!row.qualified && !row.tied"
             class="rounded border p-3 text-sm"
           >
             <div class="flex flex-wrap items-center gap-1">
@@ -707,7 +707,7 @@
               }
               @if (row.tied) {
                 <span
-                  class="rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/20 text-amber-800 dark:text-amber-400"
+                  class="rounded-full px-2 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-400"
                   >{{ "matches.standings.tie" | transloco }}</span
                 >
               }

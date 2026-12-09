@@ -7,6 +7,7 @@ import { inject } from "@angular/core";
 import { MatDialog } from "@angular/material/dialog";
 import { catchError, throwError } from "rxjs";
 import { SnackbarService } from "../snackbar/snackbar.service";
+import { BillingOverdue, isBillingOverdue } from "./billing-overdue";
 import { ValidationErrorsDialogComponent } from "./validation-errors-dialog/validation-errors-dialog.component";
 
 /**
@@ -56,9 +57,15 @@ export function validationErrors(error: HttpErrorResponse): string[] | null {
 export const errorInterceptor: HttpInterceptorFn = (request, next) => {
   const snackbar = inject(SnackbarService);
   const dialog = inject(MatDialog);
+  const overdue = inject(BillingOverdue);
 
   return next(request).pipe(
     catchError((error: unknown) => {
+      // The screens reload; whether it is also said is up to the snackbar
+      if (isBillingOverdue(error)) {
+        overdue.notify(error);
+      }
+
       if (
         error instanceof HttpErrorResponse &&
         !request.context.get(SKIP_ERROR_NOTIFICATION)

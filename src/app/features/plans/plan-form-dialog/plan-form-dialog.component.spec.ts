@@ -15,6 +15,8 @@ const existing: Plan = {
   monthly_price: 399,
   is_active: true,
   in_use: false,
+  leagues_count: 0,
+  tournaments_count: 0,
   created_at: "2026-01-01T00:00:00.000Z",
 };
 

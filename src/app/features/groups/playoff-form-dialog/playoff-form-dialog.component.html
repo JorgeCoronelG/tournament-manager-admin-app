@@ -303,7 +303,7 @@
         </span>
       </p>
       @if (playoffForm.sources().errors().length && totalValid()) {
-        <p class="m-0 mt-1 text-xs text-red-600" role="alert">
+        <p class="m-0 mt-1 text-xs text-red-600 dark:text-red-400" role="alert">
           {{ errorText(playoffForm.sources().errors()) }}
         </p>
       }
@@ -393,7 +393,7 @@
         </app-scroll-fade>
 
         @if (playoffForm.round_dates().errors().length) {
-          <p class="m-0 text-xs text-red-600" role="alert">
+          <p class="m-0 text-xs text-red-600 dark:text-red-400" role="alert">
             {{ errorText(playoffForm.round_dates().errors()) }}
           </p>
         }

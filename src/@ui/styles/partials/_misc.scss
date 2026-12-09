@@ -131,3 +131,14 @@ body.is-blink .app-scroll-thin {
 .avatar {
   @apply h-10 w-10 object-cover rounded-full bg-hover;
 }
+
+// A tooltip with a title: the text before its first line break
+.app-tooltip-titled .mat-mdc-tooltip-surface {
+  max-width: 16rem !important;
+  text-align: left;
+  white-space: pre-line;
+
+  &::first-line {
+    font-weight: 600;
+  }
+}

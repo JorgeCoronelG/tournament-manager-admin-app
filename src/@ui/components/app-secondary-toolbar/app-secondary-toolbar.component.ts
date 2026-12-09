@@ -17,10 +17,7 @@ import { AppConfigService } from "../../config/app-config.service";
       [class.w-full]="!fixed()"
       class="secondary-toolbar py-1 z-40 border-t flex"
     >
-      <div
-        class="px-6 flex items-center flex-auto"
-        [class.container]="isVerticalLayout()"
-      >
+      <div class="px-6 flex items-center flex-auto">
         @if (current(); as current) {
           <h1
             class="subheading-2 font-medium m-0 ltr:pr-3 rtl:pl-3 ltr:border-r rtl:border-l ltr:mr-3 rtl:ml-3 flex-none"
@@ -42,7 +39,4 @@ export class AppSecondaryToolbarComponent {
   readonly current = input<string>();
 
   readonly fixed = computed(() => this.config().toolbar.fixed);
-  readonly isVerticalLayout = computed(
-    () => this.config().layout === "vertical",
-  );
 }

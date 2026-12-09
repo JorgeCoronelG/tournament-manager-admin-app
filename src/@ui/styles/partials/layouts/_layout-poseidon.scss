@@ -21,24 +21,4 @@
   .app-sidenav-toolbar__divider {
     margin: 0 var(--app-sidenav-item-padding-horizontal);
   }
-
-  &.app-style-light {
-    --app-sidenav-item-color: rgba(0, 0, 0, 1);
-    --app-sidenav-item-color-hover: rgba(0, 0, 0, 1);
-    --app-sidenav-item-dropdown-color-hover: rgba(0, 0, 0, 1);
-    --app-sidenav-item-dropdown-color-active: rgba(0, 0, 0, 1);
-  }
-
-  &.app-style-default {
-    --app-sidenav-toolbar-background: var(--app-sidenav-background);
-    --app-sidenav-item-color: rgba(255, 255, 255, 0.8);
-    --app-sidenav-item-color-hover: rgba(255, 255, 255, 1);
-    --app-sidenav-item-ripple-color: rgb(255, 255, 255, 0.06);
-  }
-
-  &.app-style-dark {
-    --app-sidenav-item-color: rgba(255, 255, 255, 0.8);
-    --app-sidenav-item-color-hover: #ffffff;
-    --app-sidenav-item-ripple-color: rgb(255, 255, 255, 0.06);
-  }
 }

@@ -1,3 +1,5 @@
+import { DiscountDurationType } from "../discounts/discount.model";
+import { BillingAccess } from "../../shared/billing-access/billing-access.model";
 import { PageQuery } from "../../core/http/paginated-resource";
 
 export type TournamentGender = "male" | "female" | "mixed";
@@ -81,12 +83,18 @@ export interface Tournament {
   /** Once the playoffs start, rosters are closed */
   playoffs_started: boolean;
   status: TournamentStatus;
+  billing_access?: BillingAccess;
   /** ISO 8601 date */
   created_at: string;
   /** The plan it was activated with; absent or null in planning and older tournaments */
   plan_name?: string | null;
   max_teams?: number | null;
   monthly_price?: number | null;
+  /** The discount it was activated with, if it got one */
+  discount_name?: string | null;
+  discount_percentage?: number | null;
+  discount_duration_type?: DiscountDurationType | null;
+  discount_duration_months?: number | null;
 }
 
 /** Body of POST and PUT /tournaments; the status changes with PATCH /status */
@@ -123,6 +131,7 @@ export interface TournamentHistoryRow {
   end_date: string | null;
   teams_count: number;
   playoffs_count: number;
+  billing_access?: BillingAccess;
 }
 
 export interface TournamentHistoryFilters {

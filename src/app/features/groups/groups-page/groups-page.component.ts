@@ -46,6 +46,9 @@ import {
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { GroupsApi } from "../groups.api";
 import { resourceValue } from "../../../core/http/resource-value";
+import { billingGate } from "../../../shared/billing-access/billing-access";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
+import { TournamentBillingNoticeComponent } from "../../../shared/billing-access/tournament-billing-notice.component";
 
 /** How many characters of a group name show on its card */
 const GROUP_NAME_SHOWN = 25;
@@ -56,6 +59,8 @@ const GROUP_NAME_SHOWN = 25;
   templateUrl: "./groups-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BillingAccessChipComponent,
+    TournamentBillingNoticeComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,
@@ -101,11 +106,18 @@ export class GroupsPageComponent {
   readonly picker = signal<{ tournament: number | "" }>({ tournament: "" });
   readonly pickerForm = form(this.picker);
 
-  readonly tournament = computed(() => {
+  readonly selected = computed(() => {
     const id = this.picker().tournament;
 
     return this.tournaments().find((item) => item.id === id);
   });
+  private readonly billing = billingGate(
+    this.selected,
+    this.tournamentsResource,
+  );
+  /** The picked tournament, unless its payments suspended it */
+  readonly tournament = this.billing.tournament;
+  readonly suspended = this.billing.suspended;
   private readonly tournamentId = computed(() => this.tournament()?.id);
 
   /** Only a tournament in planning can change its groups */
@@ -177,7 +189,7 @@ export class GroupsPageComponent {
     if (
       this.picker().tournament !== "" &&
       this.tournamentsResource.hasValue() &&
-      !this.tournament()
+      !this.selected()
     ) {
       this.picker.set({ tournament: "" });
     }

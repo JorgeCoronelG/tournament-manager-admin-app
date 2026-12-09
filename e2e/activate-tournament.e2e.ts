@@ -2,6 +2,7 @@ import { expect, Page, test } from "@playwright/test";
 import {
   freezeTime,
   gotoApp,
+  makeDiscounts,
   makeLeaguePlan,
   makeLeagues,
   makePlans,
@@ -63,6 +64,30 @@ test.describe("activating a tournament", () => {
     expect(tournaments.statusChanges).toEqual([
       { id: 1, status: "in_progress", league_plan_id: 2 },
     ]);
+  });
+
+  test("shows the discount only where it is still available", async ({
+    page,
+  }) => {
+    const [discount] = makeDiscounts();
+    const { dialog } = await open(page, [
+      {
+        ...makeLeaguePlan(plans[0], 1, 2),
+        discount,
+        discount_available: true,
+      },
+      {
+        ...makeLeaguePlan(plans[1], 2, 1),
+        discount,
+        discount_available: false,
+      },
+    ]);
+    const cards = dialog.locator("label");
+
+    await expect(cards.first()).toContainText(
+      "Primer torneo · 50% el primer mes",
+    );
+    await expect(cards.nth(1)).not.toContainText("Primer torneo");
   });
 
   test("disables a plan whose cap is under the teams", async ({ page }) => {

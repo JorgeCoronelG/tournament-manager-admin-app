@@ -12,7 +12,7 @@ export async function freezeTime(page: Page): Promise<void> {
  * `GET /user` (see `AuthSessionService`). There is no auth backend in the e2e
  * stack, so we seed a fake token and stub that request instead.
  */
-async function mockSession(page: Page): Promise<void> {
+async function mockSession(page: Page, role: string): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem("app.auth.token", "e2e-fake-token");
   });
@@ -27,7 +27,7 @@ async function mockSession(page: Page): Promise<void> {
         last_name: "",
         email: "e2e@example.com",
         photo_url: "",
-        roles: [{ id: 1, code: "superadmin", name: "" }],
+        roles: [{ id: 1, code: role, name: "" }],
       },
     }),
   );
@@ -59,6 +59,8 @@ async function mockMyLeagues(
 export interface GotoOptions {
   /** Leagues of the user; with several (or none) no league is active by itself */
   leagues?: { id: number; name: string }[];
+  /** Role of the signed-in user */
+  role?: "superadmin" | "league_admin";
 }
 
 /** Waits for the splash screen to disappear and, for pages inside the layout, for it to be ready */
@@ -95,10 +97,13 @@ async function mockDashboardSummary(page: Page): Promise<void> {
 export async function gotoApp(
   page: Page,
   path = "/dashboard",
-  { leagues = [{ id: 1, name: "Liga de prueba" }] }: GotoOptions = {},
+  {
+    leagues = [{ id: 1, name: "Liga de prueba" }],
+    role = "superadmin",
+  }: GotoOptions = {},
 ): Promise<void> {
   if (path.startsWith("/dashboard")) {
-    await mockSession(page);
+    await mockSession(page, role);
     await mockMyLeagues(page, leagues);
     await mockDashboardSummary(page);
     await mockLeagueLimits(page);
@@ -281,7 +286,52 @@ export async function mockUsersApi(
   return api;
 }
 
+export interface MockBillingAccess {
+  state: "ok" | "grace" | "suspended";
+  blocked_from: string | null;
+  grace_days: number;
+}
+
+export const GRACE: MockBillingAccess = {
+  state: "grace",
+  blocked_from: "2026-09-25",
+  grace_days: 14,
+};
+export const SUSPENDED: MockBillingAccess = {
+  state: "suspended",
+  blocked_from: "2026-09-10",
+  grace_days: 14,
+};
+
+/** GET /leagues/{league}/billing/access */
+export async function mockBillingAccess(
+  page: Page,
+  tournaments: Array<{ id: number; name: string; access: MockBillingAccess }>,
+  contact: string | null = "cobranza@velto.test",
+): Promise<void> {
+  await page.route(/\/leagues\/\d+\/billing\/access$/, (route) =>
+    route.fulfill({
+      json: {
+        state: tournaments.some((t) => t.access.state === "suspended")
+          ? "suspended"
+          : tournaments.length
+            ? "grace"
+            : "ok",
+        tournaments: tournaments.map(({ id, name, access }) => ({
+          id,
+          name,
+          state: access.state,
+          blocked_from: access.blocked_from,
+        })),
+        grace_days: 14,
+        contact,
+      },
+    }),
+  );
+}
+
 export interface MockTournament {
+  billing_access?: MockBillingAccess;
   id: number;
   league_id: number;
   name: string;
@@ -2699,6 +2749,8 @@ export interface MockPlan {
   monthly_price: number;
   is_active: boolean;
   in_use: boolean;
+  leagues_count: number;
+  tournaments_count: number;
   created_at: string;
 }
 
@@ -2711,6 +2763,8 @@ export function makePlans(count: number): MockPlan[] {
     monthly_price: 299 + i * 100,
     is_active: i % 4 !== 3,
     in_use: i === 0,
+    leagues_count: i === 0 ? 2 : 0,
+    tournaments_count: i === 0 ? 1 : 0,
     created_at: FIXED_NOW.toISOString(),
   }));
 }
@@ -2768,6 +2822,8 @@ export async function mockPlansApi(
       name: `${source.name} (copia)`,
       is_active: true,
       in_use: false,
+      leagues_count: 0,
+      tournaments_count: 0,
     });
 
     return route.fulfill({ status: 201, json: copy });
@@ -2794,7 +2850,13 @@ export async function mockPlansApi(
 
       return route.fulfill({
         status: 201,
-        json: add({ ...body, is_active: true, in_use: false }),
+        json: add({
+          ...body,
+          is_active: true,
+          in_use: false,
+          leagues_count: 0,
+          tournaments_count: 0,
+        }),
       });
     }
 
@@ -2842,7 +2904,15 @@ export interface MockLeaguePlan {
   available: number;
   created_at: string;
   pactado_at?: string;
+  discount?: MockLeaguePlanDiscount | null;
+  discount_uses?: number;
+  discount_available?: boolean;
 }
+
+export type MockLeaguePlanDiscount = Pick<
+  MockDiscount,
+  "id" | "name" | "percentage" | "duration_type" | "duration_months"
+>;
 
 export function makeLeaguePlan(
   plan: MockPlan,
@@ -2876,10 +2946,21 @@ export async function mockLeaguePlansApi(
   {
     leaguePlans = [],
     plans = [],
-  }: { leaguePlans?: MockLeaguePlan[]; plans?: MockPlan[] } = {},
+    discounts = [],
+  }: {
+    leaguePlans?: MockLeaguePlan[];
+    plans?: MockPlan[];
+    discounts?: MockDiscount[];
+  } = {},
 ): Promise<LeaguePlansApi> {
   let state = [...leaguePlans];
   const api: LeaguePlansApi = { created: [], updated: [], deleted: [] };
+
+  const discountOf = (id: number | null) => {
+    const discount = discounts.find((row) => row.id === id) ?? null;
+
+    return { discount, discount_uses: 0, discount_available: !!discount };
+  };
 
   await page.route(/\/leagues\/\d+\/plans\/\d+$/, (route) => {
     const request = route.request();
@@ -2892,10 +2973,14 @@ export async function mockLeaguePlansApi(
       return route.fulfill({ status: 204 });
     }
 
-    const body = request.postDataJSON() as { quantity: number };
+    const body = request.postDataJSON() as {
+      quantity: number;
+      discount_id: number | null;
+    };
     api.updated.push({ id, body });
     const found = state.find((leaguePlan) => leaguePlan.id === id)!;
     found.quantity = body.quantity;
+    Object.assign(found, discountOf(body.discount_id));
     found.available = body.quantity - found.occupied;
 
     return route.fulfill({ json: found });
@@ -2911,13 +2996,17 @@ export async function mockLeaguePlansApi(
     const body = request.postDataJSON() as {
       plan_id: number;
       quantity: number;
+      discount_id: number | null;
     };
     api.created.push(body);
-    const leaguePlan = makeLeaguePlan(
-      plans.find((plan) => plan.id === body.plan_id)!,
-      Math.max(0, ...state.map((s) => s.id)) + 1,
-      body.quantity,
-    );
+    const leaguePlan = {
+      ...makeLeaguePlan(
+        plans.find((plan) => plan.id === body.plan_id)!,
+        Math.max(0, ...state.map((s) => s.id)) + 1,
+        body.quantity,
+      ),
+      ...discountOf(body.discount_id),
+    };
     state.push(leaguePlan);
 
     return route.fulfill({ status: 201, json: leaguePlan });
@@ -2934,4 +3023,857 @@ export async function mockActivationPlans(page: Page): Promise<void> {
     leaguePlans: [makeLeaguePlan(plan, 1, 2)],
     plans: [plan],
   });
+}
+
+export interface MockDiscount {
+  id: number;
+  name: string;
+  percentage: number;
+  duration_type: "months" | "whole_tournament";
+  duration_months: number | null;
+  is_active: boolean;
+  in_use: boolean;
+  plans_count: number;
+  tournaments_count: number;
+  created_at: string;
+}
+
+export interface DiscountsApi {
+  queries: URLSearchParams[];
+  created: unknown[];
+  updated: { id: number; body: unknown }[];
+  duplicated: number[];
+  statusChanges: { id: number; is_active: boolean }[];
+}
+
+/** The first one is in use; the third one is inactive */
+export function makeDiscounts(): MockDiscount[] {
+  const discount = (
+    id: number,
+    name: string,
+    percentage: number,
+    duration_months: number | null,
+    changes: Partial<MockDiscount> = {},
+  ): MockDiscount => ({
+    id,
+    name,
+    percentage,
+    duration_type: duration_months ? "months" : "whole_tournament",
+    duration_months,
+    is_active: true,
+    in_use: false,
+    plans_count: 0,
+    tournaments_count: 0,
+    created_at: FIXED_NOW.toISOString(),
+    ...changes,
+  });
+
+  return [
+    discount(1, "Primer torneo", 50, 1, {
+      in_use: true,
+      plans_count: 2,
+      tournaments_count: 1,
+    }),
+    discount(2, "Liga fundadora", 15, null),
+    discount(3, "Temporada de verano", 25, 3, { is_active: false }),
+  ];
+}
+
+export async function mockDiscountsApi(
+  page: Page,
+  { discounts = [] }: { discounts?: MockDiscount[] } = {},
+): Promise<DiscountsApi> {
+  const state = discounts.map((row) => ({ ...row }));
+  const api: DiscountsApi = {
+    queries: [],
+    created: [],
+    updated: [],
+    duplicated: [],
+    statusChanges: [],
+  };
+  const find = (id: number) => state.find((row) => row.id === id)!;
+  const add = (data: Omit<MockDiscount, "id" | "created_at">): MockDiscount => {
+    const plan = {
+      ...data,
+      id: Math.max(0, ...state.map((p) => p.id)) + 1,
+      created_at: FIXED_NOW.toISOString(),
+    };
+    state.push(plan);
+
+    return plan;
+  };
+
+  await page.route(/\/discounts\/\d+\/status$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    const { is_active } = route.request().postDataJSON() as {
+      is_active: boolean;
+    };
+    api.statusChanges.push({ id, is_active });
+    find(id).is_active = is_active;
+
+    return route.fulfill({ json: find(id) });
+  });
+
+  await page.route(/\/discounts\/\d+\/duplicate$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    api.duplicated.push(id);
+    const source = find(id);
+    const copy = add({
+      ...source,
+      name: `${source.name} (copia)`,
+      is_active: true,
+      in_use: false,
+      plans_count: 0,
+      tournaments_count: 0,
+    });
+
+    return route.fulfill({ status: 201, json: copy });
+  });
+
+  await page.route(/\/discounts\/\d+$/, (route) => {
+    const id = Number(route.request().url().split("/").pop());
+    const body = route.request().postDataJSON() as Partial<MockDiscount>;
+    api.updated.push({ id, body });
+    Object.assign(find(id), body);
+
+    return route.fulfill({ json: find(id) });
+  });
+
+  await page.route(/\/discounts(\?.*)?$/, (route) => {
+    const request = route.request();
+
+    if (request.method() === "POST") {
+      const body = request.postDataJSON() as Pick<
+        MockDiscount,
+        "name" | "percentage" | "duration_type" | "duration_months"
+      >;
+      api.created.push(body);
+
+      return route.fulfill({
+        status: 201,
+        json: add({
+          ...body,
+          duration_months: body.duration_months ?? null,
+          is_active: true,
+          in_use: false,
+          plans_count: 0,
+          tournaments_count: 0,
+        }),
+      });
+    }
+
+    const query = new URL(request.url()).searchParams;
+    api.queries.push(query);
+
+    const search = (query.get("search") ?? "").toLowerCase();
+    const active = query.get("is_active");
+    const perPage = Number(query.get("per_page") ?? 5);
+    const current = Number(query.get("page") ?? 1);
+    const matching = state
+      .filter((row) => row.name.toLowerCase().includes(search))
+      .filter((row) => !active || String(row.is_active) === active)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const data = matching.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        data,
+        links: { first: null, last: "x", prev: null, next: null },
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(matching.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: matching.length,
+        },
+      },
+    });
+  });
+
+  return api;
+}
+
+export interface MockPeriodPayment {
+  paid_on: string;
+  paid_at: string;
+  paid_by: { id: number; name: string } | null;
+  method: "cash" | "transfer" | "other";
+  note: string | null;
+}
+
+export interface MockPaymentBody {
+  period_ids: number[];
+  paid_on: string;
+  method: MockPeriodPayment["method"];
+  note: string | null;
+}
+
+export interface MockPeriodAdjustment {
+  reason: string;
+  adjusted_by: { id: number; name: string } | null;
+  adjusted_at: string;
+  original: {
+    discount_name: string | null;
+    discount_percentage: number | null;
+    discount_amount: number | null;
+    amount: number | null;
+  };
+}
+
+export interface MockBillingPeriod {
+  overdue?: boolean;
+  blocked_from?: string | null;
+  /** Saved periods only */
+  id?: number;
+  number: number;
+  starts_on: string;
+  ends_on: string;
+  list_price: number;
+  discount: { name: string; percentage: number } | null;
+  discount_amount: number;
+  amount: number;
+  status: "started" | "upcoming";
+  payment_status: "pending" | "paid" | "no_charge" | null;
+  adjustment?: MockPeriodAdjustment | null;
+  payment?: MockPeriodPayment | null;
+}
+
+export interface MockBillingRow extends MockBillingPeriod {
+  league: { id: number; name: string };
+  tournament: { id: number; name: string; status: string };
+  plan_name: string;
+}
+
+export function makeBillingPeriod(
+  number: number,
+  changes: Partial<MockBillingPeriod> = {},
+): MockBillingPeriod {
+  return {
+    id: number,
+    number,
+    starts_on: "2026-09-03",
+    ends_on: "2026-10-02",
+    list_price: 399,
+    discount: null,
+    discount_amount: 0,
+    amount: 399,
+    status: "started",
+    payment_status: "pending",
+    ...changes,
+  };
+}
+
+const HALF = {
+  discount: { name: "Primer torneo", percentage: 50 },
+  discount_amount: 199.5,
+  amount: 199.5,
+};
+
+export function makeBillingRow(
+  id: number,
+  changes: Partial<MockBillingPeriod> = {},
+  league = id,
+): MockBillingRow {
+  return {
+    // Period ids are told apart across tournaments: tournament * 10 + number
+    ...makeBillingPeriod(1, {
+      id: id * 10 + (changes.number ?? 1),
+      ...changes,
+    }),
+    league: { id: league, name: `Liga 0${league}` },
+    tournament: {
+      id,
+      name: `Torneo ${String(id).padStart(2, "0")}`,
+      status: "in_progress",
+    },
+    plan_name: "Hasta 16 equipos",
+  };
+}
+
+/** September 2026 (the frozen month): one row with a discount, one free */
+export function makeBillingRows(): MockBillingRow[] {
+  return [
+    makeBillingRow(1, HALF),
+    makeBillingRow(2, {
+      number: 3,
+      discount: { name: "Piloto gratis", percentage: 100 },
+      discount_amount: 399,
+      amount: 0,
+      payment_status: "no_charge",
+    }),
+  ];
+}
+
+/**
+ * Stubs the billing: `months` holds the rows of each Y-m (paginated like the
+ * backend) and `upcoming` the next charges. Tournament 1 has a discount and a
+ * next period; the others finished.
+ */
+export async function mockBillingApi(
+  page: Page,
+  {
+    months = {},
+    upcoming = [],
+    leagues,
+    paidBehind = [],
+  }: {
+    months?: Record<string, MockBillingRow[]>;
+    upcoming?: MockBillingRow[];
+    /** Periods the list shows unpaid but the backend already has as paid */
+    paidBehind?: number[];
+    /** Options of the league filter; by default, those of the rows */
+    leagues?: { id: number; name: string; is_active: boolean }[];
+  } = {},
+): Promise<{
+  queries: URLSearchParams[];
+  adjustments: {
+    tournamentId: number;
+    periodId: number;
+    body: { percentage: number; reason: string };
+  }[];
+  removed: { tournamentId: number; periodId: number }[];
+  payments: MockPaymentBody[];
+  undone: { tournamentId: number; periodId: number }[];
+}> {
+  const api = {
+    queries: [] as URLSearchParams[],
+    adjustments: [] as {
+      tournamentId: number;
+      periodId: number;
+      body: { percentage: number; reason: string };
+    }[],
+    removed: [] as { tournamentId: number; periodId: number }[],
+    payments: [] as MockPaymentBody[],
+    undone: [] as { tournamentId: number; periodId: number }[],
+  };
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+  const cents = (value: number) => Math.round(value * 100) / 100;
+
+  // The adjustments saved so far, by period: what the backend would keep
+  const adjusted = new Map<number, { percentage: number; reason: string }>();
+  // Payments recorded so far; `null` marks one that was undone
+  const paid = new Map<number, MockPeriodPayment | null>();
+  const view = <T extends MockBillingPeriod>(period: T): T => {
+    const result = adjustedView(period);
+    const payment = period.id === undefined ? undefined : paid.get(period.id);
+
+    if (payment === undefined) {
+      return result;
+    }
+
+    return {
+      ...result,
+      payment,
+      payment_status: payment ? "paid" : "pending",
+    };
+  };
+  const adjustedView = <T extends MockBillingPeriod>(period: T): T => {
+    const change =
+      period.id === undefined ? undefined : adjusted.get(period.id);
+
+    if (!change) {
+      return period;
+    }
+
+    const amount = cents(period.list_price * (1 - change.percentage / 100));
+
+    return {
+      ...period,
+      discount: { name: "Ajuste manual", percentage: change.percentage },
+      discount_amount: cents(period.list_price - amount),
+      amount,
+      payment_status: amount > 0 ? "pending" : "no_charge",
+      adjustment: {
+        reason: change.reason,
+        adjusted_by: { id: 1, name: "Ada Lovelace" },
+        adjusted_at: "2026-09-10T15:30:00.000Z",
+        original: {
+          discount_name: period.discount?.name ?? null,
+          discount_percentage: period.discount?.percentage ?? null,
+          discount_amount: period.discount_amount,
+          amount: period.amount,
+        },
+      },
+    };
+  };
+  /** The periods of a tournament's detail: tournament 1 is running, the others finished */
+  const detailPeriods = (id: number): MockBillingPeriod[] =>
+    id === 1
+      ? [
+          makeBillingPeriod(1, { id: 11, ...HALF }),
+          makeBillingPeriod(2, {
+            id: undefined,
+            status: "upcoming",
+            payment_status: null,
+            starts_on: "2026-10-03",
+            ends_on: "2026-11-02",
+          }),
+        ]
+      : [
+          makeBillingPeriod(1, { id: id * 10 + 1 }),
+          makeBillingPeriod(2, { id: id * 10 + 2 }),
+        ];
+  const filtered = (rows: MockBillingRow[], query: URLSearchParams) =>
+    rows.filter(
+      (row) =>
+        (!query.get("league_id") ||
+          row.league.id === Number(query.get("league_id"))) &&
+        (!query.get("tournament_id") ||
+          row.tournament.id === Number(query.get("tournament_id"))),
+    );
+  const everyRow = [...Object.values(months).flat(), ...upcoming];
+
+  await page.route(/\/billing\/leagues$/, (route) => {
+    const options = new Map(
+      everyRow.map((row) => [
+        row.league.id,
+        { ...row.league, is_active: true },
+      ]),
+    );
+
+    return route.fulfill({ json: leagues ?? [...options.values()] });
+  });
+
+  await page.route(/\/billing\/tournaments\?.*$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const options = new Map(
+      filtered(everyRow, query).map((row) => [
+        row.tournament.id,
+        row.tournament,
+      ]),
+    );
+
+    return route.fulfill({ json: [...options.values()] });
+  });
+
+  await page.route(/\/billing\/upcoming(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    api.queries.push(query);
+    const data = filtered(upcoming, query);
+
+    return route.fulfill({
+      json: {
+        data,
+        totals: {
+          total_amount: sum(data.map((row) => row.amount)),
+          count: data.length,
+        },
+      },
+    });
+  });
+
+  await page.route(
+    /\/tournaments\/\d+\/billing\/periods\/\d+\/adjustment$/,
+    (route) => {
+      const parts = new URL(route.request().url()).pathname.split("/");
+      const tournamentId = Number(parts.at(-5));
+      const periodId = Number(parts.at(-2));
+      const base = [
+        ...Object.values(months).flat(),
+        ...upcoming,
+        ...detailPeriods(tournamentId),
+      ].find((period) => period.id === periodId);
+
+      if (!base) {
+        return route.fulfill({ status: 404, json: { code: 404, error: "" } });
+      }
+
+      if (base.payment_status === "paid" || paidBehind.includes(periodId)) {
+        return route.fulfill({
+          status: 422,
+          json: {
+            code: 422,
+            error:
+              "Este periodo ya está pagado, así que no se puede cambiar su descuento.",
+          },
+        });
+      }
+
+      if (route.request().method() === "PUT") {
+        const body = route.request().postDataJSON();
+        api.adjustments.push({ tournamentId, periodId, body });
+        adjusted.set(periodId, body);
+      } else {
+        api.removed.push({ tournamentId, periodId });
+        adjusted.delete(periodId);
+      }
+
+      return route.fulfill({ json: view(base) });
+    },
+  );
+
+  await page.route(/\/billing\/payments$/, (route) => {
+    const body = route.request().postDataJSON() as MockPaymentBody;
+    const every = [...Object.values(months).flat(), ...upcoming];
+    const invalid = body.period_ids.filter(
+      (id) =>
+        paidBehind.includes(id) ||
+        view(every.find((p) => p.id === id) ?? makeBillingPeriod(1, { id }))
+          .payment_status !== "pending",
+    );
+
+    if (invalid.length) {
+      return route.fulfill({
+        status: 422,
+        json: {
+          code: 422,
+          error: {
+            message:
+              "Solo se pueden marcar como pagados los periodos pendientes. No se marcó ninguno.",
+            invalid_period_ids: invalid,
+          },
+        },
+      });
+    }
+
+    api.payments.push(body);
+
+    for (const id of body.period_ids) {
+      paid.set(id, {
+        paid_on: body.paid_on,
+        paid_at: "2026-09-10T15:30:00.000Z",
+        paid_by: { id: 1, name: "Ada Lovelace" },
+        method: body.method,
+        note: body.note,
+      });
+    }
+
+    return route.fulfill({ json: [] });
+  });
+
+  await page.route(
+    /\/tournaments\/\d+\/billing\/periods\/\d+\/payment$/,
+    (route) => {
+      const parts = new URL(route.request().url()).pathname.split("/");
+      const periodId = Number(parts.at(-2));
+      api.undone.push({ tournamentId: Number(parts.at(-5)), periodId });
+      paid.set(periodId, null);
+
+      return route.fulfill({ json: {} });
+    },
+  );
+
+  await page.route(/\/tournaments\/\d+\/billing$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    const finished = id !== 1;
+
+    return route.fulfill({
+      json: {
+        plan_name: "Hasta 16 equipos",
+        monthly_price: 399,
+        discount: finished
+          ? null
+          : {
+              name: "Primer torneo",
+              percentage: 50,
+              duration_type: "months",
+              duration_months: 1,
+            },
+        started_count: finished ? 2 : 1,
+        total_amount_to_date: finished ? 798 : 199.5,
+        next_period: finished ? null : { starts_on: "2026-10-03", amount: 399 },
+        periods: detailPeriods(id).map(view),
+      },
+    });
+  });
+
+  await page.route(/(?<!\/tournaments\/\d+)\/billing(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    api.queries.push(query);
+    const all = filtered(months[query.get("month") ?? ""] ?? [], query)
+      .map(view)
+      .filter(
+        (row) =>
+          !query.get("status") ||
+          (query.get("status") === "overdue"
+            ? row.overdue
+            : row.payment_status === query.get("status")),
+      );
+    const current = Number(query.get("page") ?? 1);
+    const perPage = Number(query.get("per_page") ?? 5);
+    const sortValue: Record<string, (row: MockBillingRow) => string | number> =
+      {
+        league: (row) => row.league.name,
+        tournament: (row) => row.tournament.name,
+        period: (row) => row.starts_on,
+        amount: (row) => row.amount,
+        status: (row) => row.payment_status ?? "",
+      };
+    const value = sortValue[query.get("sort") ?? ""];
+    const sign = query.get("direction") === "desc" ? -1 : 1;
+    const ordered = value
+      ? [...all].sort((a, b) =>
+          value(a) < value(b) ? -sign : value(a) > value(b) ? sign : 0,
+        )
+      : all;
+    const data = ordered.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        month: query.get("month"),
+        data,
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(all.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: all.length,
+        },
+        totals: {
+          total_amount: sum(all.map((row) => row.amount)),
+          total_list_price: sum(all.map((row) => row.list_price)),
+          total_discount: sum(all.map((row) => row.discount_amount)),
+          count: all.length,
+        },
+      },
+    });
+  });
+
+  return api;
+}
+
+export interface MockLeagueCharge {
+  tournament: { id: number; name: string };
+  plan_name: string;
+  max_teams: number;
+  number: number;
+  starts_on: string;
+  ends_on: string;
+  list_price: number;
+  discount_name: string | null;
+  discount_percentage: number | null;
+  discount_duration_type: "whole_tournament" | "months" | null;
+  discount_duration_months: number | null;
+  discount_amount: number;
+  amount: number;
+}
+
+export function makeLeagueCharge(
+  id: number,
+  percentage: number | null = null,
+  duration: { type: "whole_tournament" | "months"; months?: number } = {
+    type: "whole_tournament",
+  },
+): MockLeagueCharge {
+  const saved = percentage === null ? 0 : (399 * percentage) / 100;
+
+  return {
+    tournament: { id, name: `Torneo 0${id}` },
+    plan_name: "Hasta 16 equipos",
+    max_teams: 16,
+    number: 2,
+    starts_on: "2026-10-03",
+    ends_on: "2026-11-02",
+    list_price: 399,
+    discount_name: percentage === null ? null : "Primer torneo",
+    discount_percentage: percentage,
+    discount_duration_type: percentage === null ? null : duration.type,
+    discount_duration_months:
+      percentage === null || duration.type === "whole_tournament"
+        ? null
+        : (duration.months ?? 1),
+    discount_amount: saved,
+    amount: 399 - saved,
+  };
+}
+
+/** The plans and next charges of the league, as its administrator reads them */
+export async function mockMyPlansApi(
+  page: Page,
+  {
+    plans = [],
+    charges = [],
+  }: { plans?: MockLeaguePlan[]; charges?: MockLeagueCharge[] } = {},
+): Promise<void> {
+  await mockLeaguePlansApi(page, { leaguePlans: plans });
+  await page.route(/\/leagues\/\d+\/billing\/upcoming$/, (route) =>
+    route.fulfill({
+      json: {
+        data: charges,
+        totals: {
+          total_amount: charges.reduce((sum, c) => sum + c.amount, 0),
+          count: charges.length,
+        },
+      },
+    }),
+  );
+}
+
+/** A period as the league receives it: no ids and no internal data */
+function toLeagueRow(row: MockBillingRow) {
+  return {
+    tournament: { id: row.tournament.id, name: row.tournament.name },
+    plan_name: row.plan_name,
+    max_teams: 16,
+    number: row.number,
+    starts_on: row.starts_on,
+    ends_on: row.ends_on,
+    list_price: row.list_price,
+    discount: row.discount && {
+      ...row.discount,
+      duration_type: null,
+      duration_months: null,
+      manual: row.adjustment != null,
+    },
+    discount_amount: row.discount_amount,
+    amount: row.amount,
+    payment_status: row.payment_status,
+    paid_on: row.payment?.paid_on ?? null,
+    overdue: row.overdue ?? false,
+    blocked_from: row.blocked_from ?? null,
+  };
+}
+
+/** Stubs a league's own billing of one month, read only */
+export async function mockLeagueBillingApi(
+  page: Page,
+  { rows }: { rows: MockBillingRow[] },
+): Promise<void> {
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+  await page.route(/\/leagues\/\d+\/billing\/tournaments$/, (route) =>
+    route.fulfill({ json: rows.map((row) => row.tournament) }),
+  );
+
+  await page.route(/\/leagues\/\d+\/billing(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    const all = rows.filter(
+      (row) =>
+        (!query.get("status") ||
+          (query.get("status") === "overdue"
+            ? row.overdue
+            : row.payment_status === query.get("status"))) &&
+        (!query.get("tournament_id") ||
+          row.tournament.id === Number(query.get("tournament_id"))),
+    );
+    const perPage = Number(query.get("per_page") ?? 5);
+    const current = Number(query.get("page") ?? 1);
+    const data = all.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        month: query.get("month"),
+        data: data.map(toLeagueRow),
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(all.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: all.length,
+        },
+        totals: {
+          total_amount: sum(all.map((row) => row.amount)),
+          total_list_price: sum(all.map((row) => row.list_price)),
+          total_discount: sum(all.map((row) => row.discount_amount)),
+          count: all.length,
+        },
+      },
+    });
+  });
+
+  await page.route(/\/leagues\/\d+\/tournaments\/\d+\/billing$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    const row = rows.find((item) => item.tournament.id === id) ?? rows[0];
+
+    return route.fulfill({
+      json: {
+        tournament: { id, name: row.tournament.name },
+        plan_name: row.plan_name,
+        max_teams: 16,
+        monthly_price: 399,
+        discount: null,
+        periods: [toLeagueRow(row)],
+        next_period: toLeagueRow({
+          ...row,
+          number: row.number + 1,
+          starts_on: "2026-10-03",
+          ends_on: "2026-11-02",
+          payment_status: null,
+          payment: null,
+        }),
+      },
+    });
+  });
+}
+
+/** The match endpoints of a suspended tournament: reads answer, writes are refused */
+export async function mockSuspendedMatchWrites(
+  page: Page,
+  tournamentId: number,
+): Promise<void> {
+  await page.route(/\/matches\/\d+\/[a-z-]+(\?.*)?$/, (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ json: { slots: [], referees: [] } })
+      : route.fulfill({
+          status: 403,
+          json: {
+            code: 403,
+            error: {
+              code: "billing_overdue",
+              message: SUSPENDED_MESSAGE,
+              tournament_id: tournamentId,
+            },
+          },
+        }),
+  );
+}
+
+export const SUSPENDED_MESSAGE =
+  "Este torneo está suspendido por pagos pendientes. Contacta a Velto para reactivarlo.";
+
+/** GET /tournaments/history with one finished tournament of each billing state */
+export async function mockBillingHistory(page: Page): Promise<void> {
+  const data = [undefined, GRACE, SUSPENDED].map((billing_access, i) => ({
+    id: i + 1,
+    name: `Copa ${i + 1}`,
+    start_date: "2026-01-10",
+    end_date: "2026-05-10",
+    teams_count: 8,
+    playoffs_count: 1,
+    billing_access,
+  }));
+
+  await page.route(/\/tournaments\/history\/years$/, (route) =>
+    route.fulfill({ json: { data: [2026] } }),
+  );
+  await page.route(/\/tournaments\/history(\?.*)?$/, (route) =>
+    route.fulfill({
+      json: {
+        data,
+        meta: {
+          currentPage: 1,
+          from: 1,
+          lastPage: 1,
+          perPage: 5,
+          to: 3,
+          total: 3,
+        },
+      },
+    }),
+  );
+}
+
+/** The detail of a tournament with a period past its grace and one still in it */
+export async function mockOverdueDetail(page: Page): Promise<void> {
+  const periods = [
+    makeBillingPeriod(1, { overdue: true, blocked_from: "2026-09-10" }),
+    makeBillingPeriod(2, { overdue: false, blocked_from: "2026-09-25" }),
+  ];
+
+  await page.route(/\/tournaments\/\d+\/billing$/, (route) =>
+    route.fulfill({
+      json: {
+        plan_name: "Hasta 16 equipos",
+        monthly_price: 399,
+        discount: null,
+        started_count: 2,
+        total_amount_to_date: 798,
+        next_period: null,
+        periods,
+      },
+    }),
+  );
 }

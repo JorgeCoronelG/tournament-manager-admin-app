@@ -1,0 +1,67 @@
+<app-secondary-toolbar [current]="'billing.title' | transloco">
+  <app-breadcrumbs [crumbs]="crumbs()" [homeLabel]="'nav.home' | transloco" />
+</app-secondary-toolbar>
+
+<app-page-layout>
+  <app-page-layout-content>
+    <div class="mb-2 flex flex-wrap items-start gap-x-4 gap-y-2">
+      <app-billing-filters [state]="scope" />
+    </div>
+
+    @if (!resource.error()) {
+      @let figures = totals();
+      <div class="mb-2 grid gap-3 sm:grid-cols-2">
+        <app-billing-stat
+          [label]="'billing.upcoming.total' | transloco"
+          [value]="figures?.total_amount | currency: 'MXN' : 'symbol-narrow'"
+        />
+        <app-billing-stat
+          [label]="'billing.upcoming.count' | transloco"
+          [value]="figures?.count ?? null"
+        />
+      </div>
+    }
+
+    <p class="mt-0 mb-4 flex items-start gap-2 text-sm text-secondary">
+      <mat-icon class="shrink-0 !size-4 !text-base" svgIcon="mat:info" />
+      <span>{{ "billing.upcoming.notice" | transloco }}</span>
+    </p>
+
+    <div class="app-table-card bg-foreground rounded shadow">
+      <mat-progress-bar [class.invisible]="!loading()" mode="indeterminate" />
+
+      <div class="app-table-scroll">
+        @if (rows().length) {
+          <app-billing-periods
+            (view)="openTournament($event)"
+            [periods]="rows()"
+            variant="upcoming"
+          />
+        }
+      </div>
+
+      @if (resource.error()) {
+        <div class="py-10 px-6 text-center" role="alert">
+          <p class="text-secondary mb-4">{{ "billing.error" | transloco }}</p>
+          <button (click)="resource.reload()" mat-stroked-button type="button">
+            {{ "common.retry" | transloco }}
+          </button>
+        </div>
+      } @else if (!loading() && rows().length === 0) {
+        <p class="py-10 px-6 text-center text-secondary">
+          {{ "billing.upcoming.empty" | transloco }}
+        </p>
+      }
+
+      <mat-paginator
+        (page)="changePage($event)"
+        [hidePageSize]="isMobile()"
+        [length]="total()"
+        [pageIndex]="paging().page"
+        [pageSizeOptions]="[5, 10, 25]"
+        [pageSize]="paging().pageSize"
+        [showFirstLastButtons]="!isMobile()"
+      />
+    </div>
+  </app-page-layout-content>
+</app-page-layout>

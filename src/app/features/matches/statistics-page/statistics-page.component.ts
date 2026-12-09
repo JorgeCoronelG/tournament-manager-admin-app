@@ -27,6 +27,9 @@ import { LeagueRequiredComponent } from "../../../shared/league-required/league-
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import { StandingsViewComponent } from "../standings-view/standings-view.component";
 import { StandingsApi } from "../standings.api";
+import { billingGate } from "../../../shared/billing-access/billing-access";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
+import { TournamentBillingNoticeComponent } from "../../../shared/billing-access/tournament-billing-notice.component";
 
 /**
  * Statistics of a tournament. Each kind lives in its own tab (for now only the
@@ -37,6 +40,8 @@ import { StandingsApi } from "../standings.api";
   templateUrl: "./statistics-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BillingAccessChipComponent,
+    TournamentBillingNoticeComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,
@@ -74,11 +79,18 @@ export class StatisticsPageComponent {
   readonly picker = signal<{ tournament: number | "" }>({ tournament: "" });
   readonly pickerForm = form(this.picker);
 
-  readonly tournament = computed(() => {
+  readonly selected = computed(() => {
     const id = this.picker().tournament;
 
     return this.tournaments().find((item) => item.id === id);
   });
+  private readonly billing = billingGate(
+    this.selected,
+    this.tournamentsResource,
+  );
+  /** The picked tournament, unless its payments suspended it */
+  readonly tournament = this.billing.tournament;
+  readonly suspended = this.billing.suspended;
 
   /** `?torneo=ID`: the tournament a link (the close-phase dialog's) asks for */
   private readonly requested = toSignal(
@@ -104,7 +116,7 @@ export class StatisticsPageComponent {
     if (
       this.picker().tournament !== "" &&
       this.tournamentsResource.hasValue() &&
-      !this.tournament()
+      !this.selected()
     ) {
       this.picker.set({ tournament: "" });
     }

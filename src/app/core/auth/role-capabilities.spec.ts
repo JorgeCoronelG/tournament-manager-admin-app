@@ -22,6 +22,29 @@ describe("capabilitiesFor", () => {
     expect(capabilities.has("leagues.manage")).toBe(false);
   });
 
+  it.each(["myPlans.view", "myBilling.view"] as const)(
+    "gives %s to the league admin, never to a superadmin",
+    (capability) => {
+      expect(capabilitiesFor(["league_admin"]).has(capability)).toBe(true);
+      expect(capabilitiesFor(["superadmin"]).has(capability)).toBe(false);
+      expect(
+        capabilitiesFor(["superadmin", "league_admin"]).has(capability),
+      ).toBe(false);
+    },
+  );
+
+  it("keeps the billing for the superadmin only", () => {
+    expect(capabilitiesFor(["superadmin"]).has("billing.view")).toBe(true);
+    expect(capabilitiesFor(["league_admin"]).has("billing.view")).toBe(false);
+  });
+
+  it("keeps the discounts catalog for the superadmin only", () => {
+    expect(capabilitiesFor(["superadmin"]).has("discounts.manage")).toBe(true);
+    expect(capabilitiesFor(["league_admin"]).has("discounts.manage")).toBe(
+      false,
+    );
+  });
+
   it("keeps the plans catalog for the superadmin only", () => {
     expect(capabilitiesFor(["superadmin"]).has("plans.manage")).toBe(true);
     expect(capabilitiesFor(["league_admin"]).has("plans.manage")).toBe(false);
