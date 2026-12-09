@@ -4,6 +4,8 @@
 
 <app-page-layout>
   <app-page-layout-content>
+    <app-league-billing-banner />
+
     @if (leagueMessage(); as message) {
       @if (isLeagueAdmin()) {
         <p

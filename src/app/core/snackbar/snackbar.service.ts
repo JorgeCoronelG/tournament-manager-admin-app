@@ -2,6 +2,7 @@ import { inject, Service } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { TranslocoService } from "@jsverse/transloco";
 import { failureMessage } from "../http/api-errors";
+import { BillingOverdue, isBillingOverdue } from "../http/billing-overdue";
 import { AppSnackbarComponent } from "./app-snackbar.component";
 import { SnackbarVariant } from "./snackbar-variant.type";
 
@@ -24,6 +25,7 @@ const DURATION_MS: Record<SnackbarVariant, number> = {
 export class SnackbarService {
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
+  private readonly overdue = inject(BillingOverdue);
 
   success(message: string): void {
     this.show(message, "success");
@@ -48,7 +50,10 @@ export class SnackbarService {
 
   /** A failed request: the backend's own message, or a generic one for its status */
   notifyFailure(error: unknown): void {
-    this.error(this.failureText(error));
+    // A screen with a suspension panel says it itself
+    if (!isBillingOverdue(error) || !this.overdue.isCovered(error)) {
+      this.error(this.failureText(error));
+    }
   }
 
   /** The text `notifyFailure` shows, for places that show it themselves */

@@ -71,6 +71,17 @@ export class TournamentBillingDialogComponent {
 
   readonly date = billingDate;
 
+  /** Since when the tournament is blocked: its oldest overdue period */
+  readonly blockedSince = computed(() => {
+    const [first] = (this.billing()?.periods ?? [])
+      .flatMap((period) =>
+        period.overdue && period.blocked_from ? [period.blocked_from] : [],
+      )
+      .sort();
+
+    return first ? billingDate(first) : null;
+  });
+
   /** The backend says why, e.g. a tournament without a plan */
   readonly errorText = computed(() => {
     const error = this.resource.error();

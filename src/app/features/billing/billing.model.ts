@@ -82,6 +82,10 @@ export interface BillingPeriod {
   payment_status: PaymentStatus | null;
   /** Only the superadmin's saved periods carry it; null without a manual discount */
   adjustment?: PeriodAdjustment | null;
+  /** Only the rows of a month: pending past its grace days */
+  overdue?: boolean;
+  /** Y-m-d, only the pending rows of a month */
+  blocked_from?: string | null;
   /** Only paid periods of the superadmin */
   payment?: PeriodPayment | null;
   /** The only thing the league is told about a payment */
@@ -153,7 +157,8 @@ export interface BillingScope {
 export interface BillingFilters extends BillingScope {
   /** Y-m */
   month: string;
-  status: PaymentStatus | "";
+  /** `overdue` is the pending ones past their grace days */
+  status: PaymentStatus | "overdue" | "";
 }
 
 export type BillingQuery = BillingFilters & PageQuery;
@@ -175,6 +180,8 @@ export interface LeagueBillingRow extends Pick<
   /** Null for the period still to start */
   payment_status: PaymentStatus | null;
   paid_on: string | null;
+  overdue?: boolean;
+  blocked_from?: string | null;
 }
 
 /** GET /leagues/{league}/tournaments/{tournament}/billing */

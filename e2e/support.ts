@@ -286,7 +286,52 @@ export async function mockUsersApi(
   return api;
 }
 
+export interface MockBillingAccess {
+  state: "ok" | "grace" | "suspended";
+  blocked_from: string | null;
+  grace_days: number;
+}
+
+export const GRACE: MockBillingAccess = {
+  state: "grace",
+  blocked_from: "2026-09-25",
+  grace_days: 14,
+};
+export const SUSPENDED: MockBillingAccess = {
+  state: "suspended",
+  blocked_from: "2026-09-10",
+  grace_days: 14,
+};
+
+/** GET /leagues/{league}/billing/access */
+export async function mockBillingAccess(
+  page: Page,
+  tournaments: Array<{ id: number; name: string; access: MockBillingAccess }>,
+  contact: string | null = "cobranza@velto.test",
+): Promise<void> {
+  await page.route(/\/leagues\/\d+\/billing\/access$/, (route) =>
+    route.fulfill({
+      json: {
+        state: tournaments.some((t) => t.access.state === "suspended")
+          ? "suspended"
+          : tournaments.length
+            ? "grace"
+            : "ok",
+        tournaments: tournaments.map(({ id, name, access }) => ({
+          id,
+          name,
+          state: access.state,
+          blocked_from: access.blocked_from,
+        })),
+        grace_days: 14,
+        contact,
+      },
+    }),
+  );
+}
+
 export interface MockTournament {
+  billing_access?: MockBillingAccess;
   id: number;
   league_id: number;
   name: string;
@@ -3177,6 +3222,8 @@ export interface MockPeriodAdjustment {
 }
 
 export interface MockBillingPeriod {
+  overdue?: boolean;
+  blocked_from?: string | null;
   /** Saved periods only */
   id?: number;
   number: number;
@@ -3538,7 +3585,10 @@ export async function mockBillingApi(
       .map(view)
       .filter(
         (row) =>
-          !query.get("status") || row.payment_status === query.get("status"),
+          !query.get("status") ||
+          (query.get("status") === "overdue"
+            ? row.overdue
+            : row.payment_status === query.get("status")),
       );
     const current = Number(query.get("page") ?? 1);
     const perPage = Number(query.get("per_page") ?? 5);
@@ -3671,6 +3721,8 @@ function toLeagueRow(row: MockBillingRow) {
     amount: row.amount,
     payment_status: row.payment_status,
     paid_on: row.payment?.paid_on ?? null,
+    overdue: row.overdue ?? false,
+    blocked_from: row.blocked_from ?? null,
   };
 }
 
@@ -3689,7 +3741,10 @@ export async function mockLeagueBillingApi(
     const query = new URL(route.request().url()).searchParams;
     const all = rows.filter(
       (row) =>
-        (!query.get("status") || row.payment_status === query.get("status")) &&
+        (!query.get("status") ||
+          (query.get("status") === "overdue"
+            ? row.overdue
+            : row.payment_status === query.get("status"))) &&
         (!query.get("tournament_id") ||
           row.tournament.id === Number(query.get("tournament_id"))),
     );
@@ -3742,4 +3797,83 @@ export async function mockLeagueBillingApi(
       },
     });
   });
+}
+
+/** The match endpoints of a suspended tournament: reads answer, writes are refused */
+export async function mockSuspendedMatchWrites(
+  page: Page,
+  tournamentId: number,
+): Promise<void> {
+  await page.route(/\/matches\/\d+\/[a-z-]+(\?.*)?$/, (route) =>
+    route.request().method() === "GET"
+      ? route.fulfill({ json: { slots: [], referees: [] } })
+      : route.fulfill({
+          status: 403,
+          json: {
+            code: 403,
+            error: {
+              code: "billing_overdue",
+              message: SUSPENDED_MESSAGE,
+              tournament_id: tournamentId,
+            },
+          },
+        }),
+  );
+}
+
+export const SUSPENDED_MESSAGE =
+  "Este torneo está suspendido por pagos pendientes. Contacta a Velto para reactivarlo.";
+
+/** GET /tournaments/history with one finished tournament of each billing state */
+export async function mockBillingHistory(page: Page): Promise<void> {
+  const data = [undefined, GRACE, SUSPENDED].map((billing_access, i) => ({
+    id: i + 1,
+    name: `Copa ${i + 1}`,
+    start_date: "2026-01-10",
+    end_date: "2026-05-10",
+    teams_count: 8,
+    playoffs_count: 1,
+    billing_access,
+  }));
+
+  await page.route(/\/tournaments\/history\/years$/, (route) =>
+    route.fulfill({ json: { data: [2026] } }),
+  );
+  await page.route(/\/tournaments\/history(\?.*)?$/, (route) =>
+    route.fulfill({
+      json: {
+        data,
+        meta: {
+          currentPage: 1,
+          from: 1,
+          lastPage: 1,
+          perPage: 5,
+          to: 3,
+          total: 3,
+        },
+      },
+    }),
+  );
+}
+
+/** The detail of a tournament with a period past its grace and one still in it */
+export async function mockOverdueDetail(page: Page): Promise<void> {
+  const periods = [
+    makeBillingPeriod(1, { overdue: true, blocked_from: "2026-09-10" }),
+    makeBillingPeriod(2, { overdue: false, blocked_from: "2026-09-25" }),
+  ];
+
+  await page.route(/\/tournaments\/\d+\/billing$/, (route) =>
+    route.fulfill({
+      json: {
+        plan_name: "Hasta 16 equipos",
+        monthly_price: 399,
+        discount: null,
+        started_count: 2,
+        total_amount_to_date: 798,
+        next_period: null,
+        periods,
+      },
+    }),
+  );
 }

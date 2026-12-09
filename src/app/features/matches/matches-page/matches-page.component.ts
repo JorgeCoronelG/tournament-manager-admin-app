@@ -99,6 +99,9 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { SpinnerComponent } from "../../../shared/spinner/spinner.component";
 import { resourceValue } from "../../../core/http/resource-value";
+import { billingGate } from "../../../shared/billing-access/billing-access";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
+import { TournamentBillingNoticeComponent } from "../../../shared/billing-access/tournament-billing-notice.component";
 
 /** Up to this many matchdays every section starts open; with more, only the first */
 const OPEN_ALL_UP_TO = 4;
@@ -109,6 +112,8 @@ const OPEN_ALL_UP_TO = 4;
   templateUrl: "./matches-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BillingAccessChipComponent,
+    TournamentBillingNoticeComponent,
     SpinnerComponent,
     AgendaViewComponent,
     AppBreadcrumbsComponent,
@@ -165,11 +170,20 @@ export class MatchesPageComponent {
   readonly picker = signal<{ tournament: number | "" }>({ tournament: "" });
   readonly pickerForm = form(this.picker);
 
-  readonly tournament = computed(() => {
+  readonly selected = computed(() => {
     const id = this.picker().tournament;
 
     return this.tournaments().find((item) => item.id === id);
   });
+  private readonly billing = billingGate(
+    this.selected,
+    this.tournamentsResource,
+    // The agenda tab has no panel
+    () => this.selectedMain() === 0,
+  );
+  /** The picked tournament, unless its payments suspended it */
+  readonly tournament = this.billing.tournament;
+  readonly suspended = this.billing.suspended;
 
   /** `?torneo=ID`: the tournament a link (the agenda's "Ver calendario") asks for */
   private readonly requested = toSignal(
@@ -195,7 +209,7 @@ export class MatchesPageComponent {
     if (
       this.picker().tournament !== "" &&
       this.tournamentsResource.hasValue() &&
-      !this.tournament()
+      !this.selected()
     ) {
       this.picker.set({ tournament: "" });
     }

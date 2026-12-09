@@ -18,6 +18,7 @@ import { LeagueRequiredComponent } from "../../../shared/league-required/league-
 import { MyPlanCardComponent } from "../my-plan-card/my-plan-card.component";
 import { NextChargeCardComponent } from "../next-charge-card/next-charge-card.component";
 import { MyPlansApi } from "../my-plans.api";
+import { LeagueBillingBannerComponent } from "../../../shared/billing-access/league-billing-banner.component";
 
 /** The plans of the active league, for its administrator */
 @Component({
@@ -25,6 +26,7 @@ import { MyPlansApi } from "../my-plans.api";
   templateUrl: "./my-plans-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LeagueBillingBannerComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,

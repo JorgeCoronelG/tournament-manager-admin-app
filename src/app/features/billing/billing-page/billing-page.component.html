@@ -7,6 +7,7 @@
     @if (ofLeague && !leagueContext?.activeLeague()) {
       <app-league-required />
     } @else {
+      <app-league-billing-banner [inBilling]="true" />
       <!-- Phones: the fields stacked as close as the month and the league -->
       <div
         class="mb-2 flex flex-wrap items-start gap-x-4 gap-y-2 max-sm:[&_app-billing-filters_mat-form-field]:-mb-2.5 max-sm:[&_app-billing-filters_p]:-mt-3.5"

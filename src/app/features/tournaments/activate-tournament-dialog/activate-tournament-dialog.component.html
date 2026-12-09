@@ -18,6 +18,18 @@
 <mat-dialog-content class="!pt-2">
   <mat-progress-bar [class.invisible]="!loading()" mode="indeterminate" />
 
+  @if (overdue(); as name) {
+    <div
+      class="mb-3 flex items-start gap-3 rounded border border-solid border-red-500 bg-red-50 p-3 text-sm text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+      role="alert"
+    >
+      <mat-icon class="shrink-0" svgIcon="mat:error" />
+      <p class="m-0 min-w-0 break-words">
+        {{ "billingAccess.activate" | transloco: { name } }}
+      </p>
+    </div>
+  }
+
   @if (error()) {
     <p class="mt-0 mb-3 text-sm text-red-700 dark:text-red-400" role="alert">
       {{ error() }}
@@ -214,7 +226,12 @@
   @if (options()?.length) {
     <button
       (click)="activate()"
-      [disabled]="selected() === undefined || saving()"
+      [disabled]="
+        selected() === undefined ||
+        saving() ||
+        checkingPayments() ||
+        overdue() !== undefined
+      "
       color="primary"
       mat-flat-button
       type="button"

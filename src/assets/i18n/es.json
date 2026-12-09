@@ -1,4 +1,60 @@
 {
+  "billingAccess": {
+    "chip": {
+      "grace": "Pago pendiente",
+      "suspended": "Suspendido"
+    },
+    "grace": "Tienes pagos pendientes en este torneo. Se bloqueará el {{date}}. Contacta a Velto para evitarlo.",
+    "message": {
+      "suspendedOne": "Hola, soy administrador de la liga {{league}}. El torneo «{{tournament}}» está suspendido por pagos pendientes y quiero reactivarlo.",
+      "suspendedMany": "Hola, soy administrador de la liga {{league}}. Tengo {{count}} torneos suspendidos por pagos pendientes ({{names}}) y quiero reactivarlos.",
+      "graceOne": "Hola, soy administrador de la liga {{league}}. El torneo «{{tournament}}» tiene pagos pendientes y se bloqueará el {{date}}. Quiero regularizarlos.",
+      "graceMany": "Hola, soy administrador de la liga {{league}}. Tengo {{count}} torneos con pagos pendientes y quiero regularizarlos antes de que se bloqueen."
+    },
+    "panel": {
+      "title": "Torneo suspendido",
+      "text": "Tiene pagos pendientes. Contacta a Velto para reactivarlo.",
+      "overdue": {
+        "one": "{{count}} periodo vencido",
+        "other": "{{count}} periodos vencidos"
+      },
+      "whatsapp": "Contactar por WhatsApp"
+    },
+    "suspendedTitle": "Suspendido por pagos pendientes",
+    "onlyFinish": "Solo puedes finalizarlo. Contacta a Velto para reactivarlo.",
+    "noActions": "Contacta a Velto para reactivarlo.",
+    "activate": "No puedes activar torneos mientras el torneo {{name}} tenga pagos pendientes vencidos. Contacta a Velto para reactivarlo.",
+    "league": {
+      "link": "Ver facturación",
+      "show": "Ver torneos",
+      "hide": "Ocultar torneos",
+      "suspended": {
+        "periods": "Ver periodos vencidos",
+        "one": {
+          "title": "“{{name}}” está suspendido por pagos pendientes",
+          "text": "Contacta a Velto para reactivarlo."
+        },
+        "many": {
+          "title": "{{count}} torneos suspendidos por pagos pendientes",
+          "text": "Contacta a Velto para reactivarlos."
+        }
+      },
+      "grace": {
+        "periods": "Ver periodos pendientes",
+        "one": {
+          "title": "“{{name}}” tiene pagos pendientes",
+          "text": "Se bloqueará el {{date}} ({{left}}). Contacta a Velto para evitarlo."
+        },
+        "many": {
+          "title": "{{count}} torneos con pagos pendientes",
+          "text": "Se bloquearán si no se regularizan. Contacta a Velto para evitarlo."
+        }
+      }
+    },
+    "blocksOn": "Se bloquea el {{date}}",
+    "blockedSince": "Bloqueado desde el {{date}}",
+    "expiredOn": "Venció el {{date}}"
+  },
   "common": {
     "ok": "Aceptar",
     "cancel": "Cancelar",
@@ -2105,6 +2161,7 @@
     },
     "allTournaments": "Todos los torneos",
     "paymentStatus": {
+      "overdue": "Vencido",
       "pending": "Pendiente",
       "paid": "Pagado",
       "no_charge": "Sin cobro"

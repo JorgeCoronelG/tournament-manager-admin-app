@@ -46,6 +46,13 @@
       {{ date(day) }}
     </span>
   }
+  @if (blocking(period); as notice) {
+    <span
+      class="mt-1 block whitespace-nowrap text-xs text-secondary max-sm:hidden"
+    >
+      {{ notice.key | transloco: { date: notice.date } }}
+    </span>
+  }
 </ng-template>
 
 <!-- What was recorded with a payment, as text so phones read it too -->
@@ -400,7 +407,14 @@
       </div>
 
       <!-- Each row on its own: a long chip does not squeeze the other labels -->
-      <dl class="m-0 flex flex-col gap-1.5 [&_dt]:whitespace-nowrap">
+      <dl
+        [class]="
+          withTournament()
+            ? ''
+            : 'border-0 border-t border-solid border-divider pt-3'
+        "
+        class="m-0 flex flex-col gap-1.5 [&_dt]:whitespace-nowrap"
+      >
         @if (withTournament()) {
           <div class="flex flex-wrap items-center justify-between gap-x-3">
             <dt class="text-secondary">
@@ -429,7 +443,14 @@
             </dd>
           </div>
         }
-        <div class="flex flex-wrap items-center justify-between gap-x-3">
+        <div
+          [class]="
+            withTournament()
+              ? 'mt-1.5 border-0 border-t border-solid border-divider pt-3'
+              : ''
+          "
+          class="flex flex-wrap items-center justify-between gap-x-3"
+        >
           <dt class="text-secondary">
             {{ "billing.fields.listPrice" | transloco }}
           </dt>
@@ -535,6 +556,22 @@
           <mat-icon svgIcon="mat:tune" />
           {{ "billing.adjustment.action" | transloco }}
         </button>
+      }
+      @if (blocking(period); as notice) {
+        <p
+          [class]="
+            period.overdue ? 'text-red-600 dark:text-red-400' : 'text-secondary'
+          "
+          class="mb-0 mt-3 flex items-center gap-2 text-xs"
+        >
+          <mat-icon
+            [svgIcon]="
+              period.overdue ? 'mat:running_with_errors' : 'mat:schedule'
+            "
+            class="shrink-0 !size-4 !text-base"
+          />
+          {{ notice.key | transloco: { date: notice.date } }}
+        </p>
       }
     </li>
   }

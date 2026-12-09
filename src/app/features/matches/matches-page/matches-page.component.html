@@ -16,8 +16,21 @@
               <mat-form-field class="w-full sm:w-72">
                 <mat-label>{{ "matches.tournament" | transloco }}</mat-label>
                 <mat-select [formField]="pickerForm.tournament">
+                  <mat-select-trigger>{{
+                    selected()?.name
+                  }}</mat-select-trigger>
                   @for (item of tournaments(); track item.id) {
-                    <mat-option [value]="item.id">{{ item.name }}</mat-option>
+                    <mat-option
+                      class="[&:has(app-billing-access-chip>span)]:!h-auto [&:has(app-billing-access-chip>span)]:!py-2"
+                      [value]="item.id"
+                    >
+                      {{ item.name }}
+                      <app-billing-access-chip
+                        class="block [&>span]:mt-1"
+                        [textOnly]="true"
+                        [access]="item.billing_access"
+                      />
+                    </mat-option>
                   }
                 </mat-select>
                 <mat-hint class="flex items-center gap-1 mt-1">
@@ -100,7 +113,11 @@
               }
             </div>
 
-            @if (tournament()) {
+            <app-tournament-billing-notice [tournament]="selected()" />
+
+            @if (suspended()) {
+              <!-- The notice takes the place of the screen -->
+            } @else if (tournament()) {
               @if (inPlayoffs()) {
                 <mat-tab-group
                   [(selectedIndex)]="selectedSection"

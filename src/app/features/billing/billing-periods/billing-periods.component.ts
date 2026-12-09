@@ -16,7 +16,7 @@ import { TranslocoPipe } from "@jsverse/transloco";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { discountDuration } from "../../discounts/discount-duration";
 import { billingDate, billingDateTime } from "../billing-dates";
-import { PAYMENT_STATUS_CLASSES } from "../payment-status";
+import { OVERDUE_CLASSES, PAYMENT_STATUS_CLASSES } from "../payment-status";
 import {
   BillingPeriod,
   BillingRow,
@@ -175,6 +175,20 @@ export class BillingPeriodsComponent {
     return period.payment?.paid_on ?? period.paid_on ?? null;
   }
 
+  /** In the detail of a tournament: when a pending period blocks it */
+  blocking(period: BillingPeriodItem): { key: string; date: string } | null {
+    return this.variant() === "tournament" &&
+      period.payment_status === "pending" &&
+      period.blocked_from
+      ? {
+          key: period.overdue
+            ? "billingAccess.expiredOn"
+            : "billingAccess.blocksOn",
+          date: billingDate(period.blocked_from),
+        }
+      : null;
+  }
+
   readonly withTournament = computed(() => this.variant() !== "tournament");
   readonly forLeague = computed(() => this.variant() === "league");
   /** The superadmin's lists open the billing of the tournament */
@@ -225,6 +239,10 @@ export class BillingPeriodsComponent {
   stateOf(period: BillingPeriodItem): { key: string; class: string } | null {
     if (this.variant() === "upcoming" || this.forLeague()) {
       return null;
+    }
+
+    if (period.overdue) {
+      return { key: "billing.paymentStatus.overdue", class: OVERDUE_CLASSES };
     }
 
     // A saved period tells its payment; the one still to start, that it is not yet

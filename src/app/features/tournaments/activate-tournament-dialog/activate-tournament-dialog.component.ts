@@ -26,6 +26,7 @@ import { LeaguePlansApi } from "../../leagues/league-plans.api";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { parseDate, Tournament } from "../tournament.model";
 import { TournamentsApi } from "../tournaments.api";
+import { leagueBillingAccess } from "../../../shared/billing-access/billing-access";
 
 const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   day: "numeric",
@@ -117,6 +118,16 @@ export class ActivateTournamentDialogComponent {
     return (chosen ?? (eligible.length === 1 ? eligible[0] : undefined))?.id;
   });
 
+  private readonly billing = leagueBillingAccess();
+  /** A suspended tournament of the league stops any activation */
+  readonly overdue = computed(
+    () =>
+      resourceValue(this.billing)?.tournaments.find(
+        (item) => item.state === "suspended",
+      )?.name,
+  );
+  readonly checkingPayments = this.billing.isLoading;
+
   readonly saving = signal(false);
   /** Why the backend did not start it */
   readonly error = signal("");
@@ -150,7 +161,11 @@ export class ActivateTournamentDialogComponent {
   activate(): void {
     const leaguePlanId = this.selected();
 
-    if (leaguePlanId === undefined || this.saving()) {
+    if (
+      leaguePlanId === undefined ||
+      this.saving() ||
+      this.overdue() !== undefined
+    ) {
       return;
     }
 

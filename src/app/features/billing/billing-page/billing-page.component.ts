@@ -9,6 +9,8 @@ import {
   signal,
   untracked,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { EMPTY } from "rxjs";
 import { ActivatedRoute } from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
@@ -51,11 +53,11 @@ import {
   BillingFilters,
   BillingRow,
   MonthlyBilling,
-  PaymentStatus,
   UpcomingCharge,
 } from "../billing.model";
 import { openTournamentBilling } from "../open-tournament-billing";
-import { PAYMENT_STATUSES } from "../payment-status";
+import { STATUS_FILTERS } from "../payment-status";
+import { LeagueBillingBannerComponent } from "../../../shared/billing-access/league-billing-banner.component";
 
 /**
  * The billing periods that start in a month. Informative: nothing is charged.
@@ -67,6 +69,7 @@ import { PAYMENT_STATUSES } from "../payment-status";
   templateUrl: "./billing-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LeagueBillingBannerComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,
@@ -103,9 +106,9 @@ export class BillingPageComponent {
   readonly scope = this.ofLeague ? leagueBillingFilters() : billingFilters();
   readonly month = signal(monthOf(new Date()));
   /** Only this page filters by payment: upcoming charges have none yet */
-  readonly status = signal<PaymentStatus | "">("");
+  readonly status = signal<BillingFilters["status"]>("");
   readonly statusField = form(this.status);
-  readonly statuses = PAYMENT_STATUSES;
+  readonly statuses = STATUS_FILTERS;
   readonly monthLabel = computed(() => monthLabel(this.month()));
 
   private readonly filters = computed<BillingFilters>(() => ({
@@ -134,6 +137,39 @@ export class BillingPageComponent {
   readonly changePage = this.list.changePage;
   readonly sortState = this.list.sortState;
   readonly sort = this.list.sort;
+
+  /** `?torneo=ID&mes=Y-m`: what a warning's "Ver facturación" asks for */
+  private readonly linked = toSignal(
+    inject(ActivatedRoute, { optional: true })?.queryParamMap ?? EMPTY,
+  );
+  private applied: unknown;
+  private readonly followLink = effect(() => {
+    const params = this.linked();
+
+    // Waits for the league, which empties the tournament filter when it changes
+    if (
+      !this.ofLeague ||
+      !params ||
+      params === this.applied ||
+      this.scope.leagueId() === ""
+    ) {
+      return;
+    }
+
+    this.applied = params;
+    const tournament = Number(params.get("torneo"));
+    const month = params.get("mes");
+
+    untracked(() => {
+      if (tournament) {
+        this.scope.tournamentId.set(tournament);
+      }
+
+      if (month && /^\d{4}-\d{2}$/.test(month)) {
+        this.month.set(month);
+      }
+    });
+  });
 
   // Another page, month, filter or order starts with nothing selected, and so
   // does a payment

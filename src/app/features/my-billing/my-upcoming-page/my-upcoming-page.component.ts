@@ -29,14 +29,15 @@ import { BillingStatComponent } from "../../billing/billing-stat/billing-stat.co
 import { EmptyStateComponent } from "../../../shared/empty-state/empty-state.component";
 import { MyPlansApi } from "../../my-plans/my-plans.api";
 import { MyBillingApi } from "../my-billing.api";
+import { LeagueBillingBannerComponent } from "../../../shared/billing-access/league-billing-banner.component";
 
 /** The next charges of the active league, for its administrator */
 @Component({
   selector: "app-my-upcoming-page",
   templateUrl: "./my-upcoming-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: "app-page-fill" },
   imports: [
+    LeagueBillingBannerComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,

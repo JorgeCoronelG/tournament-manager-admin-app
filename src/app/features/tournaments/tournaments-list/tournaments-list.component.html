@@ -156,6 +156,22 @@
               </th>
               <td *matCellDef="let tournament" mat-cell class="font-medium">
                 {{ tournament.name }}
+                <!-- Phones: the status column is off screen, so the label goes here -->
+                <span
+                  class="block sm:hidden [&_app-billing-access-chip>span]:mt-1.5"
+                >
+                  <app-billing-access-chip
+                    [access]="tournament.billing_access"
+                    [informative]="true"
+                    [reason]="
+                      suspended(tournament)
+                        ? ('billingAccess.suspendedTitle' | transloco) +
+                          '\n' +
+                          (suspendedReason(tournament) | transloco)
+                        : ''
+                    "
+                  />
+                </span>
               </td>
             </ng-container>
 
@@ -191,7 +207,21 @@
                 {{ "tournaments.fields.status" | transloco }}
               </th>
               <td *matCellDef="let tournament" mat-cell>
-                <app-tournament-status-chip [status]="tournament.status" />
+                <span class="flex flex-wrap items-center gap-1">
+                  <app-tournament-status-chip [status]="tournament.status" />
+                  <app-billing-access-chip
+                    class="empty:hidden max-sm:hidden"
+                    [access]="tournament.billing_access"
+                    [informative]="true"
+                    [reason]="
+                      suspended(tournament)
+                        ? ('billingAccess.suspendedTitle' | transloco) +
+                          '\n' +
+                          (suspendedReason(tournament) | transloco)
+                        : ''
+                    "
+                  />
+                </span>
               </td>
             </ng-container>
 
@@ -223,7 +253,9 @@
                 mat-cell
                 class="whitespace-nowrap"
               >
-                @if (tournament.status !== "finished") {
+                @if (
+                  tournament.status !== "finished" && !suspended(tournament)
+                ) {
                   <button
                     (click)="openForm(tournament)"
                     [attr.aria-label]="'tournaments.actions.edit' | transloco"
@@ -234,6 +266,11 @@
                   >
                     <mat-icon svgIcon="mat:edit" />
                   </button>
+                }
+                @if (
+                  tournament.status !== "finished" &&
+                  (!suspended(tournament) || tournament.status !== "planning")
+                ) {
                   <button
                     (click)="advance(tournament)"
                     [attr.aria-label]="
@@ -261,7 +298,9 @@
                     />
                   </button>
                 }
-                @if (tournament.status === "planning") {
+                @if (
+                  tournament.status === "planning" && !suspended(tournament)
+                ) {
                   <button
                     (click)="remove(tournament)"
                     [attr.aria-label]="'tournaments.actions.delete' | transloco"

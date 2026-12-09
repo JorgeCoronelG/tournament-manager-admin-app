@@ -10,3 +10,8 @@ export const PAYMENT_STATUS_CLASSES: Record<PaymentStatus, string> = {
 export const PAYMENT_STATUSES = Object.keys(
   PAYMENT_STATUS_CLASSES,
 ) as PaymentStatus[];
+
+export const OVERDUE_CLASSES = "bg-red-600/10 text-red-800 dark:text-red-400";
+
+/** The options of the status filter */
+export const STATUS_FILTERS = [...PAYMENT_STATUSES, "overdue"] as const;

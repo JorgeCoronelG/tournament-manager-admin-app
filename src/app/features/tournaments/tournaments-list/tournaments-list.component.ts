@@ -55,6 +55,11 @@ import {
 } from "../tournament.model";
 import { LeagueLimitsApi } from "../../leagues/league-limits.api";
 import { TournamentsApi } from "../tournaments.api";
+import {
+  billingRestricted,
+  reloadOnBillingOverdue,
+} from "../../../shared/billing-access/billing-access";
+import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
 
 const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   day: "2-digit",
@@ -68,6 +73,7 @@ const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "app-page-fill" },
   imports: [
+    BillingAccessChipComponent,
     AppBreadcrumbsComponent,
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,
@@ -172,11 +178,32 @@ export class TournamentsListComponent {
     this.limits.hasValue() ? this.limits.value() : undefined,
   );
 
+  private readonly restricted = billingRestricted();
+
+  constructor() {
+    reloadOnBillingOverdue(() => this.resource.reload());
+  }
+
+  /** Suspended for the league admin: only finishing is left */
+  suspended(tournament: Tournament): boolean {
+    return (
+      this.restricted() && tournament.billing_access?.state === "suspended"
+    );
+  }
+
+  /** Why a suspended tournament lacks its other actions */
+  suspendedReason(tournament: Tournament): string {
+    return tournament.status === "in_progress" ||
+      tournament.status === "playoffs"
+      ? "billingAccess.onlyFinish"
+      : "billingAccess.noActions";
+  }
+
   /** The row's actions for the phone menu: the same as the desktop buttons */
   rowActions(tournament: Tournament): RowAction[] {
     const planning = tournament.status === "planning";
-
-    return [
+    const suspended = this.suspended(tournament);
+    const actions: RowAction[] = [
       ...(tournament.status !== "finished"
         ? [
             {
@@ -205,6 +232,12 @@ export class TournamentsListComponent {
           ]
         : []),
     ];
+
+    return suspended
+      ? actions.filter(
+          (action) => action.labelKey === "tournaments.actions.finish",
+        )
+      : actions;
   }
 
   /** Text of the start/finish button */
