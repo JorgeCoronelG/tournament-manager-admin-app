@@ -966,6 +966,7 @@
     "allStatuses": "Todos los estados",
     "withdrawn": "Baja",
     "pickTournament": "Elige un torneo para ver sus plantillas.",
+    "manager": "Delegado: {{name}}",
     "noManager": "Sin delegado",
     "pickTeam": "Elige un equipo para ver su plantilla.",
     "noTournaments": "No hay torneos activos.",

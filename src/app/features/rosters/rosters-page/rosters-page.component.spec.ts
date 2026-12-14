@@ -3,7 +3,9 @@ import { TestBed } from "@angular/core/testing";
 import { BreakpointObserver } from "@angular/cdk/layout";
 import { MatDialog } from "@angular/material/dialog";
 import { MatIconRegistry } from "@angular/material/icon";
+import { MatSelect } from "@angular/material/select";
 import { FakeMatIconRegistry } from "@angular/material/icon/testing";
+import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import { of } from "rxjs";
 import { appConfigs } from "@ui/config/app-configs";
@@ -45,12 +47,16 @@ const entry = (
 });
 
 describe("RostersPageComponent", () => {
-  function setup(mobile: boolean, tournament: Partial<Tournament> = {}) {
+  function setup(
+    mobile: boolean,
+    tournament: Partial<Tournament> = {},
+    manager: { name: string } | null = null,
+  ) {
     const league = { id: 1, name: "Liga" } as MyLeague;
     const registration = {
       id: 5,
       status: "active",
-      team: { id: 5, name: "Halcones", logo_url: null, manager: null },
+      team: { id: 5, name: "Halcones", logo_url: null, manager },
     } as Registration;
     TestBed.configureTestingModule({
       providers: [
@@ -239,5 +245,21 @@ describe("RostersPageComponent", () => {
     expect(
       desktop.querySelectorAll("mat-form-field mat-select").length,
     ).toBeGreaterThanOrEqual(3);
+  });
+
+  it.each([
+    [{ name: "Luis Soto" }, "Delegado: Luis Soto"],
+    [null, "Sin delegado"],
+  ])("shows the team's delegate in the team select", (manager, label) => {
+    const fixture = setup(false, {}, manager);
+    const teamSelect = fixture.debugElement
+      .queryAll(By.directive(MatSelect))
+      .map((el) => el.componentInstance as MatSelect)
+      .find((select) => select.value === 5)!;
+
+    teamSelect.open();
+    fixture.detectChanges();
+
+    expect(document.querySelector("mat-option")?.textContent).toContain(label);
   });
 });
