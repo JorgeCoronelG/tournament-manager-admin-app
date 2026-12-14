@@ -10,6 +10,11 @@ body.is-blink {
     background-color: rgba(0, 0, 0, 0.12);
   }
 
+  // Where the horizontal and vertical bars meet; white by default
+  ::-webkit-scrollbar-corner {
+    background-color: transparent;
+  }
+
   ::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: var(--app-blink-scrollbar-width);
