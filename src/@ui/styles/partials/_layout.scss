@@ -86,102 +86,33 @@
   }
 }
 
-// Pages that fill the viewport (e.g. a list with a table). Recipe:
+// List pages with a table. Recipe:
 //
 //   host                      class "app-page-fill"
 //   card that holds the table .app-table-card  (+ the look: bg-foreground rounded shadow)
 //   element that scrolls      .app-table-scroll  (wraps the <table>)
 //
-// The page takes exactly the space left by the toolbar and footer; the card
-// is as tall as its content and, once it reaches the edge, the table scrolls
-// inside it while the filters above and the paginator below stay in view.
-// Below the min-height the page scrolls as usual.
-.app-layout-sidenav-content:has(.app-page-fill) {
-  display: flex;
-  flex-direction: column;
-
-  .app-toolbar,
-  .app-footer {
-    flex: none;
-  }
-
-  .app-layout-content {
-    display: flex;
-    flex: 1 1 0;
-    flex-direction: column;
-    min-height: 28rem;
-  }
-}
-
+// The table is as tall as its content up to --app-table-max-height; past that
+// it scrolls inside the card, and the paginator below it stays in view. The
+// page itself scrolls as usual.
 .app-page-fill {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-height: 0;
-
-  // These two set `display: block` with the same specificity as a utility
-  // class, hence the selector here instead of `flex!` in every template
-  .app-page-layout,
-  .app-page-layout-content {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  // Filters, headers, etc. keep their size; only the card shrinks
-  .app-page-layout-content > * {
-    flex-shrink: 0;
-  }
-
-  .app-page-layout-content > .app-table-card {
-    flex-shrink: 1;
-  }
+  display: block;
 }
 
 .app-table-card {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
   overflow: hidden;
 
-  // Progress bar, paginator, empty/error messages
-  > * {
-    flex-shrink: 0;
-  }
-
   > .app-table-scroll {
-    flex-shrink: 1;
-    min-height: 0;
+    max-height: var(--app-table-max-height);
     overflow: auto;
   }
 }
 
-// Phones: no page-fill. The table has no max height or inner vertical scroll;
-// it takes what it needs and the whole page scrolls. Only wide tables scroll
-// sideways.
+// Phones: no max height or inner vertical scroll; the table takes what it
+// needs and the whole page scrolls. Only wide tables scroll sideways.
 @variant max-sm {
-  .app-layout-sidenav-content:has(.app-page-fill) .app-layout-content {
-    flex: 1 0 auto;
-    min-height: 0;
-  }
-
-  .app-page-fill {
-    flex: 1 0 auto;
-
-    .app-page-layout,
-    .app-page-layout-content {
-      flex: 1 0 auto;
-    }
-
-    .app-page-layout-content > .app-table-card {
-      flex-shrink: 0;
-    }
-  }
-
   .app-table-card > .app-table-scroll {
-    flex-shrink: 0;
-    min-height: auto;
+    max-height: none;
     overflow-x: auto;
     overflow-y: visible;
   }

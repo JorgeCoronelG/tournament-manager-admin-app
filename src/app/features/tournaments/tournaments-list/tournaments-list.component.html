@@ -197,7 +197,11 @@
               <th *matHeaderCellDef mat-header-cell mat-sort-header>
                 {{ "tournaments.fields.startDate" | transloco }}
               </th>
-              <td *matCellDef="let tournament" mat-cell>
+              <td
+                *matCellDef="let tournament"
+                class="whitespace-nowrap"
+                mat-cell
+              >
                 {{ startDate(tournament) }}
               </td>
             </ng-container>

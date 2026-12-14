@@ -56,7 +56,7 @@ Node no siempre está instalado en la máquina: si falta, ejecuta los comandos d
 
 ## Páginas de listado con tabla
 
-Toda tabla nueva sigue la estructura de `features/users/users-list`: la página ocupa el alto de la pantalla, la tarjeta de la tabla mide lo que mide su contenido y, al llegar al borde, la tabla hace scroll por dentro mientras los filtros y el paginador siguen a la vista. Las clases viven en `@ui/styles/partials/_layout.scss`; no repliques flex/`min-h-0` a mano.
+Toda tabla nueva sigue la estructura de `features/users/users-list`: la tabla crece con su contenido hasta `--app-table-max-height` (30rem, en `@ui/styles/partials/_css-vars.scss`) y al pasarlo hace scroll dentro de la tarjeta, con el paginador a la vista; la página hace scroll normal. En móvil no hay tope ni scroll vertical interno. Las clases viven en `@ui/styles/partials/_layout.scss`; no repliques el alto máximo a mano.
 
 - Host del componente de la página: `host: { class: "app-page-fill" }`.
 - Tarjeta que contiene la tabla: `class="app-table-card bg-foreground rounded shadow"`.
@@ -68,7 +68,6 @@ Toda tabla nueva sigue la estructura de `features/users/users-list`: la página 
 - Mensaje de tabla vacía: `table.empty` (sin filtros) o `table.emptyFiltered` (con búsqueda o filtros activos), compartidos en `es.json`; no crees una clave `empty` por tabla.
 - La acción de alta (botón "Nuevo/Agregar/Inscribir") vive solo arriba, junto a los filtros. El estado vacío de la tabla es solo un mensaje: no repitas el botón dentro de la tarjeta.
 - Cabecera fija: `<tr *matHeaderRowDef="columns; sticky: true" mat-header-row>`.
-- Por debajo de 28rem de alto, la página vuelve a hacer scroll normal (piso definido en `_layout.scss`).
 
 ## Verificar cambios de UI
 
