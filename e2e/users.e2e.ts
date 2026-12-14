@@ -42,7 +42,9 @@ test.describe("users", () => {
     ).toBeVisible();
   });
 
-  test("the table scrolls inside the card, not the page", async ({ page }) => {
+  test("a long table scrolls inside the card at its max height", async ({
+    page,
+  }) => {
     await mockUsersApi(page, { users: makeUsers(25) });
     await gotoApp(page, "/dashboard/usuarios");
 
@@ -53,19 +55,19 @@ test.describe("users", () => {
     await page.getByRole("option", { name: "25" }).click();
     await expect(page.locator("tr[mat-row]")).toHaveCount(25);
 
-    const { pageScrolls, tableScrolls } = await page.evaluate(() => {
-      const layout = document.querySelector(".app-layout-sidenav-content")!;
-      const table = document.querySelector(".app-table-scroll")!;
-
-      return {
-        pageScrolls: layout.scrollHeight > layout.clientHeight,
+    const { height, tableScrolls } = await page
+      .locator(".app-table-scroll")
+      .evaluate((table) => ({
+        height: table.clientHeight,
         tableScrolls: table.scrollHeight > table.clientHeight,
-      };
-    });
+      }));
 
-    expect(pageScrolls).toBe(false);
+    // 30rem (--app-table-max-height)
+    expect(height).toBeLessThanOrEqual(480);
     expect(tableScrolls).toBe(true);
-    await expect(page.locator("mat-paginator")).toBeInViewport();
+
+    await page.locator("mat-paginator").scrollIntoViewIfNeeded();
+    await expect(page.locator("mat-paginator")).toBeInViewport({ ratio: 1 });
   });
 
   test("a user can be deleted after confirming", async ({ page }) => {

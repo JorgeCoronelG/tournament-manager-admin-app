@@ -210,7 +210,7 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>
               {{ "users.fields.createdAt" | transloco }}
             </th>
-            <td *matCellDef="let user" mat-cell>
+            <td *matCellDef="let user" class="whitespace-nowrap" mat-cell>
               {{ user.created_at | appDateFormatRelative }}
             </td>
           </ng-container>

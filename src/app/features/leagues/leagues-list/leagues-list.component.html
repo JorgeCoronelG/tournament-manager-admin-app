@@ -164,7 +164,7 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header>
               {{ "leagues.fields.createdAt" | transloco }}
             </th>
-            <td *matCellDef="let league" mat-cell>
+            <td *matCellDef="let league" class="whitespace-nowrap" mat-cell>
               {{ league.created_at | appDateFormatRelative }}
             </td>
           </ng-container>
