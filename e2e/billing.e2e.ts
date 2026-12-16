@@ -152,8 +152,10 @@ test.describe("billing", () => {
     const toolbar = page.locator("app-league-selector");
     await expect(league).toContainText("Todas las ligas");
 
-    await toolbar.locator("button").click();
-    await page.getByRole("menuitem", { name: "Liga 02" }).click();
+    await toolbar.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Liga 02" }).click();
+    // The list must finish closing: reopened mid-close, the old close shuts it
+    await expect(page.getByRole("listbox")).toHaveCount(0);
     await expect(league).toContainText("Liga 02");
     await expect(rowsOf(page)).toHaveCount(3);
 
@@ -196,8 +198,10 @@ test.describe("billing", () => {
     const league = page.getByRole("combobox", { name: "Liga", exact: true });
     const toolbar = page.locator("app-league-selector");
 
-    await toolbar.locator("button").click();
-    await page.getByRole("menuitem", { name: "Liga 01" }).click();
+    await toolbar.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Liga 01" }).click();
+    // The list must finish closing: reopened mid-close, the old close shuts it
+    await expect(page.getByRole("listbox")).toHaveCount(0);
 
     await expect(league).toContainText("Todas las ligas");
     await expect(page.getByRole("combobox", { name: "Torneo" })).toHaveCount(0);
@@ -205,8 +209,8 @@ test.describe("billing", () => {
     await expect(toolbar).toContainText("Liga 01");
     expect(api.queries.at(-1)?.has("league_id")).toBe(false);
 
-    await toolbar.getByRole("button", { name: /Cambiar de liga/ }).click();
-    await page.getByRole("menuitem", { name: "Liga 02" }).click();
+    await toolbar.getByRole("combobox", { name: /Cambiar de liga/ }).click();
+    await page.getByRole("option", { name: "Liga 02" }).click();
 
     await expect(league).toContainText("Liga 02");
     await expect(rowsOf(page)).toHaveCount(3);

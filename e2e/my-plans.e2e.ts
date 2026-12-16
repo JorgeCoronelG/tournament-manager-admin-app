@@ -223,13 +223,15 @@ test.describe("my upcoming charges", () => {
     const toolbar = page.locator("app-league-selector");
     const rows = page.locator("tr[mat-row]");
 
-    await toolbar.locator("button").click();
-    await page.getByRole("menuitem", { name: "Liga 01" }).click();
+    await toolbar.getByRole("combobox").click();
+    await page.getByRole("option", { name: "Liga 01" }).click();
+    // The list must finish closing: reopened mid-close, the old close shuts it
+    await expect(page.getByRole("listbox")).toHaveCount(0);
     await page.getByRole("button", { name: "Página siguiente" }).click();
     await expect(rows).toHaveCount(2);
 
-    await toolbar.getByRole("button", { name: /Cambiar de liga/ }).click();
-    await page.getByRole("menuitem", { name: "Liga 02" }).click();
+    await toolbar.getByRole("combobox", { name: /Cambiar de liga/ }).click();
+    await page.getByRole("option", { name: "Liga 02" }).click();
 
     await expect(rows).toHaveCount(5);
     await expect(rows.first()).toContainText("Torneo 01");

@@ -72,91 +72,68 @@
           <mat-icon svgIcon="mat:close" />
         </button>
       }
-      <button
-        [attr.aria-label]="
-          (active() ? 'leagueSelector.change' : 'leagueSelector.choose')
-            | transloco: { name: active()?.name }
-        "
-        [matMenuTriggerFor]="menu"
-        class="max-w-full"
-        mat-stroked-button
-        type="button"
-      >
-        <mat-icon svgIcon="mat:sports_soccer" />
-        <span
-          [attr.title]="active()?.name"
-          class="truncate max-w-28 sm:max-w-xs"
-          >{{
-            active()
-              ? short(active()?.name ?? "")
-              : ((canManageLeagues()
-                  ? "leagueSelector.all"
-                  : "leagueSelector.choose"
-                ) | transloco)
-          }}</span
+      <!-- mat-select scrolls to the selected league by itself when it opens -->
+      @let emptyKey =
+        canManageLeagues() ? "leagueSelector.all" : "leagueSelector.choose";
+      <!-- Also shown while a search hides the active league from the list -->
+      @let label =
+        active() ? short(active()?.name ?? "") : (emptyKey | transloco);
+      <div class="relative min-w-0">
+        <mat-icon
+          aria-hidden="true"
+          class="pointer-events-none absolute left-3 top-1/2 z-1 -translate-y-1/2 text-primary-600 dark:text-primary-400"
+          svgIcon="mat:sports_soccer"
+        />
+        <mat-select
+          (openedChange)="opened($event)"
+          (selectionChange)="choose($event.value)"
+          [aria-label]="
+            (active() ? 'leagueSelector.change' : 'leagueSelector.choose')
+              | transloco: { name: active()?.name }
+          "
+          [canSelectNullableOptions]="true"
+          [panelWidth]="panelWidth()"
+          [placeholder]="label"
+          [value]="active()?.id ?? null"
+          class="flex h-10 w-auto max-w-44 items-center rounded-full border border-solid border-[var(--mat-sys-outline)] pl-10 pr-3 text-sm font-medium text-primary-600 sm:max-w-xs dark:text-primary-400 [--mat-select-enabled-arrow-color:currentColor] [--mat-select-enabled-trigger-text-color:currentColor] [--mat-select-focused-arrow-color:currentColor] [--mat-select-placeholder-text-color:currentColor] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 [&_.mat-mdc-select-arrow-wrapper]:ml-1"
         >
-        <mat-icon iconPositionEnd svgIcon="mat:arrow_drop_down" />
-      </button>
-
-      <mat-menu #menu="matMenu">
-        @if (searchable()) {
-          <div class="px-3 pb-2 pt-1">
-            <input
-              (click)="keepKeys($event)"
-              (input)="search($event)"
-              (keydown)="keepKeys($event)"
-              [attr.aria-label]="'leagueSelector.search' | transloco"
-              [placeholder]="'leagueSelector.search' | transloco"
-              [value]="query()"
-              class="w-full rounded border bg-transparent px-2 py-1 text-sm"
-              type="search"
-            />
-          </div>
-        }
-        @if (canManageLeagues()) {
-          <!-- The superadmin can go back to every league: no league selected -->
-          <button
-            (click)="clear()"
-            [attr.aria-current]="active() ? null : 'true'"
-            mat-menu-item
-            type="button"
-          >
-            @if (!active()) {
-              <mat-icon svgIcon="mat:check" />
-            } @else {
-              <span aria-hidden="true" class="inline-block w-6 shrink-0"></span>
-            }
-            <span>{{ "leagueSelector.all" | transloco }}</span>
-          </button>
-        }
-        <app-scroll-fade
-          [maxHeight]="filtered().length > 4 ? 'max-h-53' : 'max-h-none'"
-          [thin]="true"
-        >
-          @for (league of filtered(); track league.id) {
-            <button
-              (click)="select(league.id)"
-              [attr.aria-current]="league.id === active()?.id ? 'true' : null"
-              mat-menu-item
-              type="button"
+          <mat-select-trigger>
+            <span [attr.title]="active()?.name" class="block truncate">{{
+              label
+            }}</span>
+          </mat-select-trigger>
+          @if (searchable()) {
+            <!-- Sticks over the panel's own padding (-top-2) so no option shows above it -->
+            <div
+              class="sticky -top-2 z-1 -mt-2 [background-color:inherit] px-3 pb-2 pt-3"
             >
-              @if (league.id === active()?.id) {
-                <mat-icon svgIcon="mat:check" />
-              } @else {
-                <span
-                  aria-hidden="true"
-                  class="inline-block w-6 shrink-0"
-                ></span>
-              }
-              <span>{{ league.name }}</span>
-            </button>
+              <input
+                (click)="keepKeys($event)"
+                (input)="search($event)"
+                (keydown)="keepKeys($event)"
+                [attr.aria-label]="'leagueSelector.search' | transloco"
+                [placeholder]="'leagueSelector.search' | transloco"
+                [value]="query()"
+                class="w-full rounded border bg-transparent px-2 py-1 text-sm"
+                type="search"
+              />
+            </div>
+          }
+          @if (canManageLeagues()) {
+            <!-- The superadmin can go back to every league: no league selected -->
+            <mat-option [value]="null">{{
+              "leagueSelector.all" | transloco
+            }}</mat-option>
+          }
+          @for (league of filtered(); track league.id) {
+            <mat-option [value]="league.id">{{ league.name }}</mat-option>
           } @empty {
             <p class="px-4 py-2 m-0 text-sm text-secondary">
               {{ "table.emptyFiltered" | transloco }}
             </p>
           }
-        </app-scroll-fade>
-      </mat-menu>
+        </mat-select>
+      </div>
     </div>
   }
 }
