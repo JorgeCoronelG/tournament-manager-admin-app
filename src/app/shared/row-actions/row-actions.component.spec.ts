@@ -97,7 +97,7 @@ describe("RowActionsComponent", () => {
     ]);
     const item = panel.querySelector("[mat-menu-item]") as HTMLButtonElement;
 
-    expect(item.getAttribute("aria-disabled")).toBe("true");
+    expect(item.disabled).toBe(true);
     expect(item.querySelector(".text-xs")?.textContent?.trim()).toBe(
       "Sin cupo",
     );
