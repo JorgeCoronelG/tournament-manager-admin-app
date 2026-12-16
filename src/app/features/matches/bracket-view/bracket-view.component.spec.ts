@@ -129,9 +129,7 @@ describe("BracketViewComponent download menu", () => {
     const fixture = setup(playoffs(1, { first: true }));
 
     await open(fixture);
-    expect(
-      items().map((button) => button.getAttribute("aria-disabled")),
-    ).toEqual(["false", "false"]);
+    expect(items().map((button) => button.disabled)).toEqual([false, false]);
     await click(fixture, "Horarios");
 
     expect(exportComponent).toHaveBeenCalledTimes(1);
@@ -160,11 +158,11 @@ describe("BracketViewComponent download menu", () => {
 
     await open(fixture);
 
-    expect(item("Resultados").getAttribute("aria-disabled")).toBe("true");
+    expect(item("Resultados").disabled).toBe(true);
     expect(item("Resultados").textContent).toContain(
       "Aún no hay resultados en esta fase",
     );
-    expect(item("Horarios").getAttribute("aria-disabled")).toBe("false");
+    expect(item("Horarios").disabled).toBe(false);
   });
 
   it("opens a submenu with Ida, Vuelta and Ambas for a home-and-away round", async () => {
@@ -197,9 +195,9 @@ describe("BracketViewComponent download menu", () => {
     await open(fixture);
     await click(fixture, "Resultados");
 
-    expect(item("Ida").getAttribute("aria-disabled")).toBe("false");
-    expect(item("Vuelta").getAttribute("aria-disabled")).toBe("true");
-    expect(item("Ambas").getAttribute("aria-disabled")).toBe("false");
+    expect(item("Ida").disabled).toBe(false);
+    expect(item("Vuelta").disabled).toBe(true);
+    expect(item("Ambas").disabled).toBe(false);
   });
 
   it("does not open a submenu of Resultados without any score", async () => {
@@ -207,14 +205,14 @@ describe("BracketViewComponent download menu", () => {
 
     await open(fixture);
 
-    expect(item("Resultados").getAttribute("aria-disabled")).toBe("true");
+    expect(item("Resultados").disabled).toBe(true);
   });
 
   it("updates without reloading when a score is captured", async () => {
     const fixture = setup(playoffs(1));
 
     await open(fixture);
-    expect(item("Resultados").getAttribute("aria-disabled")).toBe("true");
+    expect(item("Resultados").disabled).toBe(true);
     document.body.click();
     fixture.componentRef.setInput("playoffs", playoffs(1, { first: true }));
     fixture.detectChanges();
@@ -224,6 +222,6 @@ describe("BracketViewComponent download menu", () => {
       .forEach((node) => (node as HTMLElement).click());
     await open(fixture);
 
-    expect(item("Resultados").getAttribute("aria-disabled")).toBe("false");
+    expect(item("Resultados").disabled).toBe(false);
   });
 });
