@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +11,7 @@ import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { TranslocoPipe } from "@jsverse/transloco";
 import { Registration } from "../registration.model";
 import { RegistrationsApi } from "../registrations.api";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 export interface TeamChangesDialogData {
   tournamentId: number;
@@ -24,7 +24,7 @@ export interface TeamChangesDialogData {
   templateUrl: "./team-changes-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    ShortDatePipe,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,

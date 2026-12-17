@@ -18,6 +18,7 @@ import { LeagueContextService } from "../../core/league-context/league-context.s
 import { SettingsService } from "../../core/settings/settings.service";
 import { CurrentUserService } from "../../core/user/current-user.service";
 import { LeagueBillingBannerComponent } from "../../shared/billing-access/league-billing-banner.component";
+import { billingDate } from "../billing/billing-dates";
 
 /**
  * `GET /dashboard/summary` (superadmin, with `?league_id` for one league) and
@@ -157,9 +158,9 @@ export class DashboardComponent {
       : [];
   });
 
-  /** "16/11/2026" from a Y-m-d date */
+  /** "16 nov 2026" from a Y-m-d date, the same short date as Facturación */
   private short(date: string): string {
-    return `${date.slice(8, 10)}/${date.slice(5, 7)}/${date.slice(0, 4)}`;
+    return billingDate(date);
   }
 
   /** The definition of a card, with the week's dates in the matches one */

@@ -230,8 +230,8 @@ test.describe("groups", () => {
     const oro = card(page, "Oro");
     await expect(oro).toContainText("Grupo A: posiciones 1 a 4");
     await expect(oro).toContainText("Total: 4 equipos");
-    await expect(oro).toContainText("Semifinal: 20/09/2026");
-    await expect(oro).toContainText("Final: 27/09/2026");
+    await expect(oro).toContainText("Semifinal: 20 sep 2026");
+    await expect(oro).toContainText("Final: 27 sep 2026");
     expect(api.writes[0][2]).toMatchObject({
       name: "Oro",
       type: "playoff",
@@ -349,9 +349,9 @@ test.describe("groups", () => {
       round_dates: ["2026-09-07", "2026-09-09", "2026-09-11"],
     });
     const oro = card(page, "Oro");
-    await expect(oro).toContainText("Cuartos de final: 07/09/2026");
-    await expect(oro).toContainText("Semifinal: 09/09/2026");
-    await expect(oro).toContainText("Final: 11/09/2026");
+    await expect(oro).toContainText("Cuartos de final: 7 sep 2026");
+    await expect(oro).toContainText("Semifinal: 9 sep 2026");
+    await expect(oro).toContainText("Final: 11 sep 2026");
   });
 
   test("sends no round dates when none was edited by hand", async ({
@@ -514,9 +514,9 @@ test.describe("groups", () => {
       round_legs: [2, 2, 1],
     });
     const oro = card(page, "Oro");
-    await expect(oro).toContainText("Cuartos de final (ida): 07/09/2026");
-    await expect(oro).toContainText("Semifinal (vuelta): 28/09/2026");
-    await expect(oro).toContainText("Final: 05/10/2026");
+    await expect(oro).toContainText("Cuartos de final (ida): 7 sep 2026");
+    await expect(oro).toContainText("Semifinal (vuelta): 28 sep 2026");
+    await expect(oro).toContainText("Final: 5 oct 2026");
 
     // Editing restores the legs
     await page.getByRole("button", { name: "Editar Oro" }).click();
@@ -754,7 +754,7 @@ test.describe("groups", () => {
         "El torneo está en liguilla: los grupos y las liguillas ya no se pueden modificar.",
       ),
     ).toBeVisible();
-    await expect(card(page, "Oro")).toContainText("Final: 01/10/2026");
+    await expect(card(page, "Oro")).toContainText("Final: 1 oct 2026");
     await expect(
       page.getByRole("button", {
         name: /Nuevo grupo|Nueva liguilla|Mover|Eliminar|Renombrar|Editar/,

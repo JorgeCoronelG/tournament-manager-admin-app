@@ -188,7 +188,7 @@ describe("TournamentsListComponent", () => {
 
     expect(text).toHaveLength(4);
     expect(text[0]).toContain("18 – 35");
-    expect(text[0]).toContain("01/03/2026");
+    expect(text[0]).toContain("1 mar 2026");
     expect(text[0]).toContain("Femenil");
     expect(text[0]).toContain("Planeación");
     expect(text[1]).toContain("Desde 25");

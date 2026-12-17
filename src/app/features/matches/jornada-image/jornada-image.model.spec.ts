@@ -69,9 +69,9 @@ describe("fullDatesRange", () => {
         { match_datetime: "2026-11-28T08:00:00" },
         { match_datetime: null },
       ]),
-    ).toBe("28/11/2026 – 29/11/2026");
+    ).toBe("28 nov 2026 – 29 nov 2026");
     expect(fullDatesRange([{ match_datetime: "2026-11-28T08:00:00" }])).toBe(
-      "28/11/2026",
+      "28 nov 2026",
     );
     expect(fullDatesRange([{ match_datetime: null }])).toBeNull();
   });
@@ -85,7 +85,7 @@ describe("buildJornadaImageData", () => {
 
   it("gives the slot of a match", () => {
     expect(build([match()]).matches[0]).toMatchObject({
-      day: "Sáb 28/11/2026",
+      day: "Sáb 28 nov 2026",
       time: "8:00 a.m.",
       field: "Cancha 1",
       referee: "Luis Pérez",
@@ -109,7 +109,7 @@ describe("buildJornadaImageData", () => {
     const [noField] = build([match({ field: null })]).matches;
 
     expect(noDate).toMatchObject({ day: null, time: null, field: "Cancha 2" });
-    expect(noField).toMatchObject({ day: "Sáb 28/11/2026", field: null });
+    expect(noField).toMatchObject({ day: "Sáb 28 nov 2026", field: null });
   });
 
   it("leaves the referee empty when none is assigned", () => {

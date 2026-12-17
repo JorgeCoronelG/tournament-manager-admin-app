@@ -186,7 +186,7 @@
               }
               <p class="m-0 text-xs text-secondary">
                 @if (round.date) {
-                  {{ parseDate(round.date) | date: "dd/MM/yyyy" }}
+                  {{ round.date | shortDate }}
                 } @else {
                   —
                 }
@@ -256,7 +256,7 @@
                   </td>
                   <td class="py-2 pr-3 whitespace-nowrap">
                     @if (round.date) {
-                      {{ parseDate(round.date) | date: "dd/MM/yyyy" }}
+                      {{ round.date | shortDate }}
                     } @else {
                       —
                     }

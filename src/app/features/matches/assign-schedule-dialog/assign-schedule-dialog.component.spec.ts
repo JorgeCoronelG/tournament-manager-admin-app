@@ -128,7 +128,7 @@ describe("AssignScheduleDialogComponent", () => {
     expect(phone.querySelector("table")).toBeNull();
     expect(phone.querySelector("ul dl")?.textContent).toContain("Partidos");
     expect(phone.textContent).toContain("Semifinal (ida)");
-    expect(phone.textContent).toContain("20/12/2026");
+    expect(phone.textContent).toContain("20 dic 2026");
 
     TestBed.resetTestingModule();
     const desktop: HTMLElement = setup(false, "playoffs").nativeElement;

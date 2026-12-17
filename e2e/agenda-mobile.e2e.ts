@@ -270,10 +270,10 @@ for (const viewport of viewports) {
       await page.getByRole("radio", { name: "Semana" }).click();
 
       await expect(
-        page.getByRole("heading", { level: 3, name: /19\/09\/2026/ }),
+        page.getByRole("heading", { level: 3, name: /19 sep 2026/ }),
       ).toBeVisible();
       await expect(
-        page.getByRole("heading", { level: 3, name: /20\/09\/2026/ }),
+        page.getByRole("heading", { level: 3, name: /20 sep 2026/ }),
       ).toBeVisible();
       await expect(page.locator("app-agenda-view table")).toHaveCount(0);
       await expect(page.locator("app-agenda-view li button")).toHaveCount(4);

@@ -1,4 +1,5 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
+import { BreakpointObserver } from "@angular/cdk/layout";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,8 @@ import {
   output,
   signal,
 } from "@angular/core";
-import { rxResource } from "@angular/core/rxjs-interop";
+import { rxResource, toSignal } from "@angular/core/rxjs-interop";
+import { mediaDown } from "@ui/tailwind/breakpoints";
 import { MatButtonModule } from "@angular/material/button";
 import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatDatepickerModule } from "@angular/material/datepicker";
@@ -30,8 +32,9 @@ import { FiltersToggleComponent } from "../../../shared/mobile-filters/filters-t
 import { LeagueContextService } from "../../../core/league-context/league-context.service";
 import { RefereesApi } from "../../referees/referees.api";
 import { RefereesQuery } from "../../referees/referee.model";
-import { formatDate, parseDate } from "../../tournaments/tournament.model";
+import { formatDate } from "../../tournaments/tournament.model";
 import { Tournament } from "../../tournaments/tournament.model";
+import { billingDate, billingDayMonth } from "../../billing/billing-dates";
 import { AgendaApi } from "../agenda.api";
 import {
   AgendaMatch,
@@ -46,7 +49,7 @@ import {
   ProgramMatchDialogComponent,
   ProgramMatchDialogData,
 } from "../program-match-dialog/program-match-dialog.component";
-import { slotParts } from "../schedule.model";
+import { dayLabel, slotParts } from "../schedule.model";
 
 const DAY_MS = 86_400_000;
 
@@ -65,7 +68,6 @@ function mondayOf(date: Date): Date {
   templateUrl: "./agenda-view.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
     FiltersPanelComponent,
     FiltersToggleComponent,
     MatButtonModule,
@@ -90,7 +92,14 @@ export class AgendaViewComponent {
 
   protected readonly league = inject(LeagueContextService);
   protected readonly isMobile = injectIsMobile();
-  protected readonly parseDate = parseDate;
+
+  /** Up to `md` (below `lg`) the dates are short: "Vie 18 dic 2026" and "Lunes 14 dic" */
+  private readonly compactDates = toSignal(
+    inject(BreakpointObserver)
+      .observe(mediaDown("lg"))
+      .pipe(map((state) => state.matches)),
+    { requireSync: true },
+  );
   protected readonly minuteHeight = MINUTE_HEIGHT;
 
   /** Tournaments of the league, for the filter and to know which can still be edited */
@@ -277,13 +286,21 @@ export class AgendaViewComponent {
       })),
   );
 
-  /** "Domingo 15 de noviembre", or "Lunes 9 de noviembre - Domingo 15 de noviembre" for a week */
+  /**
+   * "Domingo 15 de noviembre", or "Lunes 9 de noviembre - Domingo 15 de noviembre" for a week;
+   * up to `md`, "Lunes 9 nov - Domingo 15 nov"
+   */
   readonly rangeLabel = computed(() => {
     const { from, to } = this.range();
+    const compact = this.compactDates();
     const text = (date: Date) =>
       `${this.transloco.translate(
         `matches.config.weekdays.${((date.getDay() + 6) % 7) + 1}`,
-      )} ${date.getDate()} de ${date.toLocaleDateString("es", { month: "long" })}`;
+      )} ${
+        compact
+          ? billingDayMonth(formatDate(date))
+          : `${date.getDate()} de ${date.toLocaleDateString("es", { month: "long" })}`
+      }`;
 
     return this.view() === "day" ? text(from) : `${text(from)} - ${text(to)}`;
   });
@@ -328,10 +345,24 @@ export class AgendaViewComponent {
     return `${hour % 12 || 12} ${hour < 12 ? "a.m." : "p.m."}`;
   }
 
-  weekdayName(date: string): string {
-    const iso = ((parseDate(date).getDay() + 6) % 7) + 1;
+  /**
+   * The header of a day: "Viernes 18 diciembre 2026", "Vie 18 dic 2026" up to `md`
+   * and "Viernes 18 dic 2026" on phones, where the list has room for the whole weekday
+   */
+  dayTitle(date: string): string {
+    const weekdayOf = (weekday: number) => this.weekdayOf(weekday);
 
-    return this.transloco.translate(`matches.config.weekdays.${iso}`);
+    if (this.isMobile()) {
+      return `${weekdayOf(slotParts(`${date}T00:00`).weekday)} ${billingDate(date)}`;
+    }
+
+    const style = this.compactDates() ? "short" : "long";
+
+    return `${dayLabel(date, weekdayOf, style)} ${date.slice(0, 4)}`;
+  }
+
+  private weekdayOf(weekday: number): string {
+    return this.transloco.translate(`matches.config.weekdays.${weekday}`);
   }
 
   /** Only a match not played, of a tournament that is still being scheduled, can be moved */
