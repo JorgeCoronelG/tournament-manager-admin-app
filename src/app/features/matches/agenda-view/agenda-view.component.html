@@ -179,8 +179,7 @@
   @for (day of mobileDays(); track day.date) {
     <section class="mb-4">
       <h3 class="m-0 mb-2 text-sm font-medium">
-        {{ weekdayName(day.date) }}
-        {{ parseDate(day.date) | date: "dd/MM/yyyy" }}
+        {{ dayTitle(day.date) }}
       </h3>
       <ul class="m-0 flex list-none flex-col gap-2 p-0">
         @for (match of day.matches; track match.id) {
@@ -351,8 +350,7 @@
   @for (day of days(); track day.date) {
     <section class="mb-4 rounded border">
       <h3 class="m-0 px-4 pt-3 text-sm font-medium">
-        {{ weekdayName(day.date) }}
-        {{ parseDate(day.date) | date: "dd/MM/yyyy" }}
+        {{ dayTitle(day.date) }}
       </h3>
       <table class="w-full table-fixed border-collapse text-left text-sm">
         <colgroup>

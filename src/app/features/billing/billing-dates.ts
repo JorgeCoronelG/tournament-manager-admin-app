@@ -29,11 +29,16 @@ const SHORT_MONTHS = "ene feb mar abr may jun jul ago sep oct nov dic".split(
   " ",
 );
 
+/** "2026-12-03" as "3 dic", without going through a time zone */
+export function billingDayMonth(date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+
+  return `${day} ${SHORT_MONTHS[month - 1]}`;
+}
+
 /** "2026-12-03" as "3 dic 2026", without going through a time zone */
 export function billingDate(date: string): string {
-  const [year, month, day] = date.split("-").map(Number);
-
-  return `${day} ${SHORT_MONTHS[month - 1]} ${year}`;
+  return `${billingDayMonth(date)} ${date.slice(0, 4)}`;
 }
 
 /** A timestamp as "7 dic 2026, 8:48 am", in the time of the browser */

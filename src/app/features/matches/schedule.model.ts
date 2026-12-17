@@ -1,5 +1,6 @@
 import { Match } from "./match.model";
 import { escapeHtml } from "../../shared/confirm-dialog/confirm-dialog.service";
+import { billingDayMonth } from "../billing/billing-dates";
 export type ScheduleMode = "balanced" | "random";
 export type ScheduleScope = "all" | "unscheduled";
 
@@ -122,20 +123,48 @@ export function slotParts(iso: string): {
   };
 }
 
-/** "Sáb 07/11 · 8:00 a.m. · Cancha 1"; `weekdayName` is the full name of the weekday */
+const LONG_MONTHS =
+  "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(
+    " ",
+  );
+
+/**
+ * How `slotLabel` writes the day: "Sáb 7 nov" by default (`short`), "Sáb 07/11"
+ * (`numeric`) or "Sábado 7 noviembre" (`long`)
+ */
+export type SlotDayStyle = "numeric" | "short" | "long";
+
+/** The day of a `Y-m-d…` date as `style` writes it: "Sáb 07/11", "Sáb 7 nov" or "Sábado 7 noviembre" */
+export function dayLabel(
+  date: string,
+  weekdayName: (weekday: number) => string,
+  style: SlotDayStyle = "short",
+): string {
+  const { weekday, date: numeric } = slotParts(`${date.slice(0, 10)}T00:00`);
+  const name = weekdayName(weekday);
+  const [, month, day] = date.slice(0, 10).split("-").map(Number);
+
+  return style === "long"
+    ? `${name} ${day} ${LONG_MONTHS[month - 1]}`
+    : style === "short"
+      ? `${name.slice(0, 3)} ${billingDayMonth(date.slice(0, 10))}`
+      : `${name.slice(0, 3)} ${numeric}`;
+}
+
+/** "Sáb 7 nov · 8:00 a.m. · Cancha 1"; `weekdayName` is the full name of the weekday */
 export function slotLabel(
   iso: string,
   field: string | null | undefined,
   weekdayName: (weekday: number) => string,
+  style: SlotDayStyle = "short",
 ): string {
-  const { weekday, date, time } = slotParts(iso);
+  const { time } = slotParts(iso);
+  const dayText = dayLabel(iso, weekdayName, style);
 
-  return [`${weekdayName(weekday).slice(0, 3)} ${date}`, time, field]
-    .filter(Boolean)
-    .join(" · ");
+  return [dayText, time, field].filter(Boolean).join(" · ");
 }
 
-/** "02/11 - 08/11" for the first and last day of the matches that have a date, just "02/11" when it is the same day; null when none has */
+/** "2 nov - 8 nov" for the first and last day of the matches that have a date, just "2 nov" when it is the same day; null when none has */
 export function datesRange(
   matches: ReadonlyArray<{ match_datetime: string | null }>,
 ): string | null {
@@ -148,7 +177,7 @@ export function datesRange(
     return null;
   }
 
-  const short = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+  const short = (date: string) => billingDayMonth(date.slice(0, 10));
 
   const [first, last] = [dates[0], dates[dates.length - 1]];
 

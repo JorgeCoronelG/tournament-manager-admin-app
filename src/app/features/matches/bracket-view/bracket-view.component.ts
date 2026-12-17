@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +27,6 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
 import { LogoImageComponent } from "../../../shared/logo-image/logo-image.component";
-import { parseDate } from "../../tournaments/tournament.model";
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import { Match } from "../match.model";
 import {
@@ -43,7 +42,7 @@ import {
   ProgramMatchDialogComponent,
   ProgramMatchDialogData,
 } from "../program-match-dialog/program-match-dialog.component";
-import { slotLabel } from "../schedule.model";
+import { dayLabel, slotLabel } from "../schedule.model";
 import {
   buildPlayoffResultsData,
   buildPlayoffScheduleData,
@@ -77,7 +76,6 @@ import { SpinnerComponent } from "../../../shared/spinner/spinner.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SpinnerComponent,
-    DatePipe,
     FormField,
     NgTemplateOutlet,
     LogoImageComponent,
@@ -101,7 +99,6 @@ export class BracketViewComponent {
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly parseDate = parseDate;
   protected readonly isMobile = injectIsMobile();
   protected readonly downloadOptions = downloadOptions;
 
@@ -321,12 +318,23 @@ export class BracketViewComponent {
     }
   }
 
-  /** "Sáb 07/11 · 8:00 p.m. · Cancha 1" of a match that has an hour */
+  /** "Sáb 19 dic · 8:00 p.m. · Cancha 1" of a match that has an hour (short: the bracket has little room) */
   slotText(match: BracketMatch): string {
-    return slotLabel(match.match_datetime ?? "", match.field?.name, (weekday) =>
-      this.transloco.translate(`matches.config.weekdays.${weekday}`),
+    return slotLabel(
+      match.match_datetime ?? "",
+      match.field?.name,
+      this.weekdayName,
+      "short",
     );
   }
+
+  /** "Sáb 19 dic" of a match that only has its day */
+  dayText(date: string): string {
+    return dayLabel(date, this.weekdayName, "short");
+  }
+
+  private readonly weekdayName = (weekday: number) =>
+    this.transloco.translate(`matches.config.weekdays.${weekday}`);
 
   /** The last round of a liguilla: its matches are the finals */
   isFinal(playoff: BracketPlayoff, round: BracketRound): boolean {
@@ -372,8 +380,11 @@ export class BracketViewComponent {
 
   previousSlot(match: BracketMatch): string {
     return this.transloco.translate("matches.rescheduledHint", {
-      slot: slotLabel(match.original_match_datetime ?? "", null, (weekday) =>
-        this.transloco.translate(`matches.config.weekdays.${weekday}`),
+      slot: slotLabel(
+        match.original_match_datetime ?? "",
+        null,
+        this.weekdayName,
+        "short",
       ),
     });
   }

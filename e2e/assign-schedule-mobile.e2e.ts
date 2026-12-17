@@ -434,7 +434,7 @@ for (const viewport of viewports) {
         .filter({ hasText: "Ronda" })
         .or(dialog.locator("li").filter({ hasText: "Sin horario" }));
       await expect(dialog.getByText("Semifinal (ida)").first()).toBeVisible();
-      await expect(dialog.getByText("20/12/2026")).toBeVisible();
+      await expect(dialog.getByText("20 dic 2026")).toBeVisible();
       const container = (await dialog.boundingBox())!;
       expect(Math.round(container.width)).toBe(viewport.width);
       await expect(cards.first()).toBeVisible();

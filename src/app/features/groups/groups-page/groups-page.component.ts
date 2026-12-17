@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,7 +32,6 @@ import {
 import { LeagueRequiredComponent } from "../../../shared/league-required/league-required.component";
 import { LogoImageComponent } from "../../../shared/logo-image/logo-image.component";
 import { TournamentStatusChipComponent } from "../../tournaments/tournament-status-chip/tournament-status-chip.component";
-import { parseDate } from "../../tournaments/tournament.model";
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import { Group, GroupTeam, RegularGroup } from "../group.model";
 import {
@@ -49,6 +48,7 @@ import { resourceValue } from "../../../core/http/resource-value";
 import { billingGate } from "../../../shared/billing-access/billing-access";
 import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
 import { TournamentBillingNoticeComponent } from "../../../shared/billing-access/tournament-billing-notice.component";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 /** How many characters of a group name show on its card */
 const GROUP_NAME_SHOWN = 25;
@@ -65,7 +65,7 @@ const GROUP_NAME_SHOWN = 25;
     AppPageLayoutComponent,
     AppPageLayoutContentDirective,
     AppSecondaryToolbarComponent,
-    DatePipe,
+    ShortDatePipe,
     FormField,
     LeagueRequiredComponent,
     LogoImageComponent,
@@ -92,7 +92,6 @@ export class GroupsPageComponent {
 
   protected readonly leagueContext = inject(LeagueContextService);
   readonly isMobile = injectIsMobile();
-  protected readonly parseDate = parseDate;
 
   protected readonly tournamentsResource =
     inject(TournamentsApi).activeOptions();

@@ -114,7 +114,7 @@ describe("buildImageData", () => {
     expect(build(group(), 1).groupName).toBeNull();
     expect(build(group(), 2).groupName).toBe("Grupo A");
     expect(build().matchday).toBe(7);
-    expect(build().updated).toBe("17/11/2026");
+    expect(build().updated).toBe("17 nov 2026");
   });
 
   it("marks the image of a finished tournament as the final table", () => {

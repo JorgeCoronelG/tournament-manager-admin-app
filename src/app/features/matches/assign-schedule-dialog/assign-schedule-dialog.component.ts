@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,7 +22,8 @@ import { TranslocoPipe, TranslocoService } from "@jsverse/transloco";
 import { injectIsMobile } from "../../../shared/responsive/is-mobile";
 import { ScrollFadeComponent } from "../../../shared/scroll-fade/scroll-fade.component";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
-import { parseDate } from "../../tournaments/tournament.model";
+import { formatDate, parseDate } from "../../tournaments/tournament.model";
+import { billingDayMonth } from "../../billing/billing-dates";
 import { ScheduleApi } from "../schedule.api";
 import {
   deficitLines,
@@ -34,29 +35,35 @@ import {
   ScheduleScope,
   slotLabel,
 } from "../schedule.model";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 /** A matchday (or a playoff round) of the preview with its proposed matches */
 interface ProposalGroup {
   key: string;
   number: number;
   title: string;
-  /** "02 nov – 08 nov de 2026" */
+  /** "2 nov – 8 nov", or "28 dic 2026 – 3 ene 2027" across years */
   range: string | null;
   total: number;
   scheduled: number;
   matches: ScheduleProposal[];
 }
 
-const dayMonth = (date: Date) =>
-  date.toLocaleDateString("es", { day: "2-digit", month: "short" });
+/** "14 dic", the short date of Facturación */
+const dayMonth = (date: Date) => billingDayMonth(formatDate(date));
 
-/** "02 nov – 08 nov de 2026", or one day when both ends are the same */
+/**
+ * "14 dic – 20 dic" within one year, "28 dic 2026 – 3 ene 2027" when it crosses into
+ * the next one; one day when both ends are the same
+ */
 function rangeLabel(start: Date, end: Date): string {
-  const year = end.getFullYear();
+  if (start.getTime() === end.getTime()) {
+    return dayMonth(end);
+  }
 
-  return start.getTime() === end.getTime()
-    ? `${dayMonth(end)} de ${year}`
-    : `${dayMonth(start)} – ${dayMonth(end)} de ${year}`;
+  return start.getFullYear() === end.getFullYear()
+    ? `${dayMonth(start)} – ${dayMonth(end)}`
+    : `${dayMonth(start)} ${start.getFullYear()} – ${dayMonth(end)} ${end.getFullYear()}`;
 }
 
 export interface AssignScheduleDialogData {
@@ -75,7 +82,7 @@ export interface AssignScheduleDialogData {
   templateUrl: "./assign-schedule-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    ShortDatePipe,
     MatButtonModule,
     MatCheckboxModule,
     MatDialogModule,
@@ -110,8 +117,6 @@ export class AssignScheduleDialogComponent {
   readonly preview = signal<SchedulePreview | undefined>(undefined);
   readonly working = signal(false);
   readonly error = signal<string | null>(null);
-
-  readonly parseDate = parseDate;
 
   /** The tournament has several groups: each match says which one it belongs to */
   readonly hasSeveralGroups = computed(
@@ -227,14 +232,10 @@ export class AssignScheduleDialogComponent {
   /** Matches left without a time because their slot was taken while assigning; null while not assigned */
   protected readonly taken = signal<number | null>(null);
 
-  /** "Sáb, 07 nov · 9:00 a. m." */
+  /** "Sábado 7 nov · 9:00 a. m." */
   when(iso: string): string {
     const date = new Date(iso);
-    const day = date.toLocaleDateString("es", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-    });
+    const day = `${date.toLocaleDateString("es", { weekday: "long" })} ${dayMonth(date)}`;
     const time = date.toLocaleTimeString("es", {
       hour: "numeric",
       minute: "2-digit",

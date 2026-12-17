@@ -1,4 +1,5 @@
 import { formatDate } from "@angular/common";
+import { billingDate } from "../../billing/billing-dates";
 import { StandingGroup, StandingPlayoff } from "../match.model";
 import { colorByPriority } from "../standings-view/playoff-palette";
 
@@ -33,7 +34,7 @@ export interface StandingsImageData {
   groupName: string | null;
   /** The matchday reached: the most played by any team (0 before the first one) */
   matchday: number;
-  /** dd/MM/yyyy */
+  /** "17 nov 2026", the short date of Facturación */
   updated: string;
   legend: ImageLegendItem[];
   rows: ImageRow[];
@@ -89,7 +90,7 @@ export function buildImageData(input: {
     tournamentName: input.tournamentName,
     groupName: input.groupsCount > 1 ? input.group.group_name : null,
     matchday: Math.max(0, ...input.group.rows.map((row) => row.played)),
-    updated: formatDate(input.now, "dd/MM/yyyy", "en-US"),
+    updated: billingDate(formatDate(input.now, "yyyy-MM-dd", "en-US")),
     legend: colors.map(({ playoff, color }) => ({
       label: input.legendLabel(playoff),
       bar: color.barLight,

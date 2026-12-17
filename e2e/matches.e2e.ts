@@ -409,7 +409,7 @@ test.describe("matches", () => {
       dialog.getByText("Falta 1 espacio en la jornada 1."),
     ).toBeVisible();
     await dialog.getByRole("button", { name: /Jornada 1/ }).click();
-    await expect(dialog.getByText(/Sáb, 07 nov · 8:00/)).toBeVisible();
+    await expect(dialog.getByText(/Sábado 7 nov · 8:00/)).toBeVisible();
 
     await dialog.getByText("Aleatorio").click();
     await expect(confirm).toBeDisabled();

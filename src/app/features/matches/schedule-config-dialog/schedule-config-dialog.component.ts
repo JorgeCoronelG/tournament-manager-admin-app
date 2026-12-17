@@ -7,7 +7,6 @@ import {
   signal,
   untracked,
 } from "@angular/core";
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDatepickerModule } from "@angular/material/datepicker";
@@ -45,6 +44,7 @@ import { FormSubmitService } from "../../../shared/form-submit/form-submit.servi
 import { FieldsApi } from "../../fields/fields.api";
 import { FieldsQuery } from "../../fields/field.model";
 import { formatDate, parseDate } from "../../tournaments/tournament.model";
+import { billingDayMonth } from "../../billing/billing-dates";
 import { ScheduleConfigApi } from "../schedule-config.api";
 import { hasInvalidTime } from "../../../shared/time-error";
 import {
@@ -78,6 +78,7 @@ import {
   validWindow,
   WEEKDAYS,
 } from "../schedule-config.model";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 export interface ScheduleConfigDialogData {
   tournamentId: number;
@@ -116,7 +117,7 @@ type CapacityRow =
   templateUrl: "./schedule-config-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    ShortDatePipe,
     FormField,
     MatButtonModule,
     MatDatepickerModule,
@@ -578,6 +579,45 @@ export class ScheduleConfigDialogComponent {
   }
 
   /** The configured play days that fall in a matchday's week, in order */
+  /** "19 dic", with the year only when it is not the current one: "2 ene 2027" */
+  playDate(date: Date): string {
+    const day = billingDayMonth(formatDate(date));
+
+    return date.getFullYear() === new Date().getFullYear()
+      ? day
+      : `${day} ${date.getFullYear()}`;
+  }
+
+  /**
+   * The play days between two dates, with 3 or more days in a row as a range:
+   * "18 dic - 20 dic, 22 dic"; empty when no day of the week is played
+   */
+  playDaysText(start: string, end: string): string {
+    const runs: Date[][] = [];
+
+    for (const date of this.playDates(start, end)) {
+      const run = runs[runs.length - 1];
+      const previous = run?.[run.length - 1];
+      const next = previous && new Date(previous);
+
+      next?.setDate(next.getDate() + 1);
+
+      if (next && next.getTime() === date.getTime()) {
+        run.push(date);
+      } else {
+        runs.push([date]);
+      }
+    }
+
+    return runs
+      .flatMap((run) =>
+        run.length >= 3
+          ? [`${this.playDate(run[0])} - ${this.playDate(run[run.length - 1])}`]
+          : run.map((date) => this.playDate(date)),
+      )
+      .join(", ");
+  }
+
   playDates(start: string, end: string): Date[] {
     const weekdays = this.model().days.map((day) => day.weekday);
     const last = parseDate(end);
@@ -613,8 +653,6 @@ export class ScheduleConfigDialogComponent {
 
     return `${round.liguilla ? `${round.liguilla} · ` : ""}${round.round_name}${leg}`;
   }
-
-  readonly parseDate = parseDate;
 
   /** Name of a field: from the league's active ones, else from the saved config (it may be inactive now) */
   fieldName(id: number): string {

@@ -246,7 +246,7 @@ for (const viewport of viewports) {
       const { dialog } = await openRegular(page);
       await expect(
         dialog.getByText(
-          "No puede ser anterior a la fecha de inicio del torneo (02/10/2026).",
+          "No puede ser anterior a la fecha de inicio del torneo (2 oct 2026).",
         ),
       ).toBeVisible();
 

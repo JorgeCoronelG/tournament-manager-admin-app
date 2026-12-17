@@ -24,12 +24,21 @@ describe("schedule.model", () => {
     expect(slotParts("2026-11-08T00:15:00").time).toBe("12:15 a.m.");
   });
 
+  it("writes the day short or long when asked", () => {
+    expect(slotLabel("2026-12-19T08:00:00", null, names, "short")).toBe(
+      "Sáb 19 dic · 8:00 a.m.",
+    );
+    expect(slotLabel("2026-12-19T08:00:00", "Cancha 1", names, "long")).toBe(
+      "Sábado 19 diciembre · 8:00 a.m. · Cancha 1",
+    );
+  });
+
   it("labels the slot with its field", () => {
     expect(slotLabel("2026-11-07T08:00:00", "Cancha 1", names)).toBe(
-      "Sáb 07/11 · 8:00 a.m. · Cancha 1",
+      "Sáb 7 nov · 8:00 a.m. · Cancha 1",
     );
     expect(slotLabel("2026-11-07T15:00:00", null, names)).toBe(
-      "Sáb 07/11 · 3:00 p.m.",
+      "Sáb 7 nov · 3:00 p.m.",
     );
   });
 
@@ -40,7 +49,7 @@ describe("schedule.model", () => {
         { match_datetime: null },
         { match_datetime: "2026-11-02T09:00:00" },
       ]),
-    ).toBe("02/11 - 08/11");
+    ).toBe("2 nov - 8 nov");
     expect(datesRange([{ match_datetime: null }])).toBeNull();
   });
 
@@ -50,7 +59,7 @@ describe("schedule.model", () => {
         { match_datetime: "2026-01-14T17:00:00" },
         { match_datetime: "2026-01-14T19:00:00" },
       ]),
-    ).toBe("14/01");
+    ).toBe("14 ene");
   });
 });
 
