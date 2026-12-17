@@ -40,11 +40,7 @@
             "matches.config.playoffMinStart" | transloco
           }}</mat-label>
           <input
-            [value]="
-              playoffMinStart()
-                ? (parseDate(playoffMinStart()!) | date: 'dd/MM/yyyy')
-                : '—'
-            "
+            [value]="playoffMinStart() ? (playoffMinStart()! | shortDate) : '—'"
             matInput
             readonly
           />
@@ -83,7 +79,7 @@
           } @else {
             <mat-hint>{{
               "matches.config.startDateMin"
-                | transloco: { date: (minStartDate | date: "dd/MM/yyyy") }
+                | transloco: { date: (minStartDate | shortDate) }
             }}</mat-hint>
           }
         </mat-form-field>
@@ -860,13 +856,12 @@
                   </p>
                   <p class="m-0 text-xs text-secondary">
                     @if (row.start_date && row.end_date) {
-                      @for (
-                        date of playDates(row.start_date, row.end_date);
-                        track date.getTime();
-                        let last = $last
+                      @if (
+                        playDaysText(row.start_date, row.end_date);
+                        as text
                       ) {
-                        {{ date | date: "dd/MM/yyyy" }}{{ last ? "" : "," }}
-                      } @empty {
+                        {{ text }}
+                      } @else {
                         —
                       }
                     } @else {
@@ -946,13 +941,9 @@
                 </th>
                 <td *matCellDef="let day" class="whitespace-nowrap" mat-cell>
                   @if (day.start_date && day.end_date) {
-                    @for (
-                      date of playDates(day.start_date, day.end_date);
-                      track date.getTime();
-                      let last = $last
-                    ) {
-                      {{ date | date: "dd/MM/yyyy" }}{{ last ? "" : "," }}
-                    } @empty {
+                    @if (playDaysText(day.start_date, day.end_date); as text) {
+                      {{ text }}
+                    } @else {
                       —
                     }
                   } @else {
@@ -1091,7 +1082,7 @@
                       {{ playoffRoundName(round) }}
                     </p>
                     <p class="m-0 text-xs text-secondary">
-                      {{ parseDate(round.date) | date: "dd/MM/yyyy" }}
+                      {{ round.date | shortDate }}
                     </p>
                     <dl
                       class="m-0 mt-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm"
@@ -1154,7 +1145,7 @@
                         {{ playoffRoundName(round) }}
                       </td>
                       <td class="py-2 pr-3 whitespace-nowrap">
-                        {{ parseDate(round.date) | date: "dd/MM/yyyy" }}
+                        {{ round.date | shortDate }}
                       </td>
                       <td class="py-2 pr-3">{{ round.matches_required }}</td>
                       <td class="py-2 pr-3">{{ round.slots_available }}</td>

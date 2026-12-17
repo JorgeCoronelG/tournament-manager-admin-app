@@ -1,4 +1,5 @@
 import { PageQuery } from "../../core/http/paginated-resource";
+import { billingDate } from "../billing/billing-dates";
 import { RosterPerson, RosterStatus } from "../rosters/roster.model";
 
 export type PlayerGender = "male" | "female";
@@ -79,15 +80,7 @@ export function fullName(player: Pick<Player, "first_name" | "last_name">) {
   return `${player.first_name} ${player.last_name}`.trim();
 }
 
-const BIRTH_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
-
-/** `Y-m-d` as dd/mm/yyyy (es-MX), read as a local date so it does not shift a day */
+/** `Y-m-d` as "15 may 2000", the same short date as Facturación (no time zone, so it does not shift a day) */
 export function formatBirthDate(value: string): string {
-  const [year, month, day] = value.split("-").map(Number);
-
-  return BIRTH_DATE_FORMAT.format(new Date(year, month - 1, day));
+  return billingDate(value);
 }

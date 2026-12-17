@@ -530,7 +530,7 @@
             "matches.close.datesHintAfter"
               | transloco
                 : {
-                    date: parseDate(data.lastRegularDate) | date: "dd/MM/yyyy",
+                    date: data.lastRegularDate | shortDate,
                   }
           }}
         } @else {

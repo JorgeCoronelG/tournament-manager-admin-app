@@ -123,7 +123,7 @@ describe("buildPlayoffScheduleData", () => {
 
     expect(data.title).toBe("Semifinal");
     expect(data.subtitle).toBe("Liguilla");
-    expect(data.dates).toBe("28/11/2026");
+    expect(data.dates).toBe("28 nov 2026");
     expect(data.entries).toHaveLength(1);
     expect(data.entries[0].home).toMatchObject({ name: "Halcones", seed: 1 });
     expect(data.entries[0].away).toMatchObject({ name: "Tigres", seed: 4 });
@@ -132,7 +132,7 @@ describe("buildPlayoffScheduleData", () => {
         leg: null,
         tag: null,
         referee: "Luis Pérez",
-        day: "Sáb 28/11/2026",
+        day: "Sáb 28 nov 2026",
         time: "8:00 a.m.",
         field: "Cancha 1",
       },
@@ -168,7 +168,7 @@ describe("buildPlayoffScheduleData", () => {
     expect(first.entries[0].home.name).toBe("Halcones");
     expect(second.subtitle).toBe("Liguilla · Vuelta");
     expect(second.entries[0].home.name).toBe("Tigres");
-    expect(second.entries[0].lines[0].day).toBe("Sáb 29/11/2026");
+    expect(second.entries[0].lines[0].day).toBe("Sáb 29 nov 2026");
   });
 
   it("shows both legs as a block of two lines with the range of dates", () => {
@@ -184,7 +184,7 @@ describe("buildPlayoffScheduleData", () => {
     const data = build(r, "both");
 
     expect(data.subtitle).toBe("Liguilla · Ida y vuelta");
-    expect(data.dates).toBe("28/11/2026 – 29/11/2026");
+    expect(data.dates).toBe("28 nov 2026 – 29 nov 2026");
     expect(data.entries).toHaveLength(1);
     expect(data.entries[0].lines.map((line) => line.leg)).toEqual([
       "Ida",

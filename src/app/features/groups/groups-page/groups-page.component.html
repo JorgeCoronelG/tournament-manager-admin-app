@@ -393,11 +393,7 @@
                     @for (line of matchLines(playoff); track $index) {
                       <p class="m-0 text-sm text-secondary">
                         {{ line.label }}{{ line.date ? ": " : ""
-                        }}{{
-                          line.date
-                            ? (parseDate(line.date) | date: "dd/MM/yyyy")
-                            : ""
-                        }}
+                        }}{{ line.date ? (line.date | shortDate) : "" }}
                       </p>
                     }
                   } @else {

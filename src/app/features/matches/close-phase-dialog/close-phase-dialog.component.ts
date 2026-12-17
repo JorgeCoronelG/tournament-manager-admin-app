@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -54,6 +54,7 @@ import {
 } from "../playoff.model";
 import { PlayoffsApi } from "../playoffs.api";
 import { resourceValue } from "../../../core/http/resource-value";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 export interface ClosePhaseDialogData {
   tournamentId: number;
@@ -91,7 +92,7 @@ interface PlayoffRow {
   templateUrl: "./close-phase-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
+    ShortDatePipe,
     FormField,
     MatButtonModule,
     MatDatepickerModule,
@@ -120,7 +121,6 @@ export class ClosePhaseDialogComponent {
   private readonly formSubmit = inject(FormSubmitService);
   private readonly transloco = inject(TranslocoService);
 
-  protected readonly parseDate = parseDate;
   protected readonly isMobile = injectIsMobile();
 
   readonly data = inject<ClosePhaseDialogData>(MAT_DIALOG_DATA);

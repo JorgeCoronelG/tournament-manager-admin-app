@@ -194,7 +194,7 @@ describe("ScheduleConfigDialogComponent", () => {
         new Date(2026, 11, 1),
       );
       expect(host.querySelector("mat-hint")?.textContent?.trim()).toBe(
-        "No puede ser anterior a la fecha de inicio del torneo (15/11/2026).",
+        "No puede ser anterior a la fecha de inicio del torneo (15 nov 2026).",
       );
     });
 

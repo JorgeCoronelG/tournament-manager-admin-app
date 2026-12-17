@@ -49,23 +49,17 @@ import {
   TOURNAMENT_GENDERS,
   TOURNAMENT_STATUSES,
   isPastDate,
-  parseDate,
   Tournament,
   TournamentsFilters,
 } from "../tournament.model";
 import { LeagueLimitsApi } from "../../leagues/league-limits.api";
 import { TournamentsApi } from "../tournaments.api";
+import { billingDate } from "../../billing/billing-dates";
 import {
   billingRestricted,
   reloadOnBillingOverdue,
 } from "../../../shared/billing-access/billing-access";
 import { BillingAccessChipComponent } from "../../../shared/billing-access/billing-access-chip.component";
-
-const START_DATE_FORMAT = new Intl.DateTimeFormat("es-MX", {
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-});
 
 @Component({
   selector: "app-tournaments-list",
@@ -253,9 +247,9 @@ export class TournamentsListComponent {
     this.transloco.translate("nav.tournaments"),
   ]);
 
-  /** `Y-m-d` as dd/mm/yyyy (es-MX) */
+  /** `Y-m-d` as "1 mar 2026", the same short date as Facturación */
   startDate(tournament: Tournament): string {
-    return START_DATE_FORMAT.format(parseDate(tournament.start_date));
+    return billingDate(tournament.start_date);
   }
 
   /** "18 – 35", "Desde 25", "Hasta 40" or "Sin límite" */

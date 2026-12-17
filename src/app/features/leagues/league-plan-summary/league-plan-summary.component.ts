@@ -1,8 +1,9 @@
-import { CurrencyPipe, DatePipe } from "@angular/common";
+import { CurrencyPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { TranslocoPipe } from "@jsverse/transloco";
 import { DiscountChipComponent } from "../../discounts/discount-chip/discount-chip.component";
 import { LeaguePlan } from "../league-plan.model";
+import { ShortDatePipe } from "../../../shared/dates/short-date.pipe";
 
 /**
  * The head of a league plan card: name, team cap, discount, monthly price and
@@ -11,7 +12,7 @@ import { LeaguePlan } from "../league-plan.model";
 @Component({
   selector: "app-league-plan-summary",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CurrencyPipe, DatePipe, DiscountChipComponent, TranslocoPipe],
+  imports: [CurrencyPipe, ShortDatePipe, DiscountChipComponent, TranslocoPipe],
   host: { class: "flex flex-wrap items-start justify-between gap-x-4 gap-y-1" },
   template: `
     @let plan = leaguePlan();
@@ -59,8 +60,7 @@ import { LeaguePlan } from "../league-plan.model";
             "leaguePlans.agreedOn"
               | transloco
                 : {
-                    date:
-                      (plan.pactado_at ?? plan.created_at | date: "dd/MM/yyyy"),
+                    date: (plan.pactado_at ?? plan.created_at | shortDate),
                   }
           }}
         </span>

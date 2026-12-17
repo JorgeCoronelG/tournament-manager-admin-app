@@ -9,6 +9,8 @@ import {
   untracked,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { mediaDown } from "@ui/tailwind/breakpoints";
 import { MatButtonModule } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatExpansionModule } from "@angular/material/expansion";
@@ -155,6 +157,14 @@ export class MatchesPageComponent {
 
   protected readonly leagueContext = inject(LeagueContextService);
   readonly isMobile = injectIsMobile();
+
+  /** Up to `md` (below `lg`), the match's day is short: "Sáb 19 dic"; above it, "Sábado 19 diciembre" */
+  private readonly compactDates = toSignal(
+    inject(BreakpointObserver)
+      .observe(mediaDown("lg"))
+      .pipe(map((state) => state.matches)),
+    { requireSync: true },
+  );
 
   protected readonly tournamentsResource = inject(TournamentsApi).options([
     "in_progress",
@@ -644,30 +654,46 @@ export class MatchesPageComponent {
     ];
   }
 
-  /** "Sáb 07/11 · 8:00 a.m. · Cancha 1" */
+  /** "Sáb 19 dic · 8:00 a.m. · Cancha 1" (the phone list is always short) */
   slotText(match: Match): string {
-    return slotLabel(match.match_datetime ?? "", match.field?.name, (weekday) =>
-      this.transloco.translate(`matches.config.weekdays.${weekday}`),
+    return slotLabel(
+      match.match_datetime ?? "",
+      match.field?.name,
+      (weekday) =>
+        this.transloco.translate(`matches.config.weekdays.${weekday}`),
+      "short",
     );
   }
 
-  /** "Mié 06/01 · 6:00 p.m." (the date alone, the field goes on its own line) */
+  /** "Sábado 19 diciembre · 6:00 p.m." or "Sáb 19 dic · 6:00 p.m." up to `md` (the field goes on its own line) */
   slotDate(match: Match): string {
-    return slotLabel(match.match_datetime ?? "", null, (weekday) =>
-      this.transloco.translate(`matches.config.weekdays.${weekday}`),
+    return slotLabel(
+      match.match_datetime ?? "",
+      null,
+      (weekday) =>
+        this.transloco.translate(`matches.config.weekdays.${weekday}`),
+      this.dayStyle(),
     );
   }
 
-  /** "Antes: Sáb 07/11 · 8:00 a.m." for a match that was moved by hand */
+  /** "Antes: Sáb 19 dic · 8:00 a.m." for a match that was moved by hand */
   previousSlot(match: Match): string {
     return this.transloco.translate("matches.rescheduledHint", {
-      slot: slotLabel(match.original_match_datetime ?? "", null, (weekday) =>
-        this.transloco.translate(`matches.config.weekdays.${weekday}`),
+      slot: slotLabel(
+        match.original_match_datetime ?? "",
+        null,
+        (weekday) =>
+          this.transloco.translate(`matches.config.weekdays.${weekday}`),
+        this.dayStyle(),
       ),
     });
   }
 
-  /** "02/11 - 08/11" when the matchday has dated matches */
+  private dayStyle(): "short" | "long" {
+    return this.compactDates() ? "short" : "long";
+  }
+
+  /** "2 nov - 8 nov" when the matchday has dated matches */
   rangeOf(matches: Match[]): string | null {
     return datesRange(matches);
   }

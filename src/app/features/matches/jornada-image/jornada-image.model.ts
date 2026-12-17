@@ -1,6 +1,7 @@
 import { Match, Matchday } from "../match.model";
 import { slotParts } from "../schedule.model";
 import { slug } from "../standings-export/standings-image.model";
+import { billingDate } from "../../billing/billing-dates";
 
 /** A tag next to the score: a match that was moved or called off */
 export type JornadaMatchTag = "rescheduled" | "cancelled";
@@ -16,7 +17,7 @@ export interface JornadaImageMatch {
   away: JornadaImageTeam;
   tag: JornadaMatchTag | null;
   referee: string | null;
-  /** "Sáb 28/11/2026" */
+  /** "Sáb 28 nov 2026" */
   day: string | null;
   /** "8:00 a.m." */
   time: string | null;
@@ -31,18 +32,15 @@ export interface JornadaImageData {
   title: string;
   /** "Fase regular" */
   phase: string;
-  /** "28/11/2026 – 29/11/2026", one date for a single day; null when no match has a date */
+  /** "28 nov 2026 – 29 nov 2026", one date for a single day; null when no match has a date */
   dates: string | null;
   matches: JornadaImageMatch[];
 }
 
-export const fullDate = (iso: string): string => {
-  const [year, month, day] = iso.slice(0, 10).split("-");
+/** "28 nov 2026", the same short date as Facturación; the day is read as written */
+export const fullDate = (iso: string): string => billingDate(iso.slice(0, 10));
 
-  return `${day}/${month}/${year}`;
-};
-
-/** First and last day of the matches that have a date, as dd/MM/yyyy */
+/** First and last day of the matches that have a date, as "28 nov 2026" */
 export function fullDatesRange(
   matches: ReadonlyArray<{ match_datetime: string | null }>,
 ): string | null {

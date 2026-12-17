@@ -380,9 +380,7 @@
                     @if (match.match_datetime) {
                       {{ slotText(match) }}
                     } @else {
-                      {{
-                        parseDate(match.scheduled_date!) | date: "dd/MM/yyyy"
-                      }}
+                      {{ dayText(match.scheduled_date!) }}
                     }
                   </span>
                 }
@@ -448,10 +446,7 @@
                             @if (match.match_datetime) {
                               {{ slotText(match) }}
                             } @else {
-                              {{
-                                parseDate(match.scheduled_date!)
-                                  | date: "dd/MM/yyyy"
-                              }}
+                              {{ dayText(match.scheduled_date!) }}
                             }
                           </span>
                         }
@@ -522,7 +517,7 @@
                     @if (match.match_datetime) {
                       {{ slotText(match) }}
                     } @else if (match.scheduled_date) {
-                      {{ parseDate(match.scheduled_date) | date: "dd/MM/yyyy" }}
+                      {{ dayText(match.scheduled_date) }}
                     }
                   </span>
                 </div>
@@ -650,7 +645,7 @@
                       }
                       {{ slotText(match) }}
                     } @else if (match.scheduled_date) {
-                      {{ parseDate(match.scheduled_date) | date: "dd/MM/yyyy" }}
+                      {{ dayText(match.scheduled_date) }}
                     }
                   </span>
                 </div>
