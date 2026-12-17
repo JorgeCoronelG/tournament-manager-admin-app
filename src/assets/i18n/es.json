@@ -1026,7 +1026,7 @@
     },
     "rejoin": {
       "title": "¿Autorizar reingreso?",
-      "message": "Se permitirá que <b>{{player}}</b> sea solicitada por otro equipo de este torneo.\n\nLa autorización no inscribe automáticamente al jugador en otro equipo.",
+      "message": "Se permitirá que <b>{{player}}</b> sea solicitado por cualquier equipo de este torneo, incluido el actual.\n\nLa autorización no lo inscribe automáticamente: el delegado debe enviarle una solicitud y el jugador aceptarla.",
       "confirm": "Autorizar"
     }
   },
