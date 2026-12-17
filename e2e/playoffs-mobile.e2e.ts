@@ -307,7 +307,7 @@ for (const viewport of viewports) {
         .click();
       const items = page.getByRole("menuitem");
       await expect(items).toHaveCount(1);
-      await expect(items.first()).toHaveAttribute("aria-disabled", "true");
+      await expect(items.first()).toBeDisabled();
       await expect(items.first()).toContainText(
         "la siguiente ronda ya tiene resultados",
       );
@@ -333,8 +333,8 @@ for (const viewport of viewports) {
       await expect(items).toHaveCount(6);
       await expect(items.nth(0)).toContainText("Ida");
       await expect(items.nth(2)).toContainText("Ida y vuelta");
-      await expect(items.nth(3)).toHaveAttribute("aria-disabled", "false");
-      await expect(items.nth(4)).toHaveAttribute("aria-disabled", "true");
+      await expect(items.nth(3)).toBeEnabled();
+      await expect(items.nth(4)).toBeDisabled();
       await expect(items.nth(4)).toContainText("Aún no hay resultados");
       await expect(
         page.locator("[aria-haspopup='menu'][role=menuitem]"),
