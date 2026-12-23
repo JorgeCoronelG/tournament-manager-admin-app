@@ -180,6 +180,7 @@ test.describe("groups", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Se reemplazará la distribución actual");
     await dialog.getByRole("button", { name: "Cancelar" }).click();
+    await expect(dialog).toHaveCount(0);
     expect(api.writes).toEqual([]);
 
     await page.getByRole("button", { name: "Reparto aleatorio" }).click();
@@ -458,6 +459,7 @@ test.describe("groups", () => {
       dialog.getByRole("textbox", { name: "Final", exact: true }),
     ).toHaveValue(/14\/10\/2026/);
     await dialog.getByRole("button", { name: "Cancelar" }).click();
+    await expect(dialog).toHaveCount(0);
 
     await page.getByRole("button", { name: "Editar Plata" }).click();
     await dialog.getByLabel("Días entre rondas", { exact: true }).fill("3");
