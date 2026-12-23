@@ -11,7 +11,7 @@ import {
 export interface ConfirmOptions {
   /**
    * Translation key prefix: `<key>.title`, `<key>.message` and `<key>.confirm`
-   * (e.g. `users.delete`) are the dialog's title, text and confirm button
+   * (e.g. `leagues.delete`) are the dialog's title, text and confirm button
    */
   key: string;
   /** Values for the message, e.g. `{ name: "Ana Pérez" }` */

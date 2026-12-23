@@ -33,7 +33,6 @@ const user = (id: number, status: User["status"] = "active"): User => ({
 
 describe("UsersListComponent", () => {
   const setStatus = vi.fn();
-  const remove = vi.fn();
   const resendInvitation = vi.fn();
   const reload = vi.fn();
   const notifySuccess = vi.fn();
@@ -66,7 +65,6 @@ describe("UsersListComponent", () => {
           provide: UsersApi,
           useValue: {
             setStatus,
-            remove,
             resendInvitation,
             roles: () => ({
               hasValue: () => true,
@@ -102,7 +100,6 @@ describe("UsersListComponent", () => {
   beforeEach(() => {
     for (const fn of [
       setStatus,
-      remove,
       resendInvitation,
       reload,
       notifySuccess,
@@ -114,7 +111,6 @@ describe("UsersListComponent", () => {
       fn.mockReset();
     }
     setStatus.mockReturnValue(of({}));
-    remove.mockReturnValue(of(undefined));
     resendInvitation.mockReturnValue(of({}));
     rows = signal<User[] | undefined>([user(1), user(2, "pending")]);
     loading = signal(false);
@@ -249,21 +245,18 @@ describe("UsersListComponent", () => {
     expect(notifySuccess).toHaveBeenCalledWith("users.invitationSent");
   });
 
-  it("deletes only after the user confirms", () => {
+  it("reloads only when the account was deleted", () => {
     const { componentInstance: list } = setup();
 
-    confirm.mockReturnValue(of(false));
-    list.remove(user(1));
-    expect(remove).not.toHaveBeenCalled();
+    open.mockReturnValue({ afterClosed: () => of(undefined) });
+    list.deleteAccount(user(1));
+    expect(open.mock.calls[0][1]).toMatchObject({ data: user(1) });
+    expect(reload).not.toHaveBeenCalled();
 
-    confirm.mockReturnValue(of(true));
-    list.remove(user(1));
-    expect(confirm).toHaveBeenCalledWith({
-      key: "users.delete",
-      params: { name: "Ana1 Pérez" },
-    });
-    expect(remove).toHaveBeenCalledWith(1);
+    open.mockReturnValue({ afterClosed: () => of(true) });
+    list.deleteAccount(user(1));
     expect(reload).toHaveBeenCalled();
+    expect(notifySuccess).toHaveBeenCalledWith("users.accountDeleted");
   });
 
   it("reports a failed action", () => {
@@ -341,9 +334,9 @@ describe("UsersListComponent", () => {
     });
 
     it.each([
-      ["active", ["Editar", "Desactivar", "Eliminar"]],
-      ["inactive", ["Editar", "Activar", "Eliminar"]],
-      ["pending", ["Editar", "Reenviar invitación", "Eliminar"]],
+      ["active", ["Editar", "Desactivar", "Eliminar cuenta"]],
+      ["inactive", ["Editar", "Activar", "Eliminar cuenta"]],
+      ["pending", ["Editar", "Reenviar invitación", "Eliminar cuenta"]],
     ] as const)(
       "offers the right actions to a %s user",
       async (status, items) => {

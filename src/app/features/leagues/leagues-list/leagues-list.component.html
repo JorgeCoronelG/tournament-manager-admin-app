@@ -8,6 +8,7 @@
       <app-league-admin-select
         [formField]="filtersForm.adminUserId"
         [label]="'leagues.filters.admin' | transloco"
+        [selected]="filteredAdmin()"
         [class]="width"
       />
     </ng-template>

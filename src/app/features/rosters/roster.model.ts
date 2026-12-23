@@ -30,7 +30,8 @@ export interface RosterPlayer {
   first_name: string;
   last_name: string;
   photo_url: string | null;
-  user_code: string;
+  /** Null when the player deleted their account */
+  user_code: string | null;
 }
 
 /** A row of a team's roster in a tournament */

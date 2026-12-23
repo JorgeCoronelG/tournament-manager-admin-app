@@ -42,11 +42,13 @@ import {
   RowActionsComponent,
 } from "../../../shared/row-actions/row-actions.component";
 import { listState } from "../../../shared/list-state/list-state";
+import { DeleteAccountDialogComponent } from "../delete-account-dialog/delete-account-dialog.component";
 import { UserFormDialogComponent } from "../user-form-dialog/user-form-dialog.component";
 import { UserStatusChipComponent } from "../user-status-chip/user-status-chip.component";
 import { User, UsersFilters } from "../user.model";
 import { UsersApi } from "../users.api";
 import { resourceValue } from "../../../core/http/resource-value";
+import { RoleNamePipe } from "../../../shared/role-name/role-name.pipe";
 
 @Component({
   selector: "app-users-list",
@@ -73,6 +75,7 @@ import { resourceValue } from "../../../core/http/resource-value";
     MatTableModule,
     MatTooltipModule,
     NgTemplateOutlet,
+    RoleNamePipe,
     RowActionsComponent,
     TranslocoPipe,
     UserStatusChipComponent,
@@ -194,9 +197,9 @@ export class UsersListComponent {
             run: () => this.toggleActive(user),
           },
       {
-        icon: "mat:delete",
-        labelKey: "users.actions.delete",
-        run: () => this.remove(user),
+        icon: "mat:delete_forever",
+        labelKey: "users.actions.deleteAccount",
+        run: () => this.deleteAccount(user),
         danger: true,
       },
     ];
@@ -230,15 +233,25 @@ export class UsersListComponent {
     this.run(this.api.resendInvitation(user.id), "users.invitationSent");
   }
 
-  remove(user: User): void {
-    this.confirmDialog
-      .confirm({
-        key: "users.delete",
-        params: { name: `${user.first_name} ${user.last_name}` },
-      })
-      .subscribe((confirmed) => {
-        if (confirmed) {
-          this.run(this.api.remove(user.id), "users.deleted");
+  /** Erases the account and its personal data; the dialog shows what it implies */
+  deleteAccount(user: User): void {
+    this.dialog
+      .open<DeleteAccountDialogComponent, User, boolean>(
+        DeleteAccountDialogComponent,
+        {
+          data: user,
+          autoFocus: "dialog",
+          width: "560px",
+          maxWidth: "min(560px, calc(100vw - 32px))",
+          // The middle scrolls; the user and the buttons stay in view
+          maxHeight: "calc(100dvh - 32px)",
+        },
+      )
+      .afterClosed()
+      .subscribe((deleted) => {
+        if (deleted) {
+          this.resource.reload();
+          this.snackbar.notifySuccess("users.accountDeleted");
         }
       });
   }
