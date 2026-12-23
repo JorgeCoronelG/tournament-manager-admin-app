@@ -81,6 +81,8 @@ for (const viewport of viewports) {
       await rows.first().getByRole("button", { name: "Acciones" }).click();
       await page.getByRole("menuitem", { name: "Editar" }).click();
       await expect(page.getByRole("dialog")).toContainText("Editar torneo");
+      // Focused once open: until then it is still growing and a click can miss the button
+      await expect(page.getByRole("dialog")).toBeFocused();
       await page.getByRole("button", { name: "Cancelar" }).click();
       await expect(page.getByRole("dialog")).toBeHidden();
 

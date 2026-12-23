@@ -116,7 +116,7 @@ for (const viewport of viewports) {
       await expect(
         page.getByRole("button", { name: "Filtros", exact: true }),
       ).toBeVisible();
-      expect(api.queries.at(-1)?.get("status") ?? "").toBe("");
+      await expect.poll(() => api.queries.at(-1)?.get("status") ?? "").toBe("");
 
       // Compact paginator
       await expect(page.locator(".mat-mdc-paginator-page-size")).toHaveCount(0);

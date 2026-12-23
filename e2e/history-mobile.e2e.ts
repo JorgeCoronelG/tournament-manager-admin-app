@@ -186,7 +186,13 @@ for (const viewport of [
       await expect(
         page.getByRole("button", { name: /1 activos/ }),
       ).toBeVisible();
+      // The list reloads and redraws its rows, which would close an open menu
+      const reloaded = page.waitForResponse(/\/tournaments\/history\?/);
       await page.getByRole("button", { name: "Limpiar" }).click();
+      await reloaded;
+      await expect(
+        page.locator(".app-table-card mat-progress-bar"),
+      ).toBeHidden();
       await page.getByRole("button", { name: "Acciones" }).first().click();
       await page.getByRole("menuitem", { name: "Ver detalle" }).click();
       await expect(page).toHaveURL(/historial\/3/);
