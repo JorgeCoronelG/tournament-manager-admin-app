@@ -162,8 +162,8 @@ describe("UsersApi", () => {
     expect(request.request.body.is_active).toBe(true);
     request.flush(user(1));
 
-    api.remove(1).subscribe();
-    request = controller.expectOne((r) => r.url.endsWith("/users/1"));
+    api.deleteAccount(1).subscribe();
+    request = controller.expectOne((r) => r.url.endsWith("/users/1/account"));
     expect(request.request.method).toBe("DELETE");
     request.flush(null, { status: 204, statusText: "No Content" });
 

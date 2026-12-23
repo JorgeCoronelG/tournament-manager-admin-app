@@ -37,7 +37,7 @@ describe("RowActionsComponent", () => {
   it("draws no divider when no action asks for one", async () => {
     const panel = await open([
       action("users.actions.edit"),
-      action("users.actions.delete", { danger: true }),
+      action("teams.actions.delete", { danger: true }),
     ]);
 
     expect(panel.querySelectorAll("mat-divider")).toHaveLength(0);
@@ -51,7 +51,7 @@ describe("RowActionsComponent", () => {
     const panel = await open([
       action("users.actions.edit"),
       action("users.actions.activate", { divider: true }),
-      action("users.actions.delete"),
+      action("teams.actions.delete"),
     ]);
 
     const children = Array.from(
@@ -66,7 +66,7 @@ describe("RowActionsComponent", () => {
   it("does not draw a divider before the first action", async () => {
     const panel = await open([
       action("users.actions.edit", { divider: true }),
-      action("users.actions.delete"),
+      action("teams.actions.delete"),
     ]);
 
     expect(panel.querySelectorAll("mat-divider")).toHaveLength(0);

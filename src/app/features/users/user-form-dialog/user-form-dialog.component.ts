@@ -30,6 +30,7 @@ import { formUnchanged } from "../../../shared/form-unchanged/form-unchanged";
 import { User } from "../user.model";
 import { UsersApi } from "../users.api";
 import { resourceValue } from "../../../core/http/resource-value";
+import { RoleNamePipe } from "../../../shared/role-name/role-name.pipe";
 
 interface UserFormModel {
   first_name: string;
@@ -55,6 +56,7 @@ const PHONE_PATTERN = /^\d{10}$/;
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    RoleNamePipe,
     TranslocoPipe,
   ],
 })

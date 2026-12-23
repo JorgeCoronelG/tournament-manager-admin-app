@@ -77,10 +77,11 @@ export class LeagueAdminSelectComponent implements FormValueControl<
   readonly touch = output<void>();
 
   /** What the input shows; the name of the chosen manager once there is one */
-  readonly text = linkedSignal(() => {
-    const admin = this.selected();
-
-    return admin ? fullName(admin) : "";
+  readonly text = linkedSignal<LeagueAdmin | null, string>({
+    source: this.selected,
+    // Without a manager the text stays: it may be what the user is typing
+    computation: (admin, previous) =>
+      admin ? fullName(admin) : (previous?.value ?? ""),
   });
   /** What is being searched: `text` after the debounce */
   readonly search = signal("");
@@ -131,7 +132,7 @@ export class LeagueAdminSelectComponent implements FormValueControl<
   private readonly autocomplete = viewChild(MatAutocomplete);
 
   private timer: ReturnType<typeof setTimeout> | undefined;
-  /** The text is the name of a manager picked from the options (not free typing) */
+  /** The text is the name of the chosen manager (not free typing) */
   private chosen = false;
 
   constructor() {
@@ -142,9 +143,11 @@ export class LeagueAdminSelectComponent implements FormValueControl<
     });
 
     // The value goes back to "" from outside (e.g. a "Clear filters" button):
-    // the name of the manager that was picked must go too
+    // the name of the manager must go too
     effect(() => {
-      if (this.value() === "" && this.chosen) {
+      if (this.value() !== "") {
+        this.chosen = true;
+      } else if (this.chosen) {
         this.forgetChoice();
       }
     });

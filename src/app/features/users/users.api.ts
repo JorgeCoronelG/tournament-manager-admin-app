@@ -3,7 +3,14 @@ import { inject, Service, Signal } from "@angular/core";
 import { SKIP_ERROR_NOTIFICATION } from "../../core/http/error.interceptor";
 import { paginatedResource } from "../../core/http/paginated-resource";
 import { SettingsService } from "../../core/settings/settings.service";
-import { NewUser, UpdatedUser, User, UserRole, UsersQuery } from "./user.model";
+import {
+  AccountDeletionPreview,
+  NewUser,
+  UpdatedUser,
+  User,
+  UserRole,
+  UsersQuery,
+} from "./user.model";
 
 /**
  * Users management endpoints (superadmin only; the backend authorizes them).
@@ -57,8 +64,19 @@ export class UsersApi {
     );
   }
 
-  remove(id: number) {
-    return this.http.delete<void>(this.url(`/users/${id}`), this.ownErrors);
+  /** What deleting the account for good would do; changes nothing */
+  accountDeletionPreview(id: number) {
+    return httpResource<AccountDeletionPreview>(() =>
+      this.url(`/users/${id}/account-deletion-preview`),
+    );
+  }
+
+  /** Deletes the account for good, erasing its personal data */
+  deleteAccount(id: number) {
+    return this.http.delete<void>(
+      this.url(`/users/${id}/account`),
+      this.ownErrors,
+    );
   }
 
   /** Only for pending users */

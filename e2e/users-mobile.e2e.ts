@@ -58,18 +58,55 @@ for (const viewport of viewports) {
       await expect(dialog).toBeHidden();
 
       await rows.first().getByRole("button", { name: "Acciones" }).click();
-      await page.getByRole("menuitem", { name: "Eliminar" }).click();
+      await page.getByRole("menuitem", { name: "Eliminar cuenta" }).click();
       await expect(page.getByRole("dialog")).toContainText(
-        "¿Seguro que quieres eliminar a Ana Pérez?",
+        "Se elimina de inmediato y no se puede deshacer.",
       );
       await page
         .getByRole("dialog")
-        .getByRole("button", { name: "Eliminar" })
+        .getByRole("textbox")
+        .fill(makeUsers(1)[0].email);
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Eliminar definitivamente" })
         .click();
 
-      await expect(page.getByText("Usuario eliminado")).toBeVisible();
-      expect(api.deleted).toEqual([1]);
+      await expect(page.getByText("Cuenta eliminada")).toBeVisible();
+      expect(api.accountsDeleted).toEqual([1]);
       await expect(rows).toHaveCount(2);
+    });
+
+    test("deleting an account keeps the user and the buttons in view", async ({
+      page,
+    }) => {
+      await mockUsersApi(page, {
+        users: makeUsers(1),
+        deletionPreview: {
+          released_rosters: Array.from({ length: 12 }, (_, i) => ({
+            tournament: "Clausura",
+            league: `Liga ${i + 1}`,
+            team: "Tigres",
+            jersey_number: i + 1,
+          })),
+        },
+      });
+      await gotoApp(page, "/dashboard/usuarios");
+      await page.getByRole("button", { name: "Acciones" }).click();
+      await page.getByRole("menuitem", { name: "Eliminar cuenta" }).click();
+
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Ver los 12" }).click();
+      // The email is asked for at the end of what scrolls
+      await expect(dialog.getByRole("textbox")).not.toBeInViewport();
+      await expect(dialog.getByText("Confirma al final")).toBeVisible();
+      await dialog.getByRole("textbox").scrollIntoViewIfNeeded();
+
+      await expect(dialog.getByText("Confirma al final")).toBeHidden();
+      await expect(dialog.getByText("Ana Pérez")).toBeInViewport({ ratio: 1 });
+      await expect(dialog.getByRole("textbox")).toBeInViewport({ ratio: 1 });
+      await expect(
+        dialog.getByRole("button", { name: "Eliminar definitivamente" }),
+      ).toBeInViewport({ ratio: 1 });
     });
   });
 }

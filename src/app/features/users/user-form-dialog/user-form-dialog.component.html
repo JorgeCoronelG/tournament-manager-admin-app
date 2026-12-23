@@ -70,7 +70,7 @@
       <mat-label>{{ "users.fields.roles" | transloco }}</mat-label>
       <mat-select [formField]="userForm.roles" multiple>
         @for (role of roleOptions(); track role.id) {
-          <mat-option [value]="role.id">{{ role.name }}</mat-option>
+          <mat-option [value]="role.id">{{ role | roleName }}</mat-option>
         }
       </mat-select>
       @if (userForm.roles().errors().length) {
