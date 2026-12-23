@@ -301,9 +301,13 @@ test.describe("matches", () => {
       .getByRole("dialog")
       .getByRole("button", { name: "Anular resultado" })
       .click();
-    await page
-      .getByRole("dialog")
-      .last()
+
+    // The long message wraps instead of stretching the dialog
+    const confirmation = page.getByRole("dialog").last();
+    await expect(confirmation).toContainText("¿Anular resultado?");
+    expect((await confirmation.boundingBox())!.width).toBeLessThanOrEqual(480);
+
+    await confirmation
       .getByRole("button", { name: "Anular", exact: true })
       .click();
 

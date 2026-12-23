@@ -119,6 +119,11 @@ for (const viewport of viewports) {
       expect(v!.y + v!.height).toBeLessThanOrEqual(s!.y + 1);
       expect(Math.abs(s!.width - c!.width)).toBeLessThan(2);
       await noOverflow(page, dialog);
+
+      await voidBtn.click();
+      const confirmation = page.locator("mat-dialog-container").last();
+      await expect(confirmation).toContainText("¿Anular resultado?");
+      await noOverflow(page, confirmation);
     });
 
     test("walkover: pick the loser and see the result box", async ({

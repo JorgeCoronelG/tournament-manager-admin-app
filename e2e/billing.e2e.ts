@@ -579,6 +579,7 @@ test.describe("manual adjustment of a period", () => {
 
     // Cancelling keeps it
     await confirm.getByRole("button", { name: "Cancelar" }).click();
+    await expect(confirm).toHaveCount(0);
     expect(api.removed).toHaveLength(0);
 
     await page

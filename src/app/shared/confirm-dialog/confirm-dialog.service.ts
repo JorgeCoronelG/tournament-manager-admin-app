@@ -20,13 +20,16 @@ export interface ConfirmOptions {
   tone?: "danger" | "primary";
   /** Cancel button with an outline instead of plain text */
   cancelOutlined?: boolean;
-  /** Fixed width (e.g. `440px`) for a long message; by default it fits its text */
+  /** Fixed width (e.g. `440px`); by default it fits its text, up to 480px */
   width?: string;
   /** What the action is about, shown before the message (already translated) */
   summary?: ConfirmSummary;
   /** Translation key of a warning shown under the message */
   warningKey?: string;
 }
+
+/** A long message wraps instead of stretching the dialog; phones keep 16px margins */
+const DEFAULT_MAX_WIDTH = "min(480px, calc(100vw - 32px))";
 
 /** The message is shown as HTML (so a text can bold a value): values are escaped */
 export const escapeHtml = (value: unknown): unknown =>
@@ -61,7 +64,9 @@ export class ConfirmDialogService {
           // Focus the dialog itself, not its first button: nothing looks selected,
           // and the focus trap and Escape still work
           autoFocus: "dialog",
-          ...(width ? { width, maxWidth: "95vw" } : {}),
+          ...(width
+            ? { width, maxWidth: "95vw" }
+            : { maxWidth: DEFAULT_MAX_WIDTH }),
           data: {
             tone,
             cancelOutlined,

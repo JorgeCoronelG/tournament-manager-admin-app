@@ -29,11 +29,12 @@ describe("ConfirmDialogService", () => {
     return emitted;
   }
 
-  it("opens the dialog with the texts under the key, translated", () => {
+  it("opens the dialog with the translated texts and a default maximum width", () => {
     confirm(true);
 
     expect(open).toHaveBeenCalledWith(ConfirmDialogComponent, {
       autoFocus: "dialog",
+      maxWidth: "min(480px, calc(100vw - 32px))",
       data: {
         title: "¿Eliminar usuario?",
         message:
