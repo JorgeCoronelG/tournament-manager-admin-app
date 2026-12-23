@@ -30,6 +30,9 @@ export default defineConfig({
     baseURL: process.env["E2E_BASE_URL"] ?? "http://localhost:4200",
     trace: "retain-on-failure",
     viewport: { width: 1440, height: 900 },
+    // Angular Material opens dialogs and menus without animation, so no test can
+    // click or type while one is still opening
+    contextOptions: { reducedMotion: "reduce" },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

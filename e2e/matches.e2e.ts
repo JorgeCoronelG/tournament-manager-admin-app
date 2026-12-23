@@ -476,6 +476,10 @@ test.describe("matches", () => {
     const dialog = page.getByRole("dialog");
     const start = dialog.locator("mat-expansion-panel").getByLabel("Inicio");
 
+    // The dialog moves the focus to its first field once open: typing earlier races with it
+    await expect(
+      dialog.getByLabel("Fecha de inicio del calendario"),
+    ).toBeFocused();
     await start.fill("6:00 AM");
     await start.blur();
 
