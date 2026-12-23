@@ -1,10 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 import {
   freezeTime,
   gotoApp,
   makeDiscounts,
   mockDiscountsApi,
 } from "./support";
+
+/**
+ * Opens the new discount dialog and waits until it has finished opening: it
+ * then moves the focus to the name. Typing earlier races with that move.
+ */
+async function openNewDiscount(page: Page) {
+  await page.getByRole("button", { name: "Nuevo descuento" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Nombre")).toBeFocused();
+
+  return dialog;
+}
 
 test.describe("discounts", () => {
   test.beforeEach(async ({ page }) => {
@@ -43,16 +55,15 @@ test.describe("discounts", () => {
   }) => {
     const api = await mockDiscountsApi(page);
     await gotoApp(page, "/dashboard/descuentos");
-    const dialog = page.getByRole("dialog");
 
-    await page.getByRole("button", { name: "Nuevo descuento" }).click();
+    const dialog = await openNewDiscount(page);
     await dialog.getByLabel("Nombre").fill("Arranque");
     await dialog.getByLabel("Descuento", { exact: true }).fill("50");
     await dialog.getByLabel("Número de meses").fill("2");
     await dialog.getByRole("button", { name: "Guardar" }).click();
     await expect(dialog).toBeHidden();
 
-    await page.getByRole("button", { name: "Nuevo descuento" }).click();
+    await openNewDiscount(page);
     await dialog.getByLabel("Nombre").fill("Siempre");
     await dialog.getByLabel("Descuento", { exact: true }).fill("10");
     await dialog.getByRole("combobox", { name: "Duración" }).click();

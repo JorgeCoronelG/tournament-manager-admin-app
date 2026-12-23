@@ -133,6 +133,8 @@ test.describe("referees", () => {
 
     await page.getByRole("button", { name: "Agregar árbitro" }).click();
     const dialog = page.getByRole("dialog");
+    // The dialog moves the focus to its first field once open: typing earlier races with it
+    await expect(dialog.getByLabel("Nombre")).toBeFocused();
     await dialog.getByLabel("Nombre").fill("Ana");
     await dialog.getByLabel("Apellido").fill("Pérez");
     await dialog.getByLabel("Correo").fill("ana@example.com");

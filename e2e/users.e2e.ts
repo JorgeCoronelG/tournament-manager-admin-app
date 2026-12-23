@@ -104,6 +104,8 @@ test.describe("users", () => {
 
     await page.getByRole("button", { name: "Nuevo usuario" }).click();
     const dialog = page.getByRole("dialog");
+    // The dialog moves the focus to its first field once open: typing earlier races with it
+    await expect(dialog.getByLabel("Nombre")).toBeFocused();
     await dialog.getByLabel("Nombre").fill("Ana Pérez");
     await dialog.getByLabel("Apellido").fill("López");
     await dialog.getByLabel("Correo").fill("ana@example.com");

@@ -30,6 +30,8 @@ test.describe("plans", () => {
 
     await page.getByRole("button", { name: "Nuevo plan" }).click();
     const dialog = page.getByRole("dialog");
+    // The dialog moves the focus to its first field once open: typing earlier races with it
+    await expect(dialog.getByLabel("Nombre")).toBeFocused();
     await dialog.getByLabel("Nombre").fill("Básico");
     await dialog.getByLabel("Tope de equipos por torneo").fill("12");
     await dialog.getByLabel("Precio mensual (MXN)").fill("329");
