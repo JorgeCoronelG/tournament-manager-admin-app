@@ -1,0 +1,302 @@
+<form (submit)="$event.preventDefault(); confirm()" novalidate>
+  <header class="shrink-0 border-b pb-4">
+    <h2 mat-dialog-title>{{ "users.deleteAccount.title" | transloco }}</h2>
+
+    <div class="flex items-center gap-3 px-6 text-sm">
+      @if (user.photo_url) {
+        <app-avatar
+          [src]="user.photo_url"
+          class="size-11 shrink-0 rounded-full"
+        />
+      } @else {
+        <span
+          aria-hidden="true"
+          class="flex size-11 shrink-0 items-center justify-center rounded-full bg-hover font-semibold text-secondary"
+          >{{ initials }}</span
+        >
+      }
+      <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        <div class="min-w-0 flex-auto">
+          <p class="m-0 text-base font-semibold text-default wrap-anywhere">
+            {{ user.first_name }} {{ user.last_name }}
+          </p>
+          <p class="m-0 text-secondary wrap-anywhere">{{ user.email }}</p>
+        </div>
+        <div class="flex flex-wrap gap-1">
+          @for (role of user.roles; track role.id) {
+            <span
+              class="inline-block rounded-full px-2 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300"
+              >{{ role | roleName }}</span
+            >
+          }
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <mat-dialog-content
+    class="flex min-h-24 flex-auto flex-col gap-4 !max-h-none !py-4 text-sm"
+  >
+    @if (preview.isLoading()) {
+      <mat-progress-bar class="shrink-0" mode="indeterminate" />
+    }
+
+    @if (preview.error()) {
+      <div class="text-center" role="alert">
+        <p class="m-0 mb-4 text-secondary">
+          {{ "users.deleteAccount.error" | transloco }}
+        </p>
+        <button (click)="preview.reload()" mat-stroked-button type="button">
+          {{ "common.retry" | transloco }}
+        </button>
+      </div>
+    } @else if (preview.hasValue()) {
+      @if (blocked()) {
+        <div
+          class="flex gap-3 p-3 rounded border border-amber-500 bg-amber-50 text-amber-900 dark:border-amber-400/50 dark:bg-amber-400/10 dark:text-amber-200"
+          role="status"
+        >
+          <mat-icon class="shrink-0" svgIcon="mat:warning" />
+          <div class="min-w-0">
+            <p class="m-0 font-semibold leading-6">
+              {{ "users.deleteAccount.blocked.title" | transloco }}
+            </p>
+            <p class="m-0 mt-0.5">
+              {{
+                (leagues().length === 1
+                  ? "users.deleteAccount.blocked.one"
+                  : "users.deleteAccount.blocked.many"
+                ) | transloco: { count: leagues().length }
+              }}
+            </p>
+          </div>
+        </div>
+
+        <section>
+          <h3 class="m-0 pb-2 text-base font-semibold text-default">
+            {{
+              (leagues().length === 1
+                ? "users.deleteAccount.reassign.one"
+                : "users.deleteAccount.reassign.many"
+              ) | transloco
+            }}
+          </h3>
+          <ul class="m-0 list-none border-b p-0">
+            @for (league of leagues(); track league.id) {
+              <li class="flex gap-3 border-t py-3">
+                <mat-icon
+                  class="shrink-0 text-secondary"
+                  svgIcon="mat:sports_soccer"
+                />
+                <span
+                  class="min-w-0 font-semibold leading-6 text-default wrap-anywhere"
+                  >{{ league.name }}</span
+                >
+              </li>
+            }
+          </ul>
+          <p class="m-0 pt-3 text-secondary">
+            {{
+              (leagues().length === 1
+                ? "users.deleteAccount.reassignHint.one"
+                : "users.deleteAccount.reassignHint.many"
+              ) | transloco
+            }}
+          </p>
+        </section>
+      } @else {
+        <div
+          class="flex items-center gap-3 rounded border border-red-500 bg-red-50 p-3 font-medium text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+        >
+          <mat-icon class="shrink-0" svgIcon="mat:warning" />
+          <p class="m-0">{{ "users.deleteAccount.message" | transloco }}</p>
+        </div>
+        <p class="m-0 text-secondary">
+          {{ "users.deleteAccount.erased" | transloco: { data: erased } }}
+          @if (isPlayer) {
+            {{ "users.deleteAccount.erasedPlayer" | transloco }}
+          }
+        </p>
+      }
+
+      @if (effects().length) {
+        <section>
+          <h3 class="m-0 pb-2 text-base font-semibold text-default">
+            {{ "users.deleteAccount.effects" | transloco }}
+          </h3>
+          <ul class="m-0 list-none p-0">
+            @for (effect of effects(); track effect.key) {
+              <li class="flex gap-3 border-t py-3">
+                <mat-icon
+                  [class]="
+                    effect.warning
+                      ? 'shrink-0 text-amber-700 dark:text-amber-400'
+                      : 'shrink-0 text-secondary'
+                  "
+                  [svgIcon]="effect.icon"
+                />
+                <div class="min-w-0 flex-1">
+                  <p class="m-0 font-semibold leading-6 text-default">
+                    {{ effect.title }}
+                  </p>
+                  @if (effect.detail) {
+                    <p class="m-0 mt-0.5 text-secondary">{{ effect.detail }}</p>
+                  }
+                  @if (effect.items.length) {
+                    @let open = expanded().has(effect.key);
+                    <ul
+                      [id]="'effect-' + effect.key"
+                      class="m-0 mt-1 list-none p-0"
+                    >
+                      @for (
+                        item of open
+                          ? effect.items
+                          : effect.items.slice(0, visibleItems);
+                        track $index
+                      ) {
+                        <li
+                          [class.flex-col]="item.stacked"
+                          class="flex flex-wrap justify-between gap-x-4 py-1 max-sm:flex-col"
+                        >
+                          <span class="text-default wrap-anywhere">{{
+                            item.name
+                          }}</span>
+                          <span class="text-secondary wrap-anywhere">{{
+                            item.place
+                          }}</span>
+                        </li>
+                      }
+                    </ul>
+                    @if (effect.items.length > visibleItems) {
+                      <button
+                        (click)="toggle(effect.key)"
+                        [attr.aria-controls]="'effect-' + effect.key"
+                        [attr.aria-expanded]="open"
+                        class="inline-flex min-h-8 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-semibold text-primary-600 max-sm:min-h-11 dark:text-primary-400"
+                        type="button"
+                      >
+                        {{
+                          (open
+                            ? "users.deleteAccount.showLess"
+                            : "users.deleteAccount.showAll"
+                          ) | transloco: { count: effect.items.length }
+                        }}
+                        <mat-icon
+                          [svgIcon]="
+                            open ? 'mat:expand_less' : 'mat:expand_more'
+                          "
+                        />
+                      </button>
+                    }
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (!blocked()) {
+        <div [class.-mt-4]="effects().length" class="border-t pt-4">
+          <p
+            class="m-0 mb-2 text-sm text-default wrap-anywhere"
+            id="delete-account-prompt"
+          >
+            {{ "users.deleteAccount.typeEmail" | transloco }}
+            <strong class="font-semibold">{{ user.email }}</strong>
+          </p>
+          <mat-form-field
+            #emailField
+            [class]="
+              emailMatches()
+                ? '[--mat-form-field-outlined-outline-color:var(--mat-sys-primary)]'
+                : ''
+            "
+            class="w-full [&_.mat-mdc-form-field-subscript-wrapper]:hidden"
+          >
+            <input
+              [formField]="confirmation.email"
+              [placeholder]="'users.deleteAccount.emailPlaceholder' | transloco"
+              aria-labelledby="delete-account-prompt"
+              autocapitalize="none"
+              autocomplete="off"
+              inputmode="email"
+              matInput
+              spellcheck="false"
+              type="text"
+            />
+            @if (emailMatches()) {
+              <mat-icon
+                class="text-primary-600 dark:text-primary-400"
+                matSuffix
+                svgIcon="mat:check_circle"
+              />
+            }
+          </mat-form-field>
+        </div>
+      }
+    }
+  </mat-dialog-content>
+
+  <footer class="shrink-0 border-t">
+    @if (serverError(); as message) {
+      <div
+        class="mx-6 mt-4 flex items-center gap-3 p-3 rounded border border-red-500 bg-red-50 text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+        role="alert"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:error" />
+        <p class="m-0 text-sm">{{ message }}</p>
+      </div>
+    }
+
+    <mat-dialog-actions align="end">
+      @if (emailBelow()) {
+        <p
+          class="m-0 mr-auto flex items-center gap-1 text-sm text-secondary max-sm:mb-2 max-sm:basis-full max-sm:justify-center"
+        >
+          {{ "users.deleteAccount.confirmBelow" | transloco }}
+          <mat-icon svgIcon="mat:arrow_downward" />
+        </p>
+      }
+      <button
+        [disabled]="deleting()"
+        class="max-sm:!h-auto max-sm:!min-h-11 max-sm:!min-w-0 max-sm:!flex-1 max-sm:!whitespace-normal max-sm:!px-2 max-sm:py-2"
+        mat-button
+        mat-dialog-close
+        type="button"
+      >
+        {{ (blocked() ? "common.close" : "common.cancel") | transloco }}
+      </button>
+      @if (blocked()) {
+        <a
+          class="max-sm:!min-h-11 max-sm:!flex-1"
+          color="primary"
+          mat-dialog-close
+          mat-flat-button
+          routerLink="/dashboard/ligas"
+          [state]="leaguesState"
+          >{{ "users.deleteAccount.goToLeagues" | transloco }}</a
+        >
+      } @else {
+        <button
+          [attr.aria-busy]="deleting()"
+          [disabled]="!canConfirm()"
+          class="max-sm:!h-auto max-sm:!min-h-11 max-sm:!min-w-0 max-sm:!flex-1 max-sm:!whitespace-normal max-sm:!px-2 max-sm:py-2"
+          color="warn"
+          mat-flat-button
+          type="submit"
+        >
+          @if (deleting()) {
+            <app-spinner matButtonIcon [size]="18" />
+          }
+          {{
+            (deleting()
+              ? "users.deleteAccount.deleting"
+              : "users.deleteAccount.confirm"
+            ) | transloco
+          }}
+        </button>
+      }
+    </mat-dialog-actions>
+  </footer>
+</form>

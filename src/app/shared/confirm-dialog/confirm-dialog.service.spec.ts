@@ -23,7 +23,7 @@ describe("ConfirmDialogService", () => {
     const emitted: boolean[] = [];
 
     TestBed.inject(ConfirmDialogService)
-      .confirm({ key: "users.delete", params: { name: "Ana Pérez" } })
+      .confirm({ key: "leagues.delete", params: { name: "Liga Norte" } })
       .subscribe((value) => emitted.push(value));
 
     return emitted;
@@ -36,9 +36,9 @@ describe("ConfirmDialogService", () => {
       autoFocus: "dialog",
       maxWidth: "min(480px, calc(100vw - 32px))",
       data: {
-        title: "¿Eliminar usuario?",
+        title: "¿Eliminar liga?",
         message:
-          "¿Seguro que quieres eliminar a <b>Ana Pérez</b>?\n\nEsta acción no se puede deshacer.",
+          "¿Seguro que quieres eliminar la liga <b>Liga Norte</b>?\n\nEsta acción no se puede deshacer.",
         confirmLabel: "Eliminar",
       },
     });
@@ -49,7 +49,7 @@ describe("ConfirmDialogService", () => {
 
     TestBed.inject(ConfirmDialogService)
       .confirm({
-        key: "users.delete",
+        key: "leagues.delete",
         width: "480px",
         warningKey: "billing.adjustment.zeroWarning",
       })

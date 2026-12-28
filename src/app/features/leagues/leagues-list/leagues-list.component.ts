@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from "@angular/common";
+import { Location, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -45,7 +45,7 @@ import { UserStatusChipComponent } from "../../users/user-status-chip/user-statu
 import { LeagueAdminSelectComponent } from "../league-admin-select/league-admin-select.component";
 import { LeagueFormDialogComponent } from "../league-form-dialog/league-form-dialog.component";
 import { LeaguePlansDialogComponent } from "../league-plans-dialog/league-plans-dialog.component";
-import { League, LeaguesFilters } from "../league.model";
+import { League, LeaguesFilters, LeaguesListState } from "../league.model";
 import { LeaguesApi } from "../leagues.api";
 
 @Component({
@@ -98,15 +98,27 @@ export class LeaguesListComponent {
       : [...this.dataColumns, "actions"],
   );
 
+  /** The manager another page asked to filter by (e.g. "Eliminar cuenta" of a user) */
+  private readonly requestedAdmin =
+    (inject(Location).getState() as Partial<LeaguesListState> | null)?.admin ??
+    null;
+
   // Filters (Signal Forms). The search box waits 300 ms before it reaches the model.
   readonly filters = signal<LeaguesFilters>({
     search: "",
-    adminUserId: "",
+    adminUserId: this.requestedAdmin?.id ?? "",
     status: "",
   });
   readonly filtersForm = form(this.filters, (filter) => {
     debounce(filter.search, 300);
   });
+
+  /** So the filter shows the name of the requested manager while it is the one chosen */
+  readonly filteredAdmin = computed(() =>
+    this.filters().adminUserId === this.requestedAdmin?.id
+      ? this.requestedAdmin
+      : null,
+  );
 
   private readonly list = listState({
     filters: this.filters,

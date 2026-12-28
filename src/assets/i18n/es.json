@@ -171,7 +171,7 @@
     "updated": "Usuario actualizado",
     "activated": "Usuario activado",
     "deactivated": "Usuario desactivado",
-    "deleted": "Usuario eliminado",
+    "accountDeleted": "Cuenta eliminada",
     "invitationSent": "Invitación reenviada",
     "error": "No pudimos cargar los usuarios.",
     "fields": {
@@ -206,8 +206,8 @@
       "activate": "Activar",
       "deactivate": "Desactivar",
       "resendInvitation": "Reenviar invitación",
-      "delete": "Eliminar",
-      "copyCode": "Copiar clave {{code}}"
+      "copyCode": "Copiar clave {{code}}",
+      "deleteAccount": "Eliminar cuenta"
     },
     "activate": {
       "title": "¿Activar usuario?",
@@ -219,10 +219,78 @@
       "message": "El usuario <b>{{name}}</b> no podrá acceder al sistema mientras su cuenta esté desactivada.\n\nPodrás volver a activarla en cualquier momento.",
       "confirm": "Desactivar"
     },
-    "delete": {
-      "title": "¿Eliminar usuario?",
-      "message": "¿Seguro que quieres eliminar a <b>{{name}}</b>?\n\nEsta acción no se puede deshacer.",
-      "confirm": "Eliminar"
+    "deleteAccount": {
+      "title": "Eliminar cuenta",
+      "message": "Se elimina de inmediato y no se puede deshacer.",
+      "erased": "Se borran su {{data}} y datos de acceso.",
+      "erasedPlayer": "En partidos y estadísticas aparecerá como «Usuario eliminado».",
+      "erasedData": {
+        "name": "nombre",
+        "email": "correo",
+        "phone": "teléfono",
+        "photo": "foto",
+        "birthDate": "fecha de nacimiento",
+        "userCode": "clave",
+        "qrCode": "código QR"
+      },
+      "effects": "Qué más pasará",
+      "blockedIdentity": {
+        "title": "Tiene un veto o una sanción vigente",
+        "detail": "No podrá registrarse de nuevo con este correo. Guardamos un dato cifrado para impedirlo."
+      },
+      "retained": {
+        "one": "Su lugar sigue ocupado en 1 torneo en curso",
+        "many": "Su lugar sigue ocupado en {{count}} torneos en curso",
+        "detail": "Se libera cuando termine el torneo o si la liga lo da de baja."
+      },
+      "released": {
+        "one": "Se libera su lugar en 1 torneo en planeación",
+        "many": "Se libera su lugar en {{count}} torneos en planeación"
+      },
+      "teams": {
+        "one": "1 equipo se queda sin delegado",
+        "many": "{{count}} equipos se quedan sin delegado"
+      },
+      "matches": {
+        "one": "1 partido se queda sin árbitro",
+        "many": "{{count}} partidos se quedan sin árbitro"
+      },
+      "leagueNotice": "Avisaremos por correo al administrador de la liga.",
+      "leaguesNotice": "Avisaremos por correo al administrador de cada liga.",
+      "requests": {
+        "one": "Se cancela 1 solicitud de plantilla",
+        "many": "Se cancelan {{count}} solicitudes de plantilla"
+      },
+      "keepsBilling": {
+        "title": "La facturación de las ligas se conserva",
+        "detail": "Los pagos, ajustes y periodos no se borran."
+      },
+      "email": "Le enviaremos un correo de confirmación",
+      "showAll": "Ver los {{count}}",
+      "showLess": "Ver menos",
+      "jersey": "dorsal {{number}}",
+      "undated": "Sin fecha",
+      "undecided": "Por definir",
+      "blocked": {
+        "title": "Todavía no se puede eliminar",
+        "one": "Está a cargo de una liga. Primero asigna a otra persona.",
+        "many": "Está a cargo de {{count}} ligas. Primero asigna a otra persona en cada una."
+      },
+      "reassign": {
+        "one": "Liga por reasignar",
+        "many": "Ligas por reasignar"
+      },
+      "reassignHint": {
+        "one": "Edita la liga y cambia el campo Encargado. Sus pagos y su facturación no cambian.",
+        "many": "Edita cada liga y cambia el campo Encargado. Sus pagos y su facturación no cambian."
+      },
+      "goToLeagues": "Ir a Ligas",
+      "confirmBelow": "Confirma al final",
+      "error": "No pudimos revisar qué implica eliminar esta cuenta.",
+      "typeEmail": "Para confirmar, escribe",
+      "emailPlaceholder": "Correo del usuario",
+      "confirm": "Eliminar definitivamente",
+      "deleting": "Eliminando…"
     },
     "form": {
       "newTitle": "Nuevo usuario",

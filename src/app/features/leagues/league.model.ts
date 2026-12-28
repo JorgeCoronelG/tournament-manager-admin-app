@@ -10,6 +10,14 @@ export interface LeagueAdmin {
   status: UserStatus;
 }
 
+/**
+ * Navigation state that opens the leagues list filtered by a manager. It travels
+ * in the browser history, not in the URL, so no personal data ends up there.
+ */
+export interface LeaguesListState {
+  admin: LeagueAdmin;
+}
+
 export type LeagueStatus = "active" | "inactive";
 
 export interface League {

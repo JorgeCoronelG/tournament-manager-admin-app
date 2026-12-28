@@ -44,3 +44,47 @@ export interface UsersFilters {
 }
 
 export type UsersQuery = UsersFilters & PageQuery;
+
+/** A roster spot of the player whose account would be deleted */
+export interface AccountRoster {
+  tournament: string | null;
+  league: string | null;
+  team: string | null;
+  jersey_number: number;
+}
+
+/** What deleting an account would do (GET /users/{id}/account-deletion-preview) */
+export interface AccountDeletionPreview {
+  /** False while they administer a league */
+  can_delete: boolean;
+  administered_leagues: Array<{ id: number; name: string }>;
+  open_billing: Array<{
+    tournament: { id: number; name: string };
+    league: string | null;
+    pending_periods: number;
+    open_periods: number;
+  }>;
+  /** League admins: payments and periods stay */
+  keeps_billing_records: boolean;
+  /** Tournaments under way: the spot and jersey stay taken */
+  retained_rosters: AccountRoster[];
+  /** Tournaments in planning: the spot is freed */
+  released_rosters: AccountRoster[];
+  cancelled_requests: number;
+  teams_without_manager: Array<{
+    id: number;
+    name: string;
+    league: string | null;
+  }>;
+  matches_without_referee: Array<{
+    id: number;
+    /** ISO 8601 date */
+    match_datetime: string | null;
+    home: string | null;
+    away: string | null;
+    tournament: string | null;
+    league: string | null;
+  }>;
+  /** An active ban or sanction: the email is kept encrypted to block it */
+  stores_blocked_identity: boolean;
+}

@@ -12,7 +12,7 @@
             "users.filters.allRoles" | transloco
           }}</mat-option>
           @for (role of roleOptions(); track role.id) {
-            <mat-option [value]="role.id">{{ role.name }}</mat-option>
+            <mat-option [value]="role.id">{{ role | roleName }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -190,7 +190,7 @@
                 @for (role of user.roles; track role.id) {
                   <span
                     class="inline-block rounded-full px-2 py-0.5 text-xs font-medium max-sm:whitespace-nowrap bg-indigo-100 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300"
-                    >{{ role.name }}</span
+                    >{{ role | roleName }}</span
                   >
                 }
               </div>
@@ -287,14 +287,14 @@
                 </button>
               }
               <button
-                (click)="remove(user)"
-                [attr.aria-label]="'users.actions.delete' | transloco"
-                [matTooltip]="'users.actions.delete' | transloco"
+                (click)="deleteAccount(user)"
+                [attr.aria-label]="'users.actions.deleteAccount' | transloco"
+                [matTooltip]="'users.actions.deleteAccount' | transloco"
                 class="app-action-danger"
                 mat-icon-button
                 type="button"
               >
-                <mat-icon svgIcon="mat:delete" />
+                <mat-icon svgIcon="mat:delete_forever" />
               </button>
             </td>
           </ng-container>

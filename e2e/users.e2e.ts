@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { freezeTime, gotoApp, makeUsers, mockUsersApi } from "./support";
+import {
+  freezeTime,
+  gotoApp,
+  makeLeagues,
+  makeUsers,
+  mockLeaguesApi,
+  mockUsersApi,
+} from "./support";
 
 test.describe("users", () => {
   test.beforeEach(async ({ page }) => {
@@ -70,24 +77,73 @@ test.describe("users", () => {
     await expect(page.locator("mat-paginator")).toBeInViewport({ ratio: 1 });
   });
 
-  test("a user can be deleted after confirming", async ({ page }) => {
-    const api = await mockUsersApi(page, { users: makeUsers(3) });
+  test("an account can be deleted for good after seeing what it implies", async ({
+    page,
+  }) => {
+    const api = await mockUsersApi(page, {
+      users: makeUsers(3),
+      deletionPreview: {
+        retained_rosters: [
+          {
+            tournament: "Apertura",
+            league: "Liga Norte",
+            team: "Águilas",
+            jersey_number: 9,
+          },
+        ],
+      },
+    });
     await gotoApp(page, "/dashboard/usuarios");
 
     const rows = page.locator("tr[mat-row]");
-    await expect(rows).toHaveCount(3);
-
-    // Newest first: the first row is the user with id 1
-    await rows.first().getByRole("button", { name: "Eliminar" }).click();
+    await rows.first().getByRole("button", { name: "Eliminar cuenta" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toContainText(
-      "¿Seguro que quieres eliminar a Ana Pérez?",
-    );
-    await dialog.getByRole("button", { name: "Eliminar" }).click();
+    await expect(dialog).toContainText("Águilas, dorsal 9");
+    await expect(dialog).toContainText("Apertura · Liga Norte");
 
-    await expect(page.getByText("Usuario eliminado")).toBeVisible();
-    expect(api.deleted).toEqual([1]);
+    const confirm = dialog.getByRole("button", {
+      name: "Eliminar definitivamente",
+    });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole("textbox").fill(makeUsers(1)[0].email.toUpperCase());
+    await confirm.click();
+
+    await expect(page.getByText("Cuenta eliminada")).toBeVisible();
+    expect(api.accountsDeleted).toEqual([1]);
     await expect(rows).toHaveCount(2);
+  });
+
+  test("an admin who still runs a league cannot be deleted", async ({
+    page,
+  }) => {
+    await mockUsersApi(page, {
+      users: makeUsers(1),
+      deletionPreview: {
+        can_delete: false,
+        administered_leagues: [{ id: 1, name: "Liga Norte" }],
+      },
+    });
+    await mockLeaguesApi(page, { leagues: makeLeagues(3) });
+    await gotoApp(page, "/dashboard/usuarios");
+
+    await page.getByRole("button", { name: "Eliminar cuenta" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Liga Norte");
+    await expect(
+      dialog.getByRole("button", { name: "Eliminar definitivamente" }),
+    ).toHaveCount(0);
+    await expect(
+      dialog.getByRole("link", { name: "Ir a Ligas" }),
+    ).toHaveAttribute("href", "/dashboard/ligas");
+    await expect(dialog).toContainText("Liga por reasignar");
+    await dialog.getByRole("link", { name: "Ir a Ligas" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/dashboard\/ligas$/);
+    // Only the leagues they run, with their name in the filter
+    await expect(page.getByLabel("Filtrar por encargado")).toHaveValue(
+      `${makeUsers(1)[0].first_name} ${makeUsers(1)[0].last_name}`,
+    );
+    await expect(page.locator("tr[mat-row]")).toHaveCount(1);
   });
 
   test("the server's field errors show up under their fields", async ({
@@ -110,7 +166,7 @@ test.describe("users", () => {
     await dialog.getByLabel("Apellido").fill("López");
     await dialog.getByLabel("Correo").fill("ana@example.com");
     await dialog.getByRole("combobox").click();
-    await page.getByRole("option", { name: "Administrador Liga" }).click();
+    await page.getByRole("option", { name: "Administrador de liga" }).click();
     await page.keyboard.press("Escape");
     await dialog.getByRole("button", { name: "Guardar" }).click();
 

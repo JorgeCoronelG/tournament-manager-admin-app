@@ -1,4 +1,5 @@
 import { BreakpointObserver } from "@angular/cdk/layout";
+import { Location } from "@angular/common";
 import { signal, WritableSignal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { MatDialog } from "@angular/material/dialog";
@@ -44,7 +45,8 @@ describe("LeaguesListComponent", () => {
   let failure: WritableSignal<unknown>;
   let query: () => LeaguesQuery;
 
-  function setup(mobile = false) {
+  /** `state`: the navigation state the page was opened with */
+  function setup(mobile = false, state: unknown = null) {
     TestBed.configureTestingModule({
       providers: [
         provideTestI18n(),
@@ -101,6 +103,7 @@ describe("LeaguesListComponent", () => {
         },
       ],
     });
+    vi.spyOn(TestBed.inject(Location), "getState").mockReturnValue(state);
     const fixture = TestBed.createComponent(LeaguesListComponent);
     fixture.detectChanges();
 
@@ -196,6 +199,45 @@ describe("LeaguesListComponent", () => {
     list.sort({ active: "name", direction: "asc" });
     TestBed.tick();
     expect(query()).toMatchObject({ page: 0, sort: "name" });
+  });
+
+  describe('opened for one manager (from "Eliminar cuenta")', () => {
+    const state = { admin: league(1).admin };
+    const manager = (el: HTMLElement) =>
+      el.querySelector("app-league-admin-select input") as HTMLInputElement;
+
+    it("starts filtered by them, with their name in the filter", () => {
+      const fixture = setup(false, state);
+
+      expect(query().adminUserId).toBe(7);
+      expect(manager(fixture.nativeElement).value).toBe("Ana Pérez");
+    });
+
+    it("lets the filter be changed like any other", () => {
+      const fixture = setup(false, state);
+      const input = manager(fixture.nativeElement);
+
+      input.value = "Lu";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      expect(query().adminUserId).toBe("");
+      expect(input.value).toBe("Lu");
+    });
+
+    it("clears the name too on phones, where the panel starts open", () => {
+      const fixture = setup(true, state);
+      const el: HTMLElement = fixture.nativeElement;
+      expect(manager(el).value).toBe("Ana Pérez");
+
+      Array.from(el.querySelectorAll("button"))
+        .find((b) => b.textContent?.trim() === "Limpiar")
+        ?.click();
+      fixture.detectChanges();
+
+      expect(query().adminUserId).toBe("");
+      expect(manager(el).value).toBe("");
+    });
   });
 
   it("deletes only after the user confirms", () => {

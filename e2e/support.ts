@@ -197,13 +197,15 @@ export interface UsersApiOptions {
   users?: MockUser[];
   /** What `POST /users` answers (default: 201 with the created user) */
   create?: { status: number; body: unknown };
+  /** What deleting an account would do; by default nothing else and it is allowed */
+  deletionPreview?: Record<string, unknown>;
 }
 
 export interface UsersApi {
   /** Query strings of every `GET /users` so far */
   queries: URLSearchParams[];
-  /** Ids of the users deleted so far */
-  deleted: number[];
+  /** Ids of the accounts deleted for good so far */
+  accountsDeleted: number[];
   /** Bodies of the `POST /users` so far */
   created: unknown[];
 }
@@ -214,24 +216,44 @@ export interface UsersApi {
  */
 export async function mockUsersApi(
   page: Page,
-  { users = [], create }: UsersApiOptions = {},
+  { users = [], create, deletionPreview }: UsersApiOptions = {},
 ): Promise<UsersApi> {
   const state = [...users];
-  const api: UsersApi = { queries: [], deleted: [], created: [] };
+  const api: UsersApi = {
+    queries: [],
+    accountsDeleted: [],
+    created: [],
+  };
+
+  await page.route(/\/users\/\d+\/account-deletion-preview$/, (route) =>
+    route.fulfill({
+      json: {
+        can_delete: true,
+        administered_leagues: [],
+        open_billing: [],
+        keeps_billing_records: false,
+        retained_rosters: [],
+        released_rosters: [],
+        cancelled_requests: 0,
+        teams_without_manager: [],
+        matches_without_referee: [],
+        stores_blocked_identity: false,
+        ...deletionPreview,
+      },
+    }),
+  );
+
+  await page.route(/\/users\/\d+\/account$/, (route) => {
+    const id = Number(route.request().url().split("/").at(-2));
+    api.accountsDeleted.push(id);
+    state.splice(0, state.length, ...state.filter((user) => user.id !== id));
+
+    return route.fulfill({ status: 204 });
+  });
 
   await page.route(/\/roles$/, (route) => route.fulfill({ json: ROLES }));
 
-  await page.route(/\/users\/\d+$/, (route) => {
-    if (route.request().method() === "DELETE") {
-      const id = Number(route.request().url().split("/").pop());
-      api.deleted.push(id);
-      state.splice(0, state.length, ...state.filter((user) => user.id !== id));
-
-      return route.fulfill({ status: 204 });
-    }
-
-    return route.fulfill({ json: {} });
-  });
+  await page.route(/\/users\/\d+$/, (route) => route.fulfill({ json: {} }));
 
   await page.route(/\/users(\?.*)?$/, (route) => {
     const request = route.request();

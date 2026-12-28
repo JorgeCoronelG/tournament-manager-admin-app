@@ -15,3 +15,12 @@ export function toRoles(values: readonly string[] | undefined): Role[] {
 
   return (values ?? []).filter((value): value is Role => known.includes(value));
 }
+
+/** Role names come from the backend; the ones here read better in the panel */
+const DISPLAY_NAMES: Readonly<Record<string, string>> = {
+  league_admin: "Administrador de liga",
+};
+
+export function roleName(role: { code: string; name: string }): string {
+  return DISPLAY_NAMES[role.code] ?? role.name;
+}
