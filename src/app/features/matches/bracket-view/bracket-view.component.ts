@@ -27,6 +27,9 @@ import {
 } from "../../../shared/row-actions/row-actions.component";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
 import { LogoImageComponent } from "../../../shared/logo-image/logo-image.component";
+import { SanctionButtonComponent } from "../../sanctions/sanction-button/sanction-button.component";
+import { sanctionLabel } from "../../sanctions/sanction-label";
+import { SanctionPlayerService } from "../../sanctions/sanction-player.service";
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import { Match } from "../match.model";
 import {
@@ -87,6 +90,7 @@ import { SpinnerComponent } from "../../../shared/spinner/spinner.component";
     MatSelectModule,
     MatTooltipModule,
     RowActionsComponent,
+    SanctionButtonComponent,
     TranslocoPipe,
   ],
 })
@@ -95,6 +99,7 @@ export class BracketViewComponent {
   private readonly exporter = inject(StandingsExportService);
   private readonly league = inject(LeagueContextService);
   private readonly matchesApi = inject(MatchesApi);
+  private readonly sanctionPlayer = inject(SanctionPlayerService);
   private readonly snackbar = inject(SnackbarService);
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly transloco = inject(TranslocoService);
@@ -191,7 +196,7 @@ export class BracketViewComponent {
         : "away";
   }
 
-  /** The "⋮" of a match on a phone: program, default win and result */
+  /** The "⋮" of a match on a phone: program, default win, result and sanction */
   matchActions(
     playoff: BracketPlayoff,
     round: BracketRound,
@@ -209,8 +214,19 @@ export class BracketViewComponent {
       });
     }
 
+    const sanction: RowAction[] = this.canSanction(match)
+      ? [
+          {
+            icon: "mat:gavel",
+            labelKey: "sanctions.action",
+            run: () => this.sanction(round, match),
+            hint: sanctionLabel(this.transloco, match.sanctions_count),
+          },
+        ]
+      : [];
+
     if (!this.editable() || !this.hasTeams(match)) {
-      return actions;
+      return [...actions, ...sanction];
     }
 
     if (scheduled) {
@@ -240,7 +256,7 @@ export class BracketViewComponent {
       hint: hintKey ? this.transloco.translate(hintKey) : undefined,
     });
 
-    return actions;
+    return [...actions, ...sanction];
   }
 
   /** Index of the round whose image is being generated */
@@ -514,6 +530,27 @@ export class BracketViewComponent {
           );
         }
       });
+  }
+
+  canSanction(match: BracketMatch): boolean {
+    return !this.readOnly() && match.can_sanction === true;
+  }
+
+  /** Sanctions a player of a played match */
+  sanction(round: BracketRound, match: BracketMatch): void {
+    if (!this.canSanction(match)) {
+      return;
+    }
+
+    const leg = this.legLabel(match);
+
+    this.sanctionPlayer
+      .open({
+        tournamentId: this.tournamentId(),
+        matchId: match.id,
+        match: `${match.home_team?.team_name ?? "—"} ${match.home_goals} - ${match.away_goals} ${match.away_team?.team_name ?? "—"} · ${round.name}${leg ? ` (${leg.toLowerCase()})` : ""}`,
+      })
+      .subscribe(() => this.changed.emit());
   }
 
   /** A side of the match is withdrawn and it has no result yet */

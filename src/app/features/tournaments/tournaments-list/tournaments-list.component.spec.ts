@@ -36,6 +36,7 @@ const tournament = (
   start_date: "2026-03-01",
   max_roster_size: null,
   min_matches_for_playoffs: null,
+  yellow_card_limit: null,
   rounds: 1,
   match_duration_minutes: 60,
   walkover_goals: 3,

@@ -18,6 +18,7 @@ export const CAPABILITIES = [
   "referees.manage",
   "fields.manage",
   "matches.manage",
+  "sanctions.manage",
 ] as const;
 
 export type Capability = (typeof CAPABILITIES)[number];
@@ -50,6 +51,7 @@ export const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
     "referees.manage",
     "fields.manage",
     "matches.manage",
+    "sanctions.manage",
   ],
   referee: [],
   manager: [],

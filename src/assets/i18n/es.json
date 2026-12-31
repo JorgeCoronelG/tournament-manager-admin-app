@@ -99,6 +99,7 @@
     "registrations": "Inscripciones",
     "groups": "Grupos",
     "schedule": "Calendario",
+    "sanctions": "Sanciones",
     "statistics": "Estadísticas",
     "history": "Historial",
     "rosters": "Plantillas",
@@ -602,6 +603,7 @@
       "startDate": "Fecha de inicio",
       "maxRosterSize": "Máximo de jugadores por equipo",
       "minMatchesForPlayoffs": "Partidos mínimos para liguilla",
+      "yellowCardLimit": "Amarillas para suspender",
       "rounds": "Vueltas",
       "matchDuration": "Duración del partido (minutos)",
       "walkoverGoals": "Goles por victoria por default",
@@ -677,6 +679,8 @@
       "positiveInteger": "Debe ser un número entero mayor a 0",
       "maxRosterSizeHint": "Incluye los jugadores activos y las solicitudes pendientes. Déjalo vacío si no hay límite.",
       "minMatchesForPlayoffsHint": "Número mínimo de partidos de fase regular que debe registar asistencia un jugador para participar en la liguilla. Déjalo vacío si no hay requisito.",
+      "yellowCardLimitHint": "Al juntar este número de amarillas en el torneo, el jugador se pierde 1 partido y su cuenta vuelve a cero. No cuentan las de una doble amarilla. En la liguilla todos empiezan de cero. Déjalo vacío para no suspender por amarillas. No podrás cambiarlo después de iniciar el torneo.",
+      "yellowCardLimitRange": "Ingresa un valor entre {{min}} y {{max}}",
       "roundsHint": "Cuántas veces se enfrentan todos los equipos en la fase regular.",
       "matchDurationHint": "Duración total del partido en minutos, incluyendo los descansos. La distribución del tiempo depende del reglamento del torneo.",
       "walkoverGoalsHint": "Cantidad de goles que se asignan al equipo ganador cuando su rival no se presenta o es dado de baja. El rival recibe 0 goles.",
@@ -1096,6 +1100,122 @@
       "title": "¿Autorizar reingreso?",
       "message": "Se permitirá que <b>{{player}}</b> sea solicitado por cualquier equipo de este torneo, incluido el actual.\n\nLa autorización no lo inscribe automáticamente: el delegado debe enviarle una solicitud y el jugador aceptarla.",
       "confirm": "Autorizar"
+    }
+  },
+  "sanctions": {
+    "title": "Sanciones",
+    "tournament": "Torneo",
+    "search": "Buscar por nombre o clave",
+    "pickTournament": "Elige un torneo para ver sus sanciones.",
+    "noTournaments": "No hay torneos en curso, en liguilla ni finalizados.",
+    "error": "No pudimos cargar las sanciones.",
+    "action": "Sancionar jugador",
+    "created": "Sanción guardada",
+    "saved": "Sanción actualizada",
+    "lifted": "Sanción quitada",
+    "tabs": {
+      "active": "Activas",
+      "history": "Historial"
+    },
+    "empty": {
+      "active": "No hay sanciones activas en este torneo.",
+      "history": "Todavía no hay sanciones en el historial de este torneo."
+    },
+    "filters": {
+      "title": "Filtros",
+      "clear": "Limpiar",
+      "active": "{{count}} activos",
+      "all": "Todos"
+    },
+    "fields": {
+      "player": "Jugador",
+      "team": "Equipo",
+      "origin": "Origen",
+      "reason": "Motivo",
+      "duration": "Suspensión",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "origin": {
+      "red_card": "Tarjeta roja",
+      "yellow_cards": "Amarillas acumuladas",
+      "league": "Decisión de la liga"
+    },
+    "status": {
+      "active": "Activa",
+      "completed": "Cumplida",
+      "lifted": "Quitada",
+      "expired": "Sin cumplir"
+    },
+    "duration": {
+      "matches": "Partidos",
+      "months": "Meses",
+      "tournament": "Todo el torneo"
+    },
+    "amount": {
+      "matches": {
+        "one": "{{count}} partido",
+        "other": "{{count}} partidos"
+      },
+      "months": {
+        "one": "{{count}} mes",
+        "other": "{{count}} meses"
+      }
+    },
+    "count": {
+      "one": "{{count}} sanción",
+      "other": "{{count}} sanciones"
+    },
+    "jersey": "Dorsal {{number}}",
+    "served": "Cumplió {{served}} de {{total}}",
+    "until": "Hasta el {{date}}",
+    "untilEnd": "Hasta que termine",
+    "waiting": "Empieza al cumplir la anterior",
+    "actions": {
+      "menu": "Acciones",
+      "edit": "Editar",
+      "editOf": "Editar sanción de {{name}}",
+      "lift": "Quitar",
+      "liftOf": "Quitar sanción de {{name}}"
+    },
+    "form": {
+      "duration": "Suspender por",
+      "matchesHint": "Se descuenta uno por cada partido de su equipo, también los ganados o perdidos por default.",
+      "monthsHint": "Si el torneo termina antes, la suspensión termina con él.",
+      "servedHint": {
+        "one": "Ya cumplió {{count}} partido, así que es lo mínimo.",
+        "other": "Ya cumplió {{count}} partidos, así que es lo mínimo."
+      },
+      "servedError": {
+        "one": "Debe ser {{count}} o más: ya cumplió {{count}} partido",
+        "other": "Debe ser {{count}} o más: ya cumplió {{count}} partidos"
+      },
+      "positiveInteger": "Debe ser un número entero mayor a 0",
+      "amountMax": "No puede ser mayor a {{max}}"
+    },
+    "edit": {
+      "title": "Editar sanción"
+    },
+    "lift": {
+      "title": "¿Quitar sanción?",
+      "canPlay": "podrá jugar desde el siguiente partido.",
+      "hasNext": "seguirá suspendido: tiene otra sanción que empieza en el siguiente partido.",
+      "waiting": "seguirá cumpliendo su sanción actual.",
+      "kept": "La sanción se conserva en el historial.",
+      "confirm": "Quitar"
+    },
+    "player": {
+      "search": "Buscar por nombre o dorsal",
+      "error": "No pudimos cargar los jugadores.",
+      "empty": "Este equipo no tiene jugadores activos.",
+      "teamOut": "{{team}} ya no juega en este torneo, por eso no aparecen sus jugadores.",
+      "change": "Cambiar",
+      "waits": "Suspendido. Esta sanción empieza al cumplir las anteriores.",
+      "confirm": "Sancionar",
+      "suspension": {
+        "active": "Suspendido",
+        "tournament": "Suspendido todo el torneo"
+      }
     }
   },
   "statistics": {

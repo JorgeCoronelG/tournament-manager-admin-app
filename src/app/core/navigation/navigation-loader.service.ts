@@ -154,6 +154,12 @@ const NAVIGATION: NavigationItem[] = [
           },
           {
             type: "link",
+            label: "nav.sanctions",
+            route: "/dashboard/torneos/sanciones",
+            capability: "sanctions.manage",
+          },
+          {
+            type: "link",
             label: "nav.statistics",
             route: "/dashboard/torneos/estadisticas",
             capability: "groups.manage",
