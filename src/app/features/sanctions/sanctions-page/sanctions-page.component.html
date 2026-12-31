@@ -1,0 +1,342 @@
+<app-secondary-toolbar [current]="'sanctions.title' | transloco">
+  <app-breadcrumbs [crumbs]="crumbs()" [homeLabel]="'nav.home' | transloco" />
+</app-secondary-toolbar>
+
+<app-page-layout>
+  <app-page-layout-content>
+    @if (!leagueContext.activeLeague()) {
+      <app-league-required />
+    } @else {
+      <ng-template #searchField let-width>
+        <mat-form-field [class]="width">
+          <mat-label>{{ "sanctions.search" | transloco }}</mat-label>
+          <mat-icon matPrefix svgIcon="mat:search" />
+          <input
+            [formField]="filtersForm.search"
+            autocomplete="off"
+            matInput
+            type="search"
+          />
+        </mat-form-field>
+      </ng-template>
+
+      <ng-template #teamField let-width>
+        <mat-form-field [class]="width">
+          <mat-label>{{ "sanctions.fields.team" | transloco }}</mat-label>
+          <mat-select [formField]="filtersForm.team">
+            <mat-option value="">{{
+              "sanctions.filters.all" | transloco
+            }}</mat-option>
+            @for (item of teams(); track item.id) {
+              <mat-option [value]="item.id">{{ item.team.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </ng-template>
+
+      <ng-template #originField let-width>
+        <mat-form-field [class]="width">
+          <mat-label>{{ "sanctions.fields.origin" | transloco }}</mat-label>
+          <mat-select [formField]="filtersForm.origin">
+            <mat-option value="">{{
+              "sanctions.filters.all" | transloco
+            }}</mat-option>
+            @for (origin of origins; track origin) {
+              <mat-option [value]="origin">{{
+                "sanctions.origin." + origin | transloco
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </ng-template>
+
+      <div
+        class="flex max-sm:flex-col sm:flex-wrap sm:items-start sm:gap-4 sm:mb-4"
+      >
+        @if (!tournamentsResource.hasValue() || tournaments().length > 0) {
+          <mat-form-field class="max-sm:w-full sm:w-72">
+            <mat-label>{{ "sanctions.tournament" | transloco }}</mat-label>
+            <mat-select [formField]="pickerForm.tournament">
+              <mat-select-trigger>{{ selected()?.name }}</mat-select-trigger>
+              @for (item of tournaments(); track item.id) {
+                <mat-option
+                  class="[&:has(app-billing-access-chip>span)]:!h-auto [&:has(app-billing-access-chip>span)]:!py-2"
+                  [value]="item.id"
+                >
+                  {{ item.name }}
+                  <app-billing-access-chip
+                    class="block [&>span]:mt-1"
+                    [textOnly]="true"
+                    [access]="item.billing_access"
+                  />
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+
+        @if (tournament()) {
+          @if (isMobile()) {
+            <div class="flex items-start gap-2">
+              <ng-container
+                *ngTemplateOutlet="
+                  searchField;
+                  context: { $implicit: 'flex-1 min-w-0' }
+                "
+              />
+              <app-filters-toggle
+                [(open)]="filtersOpen"
+                [count]="activeFilters()"
+                activeKey="sanctions.filters.active"
+                titleKey="sanctions.filters.title"
+              />
+            </div>
+          } @else {
+            <ng-container
+              *ngTemplateOutlet="searchField; context: { $implicit: 'w-72' }"
+            />
+            <ng-container
+              *ngTemplateOutlet="teamField; context: { $implicit: 'w-48' }"
+            />
+            <ng-container
+              *ngTemplateOutlet="originField; context: { $implicit: 'w-56' }"
+            />
+          }
+        }
+      </div>
+
+      @if (tournament() && isMobile() && filtersOpen()) {
+        <app-filters-panel
+          (cleared)="clearFilters()"
+          [canClear]="activeFilters() > 0"
+          clearKey="sanctions.filters.clear"
+        >
+          <ng-container
+            *ngTemplateOutlet="teamField; context: { $implicit: 'w-full' }"
+          />
+          <ng-container
+            *ngTemplateOutlet="originField; context: { $implicit: 'w-full' }"
+          />
+        </app-filters-panel>
+      }
+
+      <app-tournament-billing-notice [tournament]="selected()" />
+
+      @if (suspended()) {
+        <!-- The notice takes the place of the screen -->
+      } @else if (!tournament()) {
+        <p
+          class="py-10 px-6 max-sm:py-6 max-sm:px-4 text-center text-secondary"
+        >
+          {{
+            (tournamentsResource.hasValue() && tournaments().length === 0
+              ? "sanctions.noTournaments"
+              : "sanctions.pickTournament"
+            ) | transloco
+          }}
+        </p>
+      } @else {
+        <mat-tab-group [(selectedIndex)]="selectedTab" animationDuration="0">
+          <mat-tab [label]="'sanctions.tabs.active' | transloco">
+            <ng-template matTabContent>
+              <ng-container *ngTemplateOutlet="table" />
+            </ng-template>
+          </mat-tab>
+          <mat-tab [label]="'sanctions.tabs.history' | transloco">
+            <ng-template matTabContent>
+              <ng-container *ngTemplateOutlet="table" />
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+      }
+    }
+  </app-page-layout-content>
+</app-page-layout>
+
+<ng-template #table>
+  <div #tableCard class="app-table-card bg-foreground rounded shadow mt-4">
+    <mat-progress-bar
+      [class.invisible]="!resource.isLoading()"
+      mode="indeterminate"
+    />
+
+    <div class="app-table-scroll">
+      <table [dataSource]="rows()" class="w-full max-sm:min-w-220" mat-table>
+        <ng-container matColumnDef="player">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "sanctions.fields.player" | transloco }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <div class="flex items-center gap-4 py-1">
+              <app-logo-image
+                [alt]="row.player.name"
+                [src]="row.player.photo_url"
+                class="w-10 h-10 max-sm:w-8 max-sm:h-8 rounded-full shrink-0"
+              />
+              <div>
+                <div class="font-medium">{{ row.player.name }}</div>
+                <div class="text-secondary text-sm">
+                  {{ row.team_name }}
+                  @if (row.jersey_number !== null) {
+                    ·
+                    {{
+                      "sanctions.jersey"
+                        | transloco: { number: row.jersey_number }
+                    }}
+                  }
+                </div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="origin">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "sanctions.fields.origin" | transloco }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <span
+              [class]="originClass(row.origin)"
+              class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium"
+              >{{ "sanctions.origin." + row.origin | transloco }}</span
+            >
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="reason">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "sanctions.fields.reason" | transloco }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <div class="py-1 break-words">
+              <div>{{ row.reason }}</div>
+              @if (row.match; as match) {
+                <div class="text-secondary text-sm">
+                  {{ match.label }}
+                  @if (match.rival) {
+                    · {{ "matches.vs" | transloco }} {{ match.rival }}
+                  }
+                </div>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="duration">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "sanctions.fields.duration" | transloco }}
+          </th>
+          <td *matCellDef="let row" mat-cell class="whitespace-nowrap">
+            <div>{{ durationText(row) }}</div>
+            @if (view() === "active") {
+              <div class="text-secondary text-sm">{{ progressText(row) }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th *matHeaderCellDef mat-header-cell>
+            {{ "sanctions.fields.status" | transloco }}
+          </th>
+          <td *matCellDef="let row" mat-cell>
+            <div class="py-1 break-words">
+              <span
+                [class]="statusClass(row.status)"
+                class="inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium"
+                >{{ "sanctions.status." + row.status | transloco }}</span
+              >
+              <div class="text-secondary text-sm">
+                @if (row.lift_reason) {
+                  {{ row.lift_reason }} ·
+                }
+                {{ row.closed_at | shortDate }}
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actionsMenu">
+          <th *matHeaderCellDef mat-header-cell>
+            <span class="sr-only">{{
+              "sanctions.fields.actions" | transloco
+            }}</span>
+          </th>
+          <td *matCellDef="let row" class="w-14" mat-cell>
+            <app-row-actions
+              [actions]="rowActions(row)"
+              labelKey="sanctions.actions.menu"
+            />
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions" stickyEnd>
+          <th *matHeaderCellDef mat-header-cell>
+            <span class="sr-only">{{
+              "sanctions.fields.actions" | transloco
+            }}</span>
+          </th>
+          <td *matCellDef="let row" mat-cell class="whitespace-nowrap">
+            <button
+              (click)="edit(row)"
+              [attr.aria-label]="
+                'sanctions.actions.editOf'
+                  | transloco: { name: row.player.name }
+              "
+              [matTooltip]="'sanctions.actions.edit' | transloco"
+              class="app-action-primary"
+              mat-icon-button
+              type="button"
+            >
+              <mat-icon svgIcon="mat:edit" />
+            </button>
+            <button
+              (click)="lift(row)"
+              [attr.aria-label]="
+                'sanctions.actions.liftOf'
+                  | transloco: { name: row.player.name }
+              "
+              [matTooltip]="'sanctions.actions.lift' | transloco"
+              class="app-action-danger"
+              mat-icon-button
+              type="button"
+            >
+              <mat-icon svgIcon="mat:delete" />
+            </button>
+          </td>
+        </ng-container>
+
+        <tr
+          *matHeaderRowDef="columns(); sticky: !isMobile()"
+          mat-header-row
+        ></tr>
+        <tr *matRowDef="let row; columns: columns()" mat-row></tr>
+      </table>
+    </div>
+
+    @if (resource.error()) {
+      <div class="py-10 px-6 text-center" role="alert">
+        <p class="text-secondary mb-4">{{ "sanctions.error" | transloco }}</p>
+        <button (click)="resource.reload()" mat-stroked-button type="button">
+          {{ "common.retry" | transloco }}
+        </button>
+      </div>
+    } @else if (!resource.isLoading() && rows().length === 0) {
+      <p class="py-10 px-6 text-center text-secondary">
+        {{
+          (hasFilters() ? "table.emptyFiltered" : "sanctions.empty." + view())
+            | transloco
+        }}
+      </p>
+    }
+
+    <mat-paginator
+      (page)="changePage($event)"
+      [hidePageSize]="isMobile()"
+      [length]="total()"
+      [pageIndex]="paging().page"
+      [pageSize]="paging().pageSize"
+      [pageSizeOptions]="[5, 10, 25]"
+      [showFirstLastButtons]="!isMobile()"
+    />
+  </div>
+</ng-template>

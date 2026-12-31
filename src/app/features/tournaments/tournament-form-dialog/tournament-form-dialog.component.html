@@ -333,6 +333,39 @@
           </mat-form-field>
 
           <mat-form-field>
+            <mat-label>{{
+              "tournaments.fields.yellowCardLimit" | transloco
+            }}</mat-label>
+            <input
+              [formField]="tournamentForm.yellow_card_limit"
+              autocomplete="off"
+              inputmode="numeric"
+              matInput
+              type="number"
+            />
+            <button
+              #yellowCardLimitHintTip="matTooltip"
+              (click)="$event.stopPropagation(); yellowCardLimitHintTip.show()"
+              [attr.aria-label]="
+                'tournaments.form.yellowCardLimitHint' | transloco
+              "
+              [matTooltip]="'tournaments.form.yellowCardLimitHint' | transloco"
+              class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+              matIconButton
+              matTooltipTouchGestures="off"
+              type="button"
+              matSuffix
+            >
+              <mat-icon svgIcon="mat:info" />
+            </button>
+            @if (tournamentForm.yellow_card_limit().errors().length) {
+              <mat-error>{{
+                errorText(tournamentForm.yellow_card_limit().errors())
+              }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
             <mat-label>{{ "tournaments.fields.rounds" | transloco }}</mat-label>
             <mat-select [formField]="tournamentForm.rounds">
               @for (rounds of rounds; track rounds) {

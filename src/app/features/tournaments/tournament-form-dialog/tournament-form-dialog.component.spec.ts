@@ -18,6 +18,7 @@ const existing = (status: Tournament["status"] = "planning"): Tournament => ({
   start_date: "2026-03-01",
   max_roster_size: 12,
   min_matches_for_playoffs: null,
+  yellow_card_limit: null,
   rounds: 1,
   match_duration_minutes: 60,
   walkover_goals: 3,
@@ -129,6 +130,7 @@ describe("TournamentFormDialogComponent", () => {
       start_date: "2026-05-09",
       max_roster_size: null,
       min_matches_for_playoffs: null,
+      yellow_card_limit: 5,
       rounds: 1,
       match_duration_minutes: 60,
       walkover_goals: 3,
@@ -153,6 +155,7 @@ describe("TournamentFormDialogComponent", () => {
       start_date: "2026-03-01",
       max_roster_size: 12,
       min_matches_for_playoffs: null,
+      yellow_card_limit: null,
       rounds: 1,
       match_duration_minutes: 60,
       walkover_goals: 3,
@@ -232,6 +235,36 @@ describe("TournamentFormDialogComponent", () => {
     }
   });
 
+  it("starts with 5 yellow cards, and keeps what was saved when editing", () => {
+    expect(setup().tournamentForm.yellow_card_limit().value()).toBe(5);
+
+    TestBed.resetTestingModule();
+    const without = setup(existing()).tournamentForm;
+    expect(without.yellow_card_limit().value()).toBeNull();
+
+    TestBed.resetTestingModule();
+    const saved = setup({ ...existing(), yellow_card_limit: 3 });
+    expect(saved.tournamentForm.yellow_card_limit().value()).toBe(3);
+  });
+
+  it("keeps the yellow cards that suspend between 1 and 50, or empty", () => {
+    const component = setup();
+    const { yellow_card_limit } = component.tournamentForm;
+
+    for (const bad of [0, 51, 2.5]) {
+      yellow_card_limit().value.set(bad);
+      expect(yellow_card_limit().invalid()).toBe(true);
+      expect(component.errorText(yellow_card_limit().errors())).toBe(
+        "Ingresa un valor entre 1 y 50",
+      );
+    }
+
+    for (const good of [1, 50, null]) {
+      yellow_card_limit().value.set(good);
+      expect(yellow_card_limit().invalid()).toBe(false);
+    }
+  });
+
   it("enables every field while planning", () => {
     const f = setup(existing("planning")).tournamentForm;
 
@@ -251,6 +284,7 @@ describe("TournamentFormDialogComponent", () => {
     expect(f.start_date().disabled()).toBe(true);
     expect(f.max_roster_size().disabled()).toBe(true);
     expect(f.min_matches_for_playoffs().disabled()).toBe(true);
+    expect(f.yellow_card_limit().disabled()).toBe(true);
     expect(f.rounds().disabled()).toBe(true);
     expect(f.match_duration_minutes().disabled()).toBe(true);
     expect(f.walkover_goals().disabled()).toBe(true);

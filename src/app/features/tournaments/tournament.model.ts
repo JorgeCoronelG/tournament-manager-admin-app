@@ -59,6 +59,11 @@ export const MAX_MATCH_DURATION = 180;
 export const MIN_WALKOVER_GOALS = 1;
 export const MAX_WALKOVER_GOALS = 99;
 
+/** Yellow cards that suspend: what the backend accepts, and what a new tournament starts with */
+export const MIN_YELLOW_CARD_LIMIT = 1;
+export const MAX_YELLOW_CARD_LIMIT = 50;
+export const DEFAULT_YELLOW_CARD_LIMIT = 5;
+
 /** Ages the backend accepts */
 export const MIN_AGE = 18;
 export const MAX_AGE = 99;
@@ -74,6 +79,8 @@ export interface Tournament {
   start_date: string;
   max_roster_size: number | null;
   min_matches_for_playoffs: number | null;
+  /** Yellow cards that suspend a player for a match; null does not suspend */
+  yellow_card_limit: number | null;
   rounds: TournamentRounds;
   match_duration_minutes: number;
   /** Score in favor of the team that wins because its rival did not show up or was withdrawn */
@@ -107,6 +114,8 @@ export interface NewTournament {
   start_date: string;
   max_roster_size: number | null;
   min_matches_for_playoffs: number | null;
+  /** Yellow cards that suspend a player for a match; null does not suspend */
+  yellow_card_limit: number | null;
   rounds: TournamentRounds;
   match_duration_minutes: number;
   walkover_goals: number;

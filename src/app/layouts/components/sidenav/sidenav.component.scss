@@ -70,6 +70,17 @@
     .simplebar-track.simplebar-horizontal {
       visibility: hidden !important;
     }
+
+    // SimpleBar paints it black and hides it when idle: invisible on this dark background
+    .simplebar-vertical .simplebar-scrollbar::before {
+      background: var(--app-sidenav-scrollbar-color);
+      opacity: 1;
+    }
+
+    .simplebar-vertical .simplebar-scrollbar.simplebar-hover::before,
+    .simplebar-dragging .simplebar-vertical .simplebar-scrollbar::before {
+      background: var(--app-sidenav-scrollbar-color-hover);
+    }
   }
 }
 

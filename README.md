@@ -16,7 +16,7 @@ Tournament Manager se compone de tres partes:
 
 - **Usuarios y roles:** superadministrador, administrador de liga, árbitro, delegado de equipo y jugador. Cada rol ve solo los módulos y acciones que le corresponden (capacidades en `core/auth/role-capabilities.ts`).
 - **Ligas:** alta, estatus (activa/inactiva) y límite de torneos activos por liga (configurado por el superadmin). El superadmin trabaja sobre una liga a la vez con el selector de liga de la barra superior.
-- **Torneos:** configuración, inscripciones de equipos, plantillas (rosters), grupos, calendario, estadísticas e historial de torneos terminados.
+- **Torneos:** configuración, inscripciones de equipos, plantillas (rosters), grupos, calendario, sanciones a jugadores, estadísticas e historial de torneos terminados.
 - **Calendario y partidos:** fase regular por jornadas y liguilla opcional (a partido único o ida y vuelta), horarios, árbitros, canchas y captura de resultados. Descarga de imágenes de horarios y resultados.
 - **Estadísticas:** tabla de posiciones con criterios de desempate configurables.
 - **Equipos, jugadores, árbitros y canchas** por liga. Un equipo pertenece a una sola liga.
@@ -116,7 +116,7 @@ Módulos en `src/app/features/`:
 
 - **Acceso:** `login`, `forgot-password`, `activate-account`, `change-password`, `not-found`.
 - **Administración:** `dashboard`, `users`, `leagues`.
-- **Torneos:** `tournaments` (gestión e historial), `registrations` (inscripciones), `rosters` (plantillas), `groups` (grupos y liguilla), `matches` (calendario, resultados y estadísticas).
+- **Torneos:** `tournaments` (gestión e historial), `registrations` (inscripciones), `rosters` (plantillas), `groups` (grupos y liguilla), `matches` (calendario, resultados y estadísticas), `sanctions` (sanciones).
 - **Catálogos por liga:** `teams`, `players`, `referees`, `fields`.
 - `styleguide`: solo desarrollo.
 

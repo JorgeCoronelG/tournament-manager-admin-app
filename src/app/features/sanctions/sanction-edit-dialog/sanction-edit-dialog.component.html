@@ -1,0 +1,40 @@
+<h2 mat-dialog-title>{{ "sanctions.edit.title" | transloco }}</h2>
+
+<form (submit)="$event.preventDefault(); save()" novalidate>
+  <mat-dialog-content class="flex flex-col gap-2 !pt-2">
+    @if (serverError(); as message) {
+      <div
+        class="flex items-center gap-3 mb-2 p-3 rounded border border-red-500 bg-red-50 text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+        role="alert"
+      >
+        <mat-icon class="shrink-0" svgIcon="mat:error" />
+        <p class="m-0 min-w-0 break-words text-sm">{{ message }}</p>
+      </div>
+    }
+
+    <div class="mb-2 min-w-0 break-words">
+      <div class="font-medium">{{ sanction.player.name }}</div>
+      <div class="text-secondary text-sm">{{ detail }}</div>
+    </div>
+
+    <app-sanction-fields
+      [form]="sanctionForm"
+      [served]="served"
+      [startsOn]="startsOn"
+    />
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+    <button
+      [disabled]="sanctionForm().submitting() || unchanged()"
+      color="primary"
+      mat-flat-button
+      type="submit"
+    >
+      {{ "common.save" | transloco }}
+    </button>
+  </mat-dialog-actions>
+</form>

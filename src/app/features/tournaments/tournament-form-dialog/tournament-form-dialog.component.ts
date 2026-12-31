@@ -46,12 +46,15 @@ import {
   DEFAULT_WALKOVER_GOALS,
   DEFAULT_ROUNDS,
   DEFAULT_TIEBREAKERS,
+  DEFAULT_YELLOW_CARD_LIMIT,
   MAX_AGE,
   MAX_MATCH_DURATION,
   MAX_WALKOVER_GOALS,
+  MAX_YELLOW_CARD_LIMIT,
   MIN_AGE,
   MIN_MATCH_DURATION,
   MIN_WALKOVER_GOALS,
+  MIN_YELLOW_CARD_LIMIT,
   formatDate,
   isPastDate,
   parseDate,
@@ -73,6 +76,7 @@ interface TournamentFormModel {
   start_date: Date | null;
   max_roster_size: number | null;
   min_matches_for_playoffs: number | null;
+  yellow_card_limit: number | null;
   rounds: TournamentRounds;
   match_duration_minutes: number | null;
   walkover_goals: number | null;
@@ -160,6 +164,10 @@ export class TournamentFormDialogComponent {
     start_date: this.tournament ? parseDate(this.tournament.start_date) : null,
     max_roster_size: this.tournament?.max_roster_size ?? null,
     min_matches_for_playoffs: this.tournament?.min_matches_for_playoffs ?? null,
+    // Null when editing means it does not suspend: only a new one gets the default
+    yellow_card_limit: this.tournament
+      ? this.tournament.yellow_card_limit
+      : DEFAULT_YELLOW_CARD_LIMIT,
     rounds: this.tournament?.rounds ?? DEFAULT_ROUNDS,
     match_duration_minutes:
       this.tournament?.match_duration_minutes ?? DEFAULT_MATCH_DURATION,
@@ -231,6 +239,16 @@ export class TournamentFormDialogComponent {
       });
     }
 
+    validate(tournament.yellow_card_limit, ({ value }) => {
+      const cards = value();
+
+      return cards !== null &&
+        (!Number.isInteger(cards) ||
+          cards < MIN_YELLOW_CARD_LIMIT ||
+          cards > MAX_YELLOW_CARD_LIMIT)
+        ? { kind: "yellowCardRange" }
+        : undefined;
+    });
     validate(tournament.match_duration_minutes, ({ value }) => {
       const minutes = value();
 
@@ -265,6 +283,7 @@ export class TournamentFormDialogComponent {
     disabled(tournament.start_date, locked);
     disabled(tournament.max_roster_size, locked);
     disabled(tournament.min_matches_for_playoffs, locked);
+    disabled(tournament.yellow_card_limit, locked);
 
     // These only change while planning (the form dialog explains why)
     const closed = () =>
@@ -366,6 +385,14 @@ export class TournamentFormDialogComponent {
           min: MIN_WALKOVER_GOALS,
           max: MAX_WALKOVER_GOALS,
         });
+      case "yellowCardRange":
+        return this.transloco.translate(
+          "tournaments.form.yellowCardLimitRange",
+          {
+            min: MIN_YELLOW_CARD_LIMIT,
+            max: MAX_YELLOW_CARD_LIMIT,
+          },
+        );
       case "tiebreakersRequired":
         return this.transloco.translate("tournaments.form.tiebreakersRequired");
       case "ageRange":
@@ -390,6 +417,7 @@ export class TournamentFormDialogComponent {
           start_date,
           max_roster_size,
           min_matches_for_playoffs,
+          yellow_card_limit,
           rounds,
           match_duration_minutes,
           walkover_goals,
@@ -403,6 +431,7 @@ export class TournamentFormDialogComponent {
           start_date: formatDate(start_date as Date),
           max_roster_size,
           min_matches_for_playoffs,
+          yellow_card_limit,
           rounds,
           match_duration_minutes: match_duration_minutes as number,
           walkover_goals: walkover_goals as number,
