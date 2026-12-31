@@ -24,6 +24,7 @@ import { PlayoffsApi } from "../playoffs.api";
 import { ScheduleApi } from "../schedule.api";
 import { ScheduleConfigApi } from "../schedule-config.api";
 import { StandingsExportService } from "../standings-export/standings-export.service";
+import { SanctionPlayerService } from "../../sanctions/sanction-player.service";
 import { MatchesPageComponent } from "./matches-page.component";
 
 const side = (id: number) => ({
@@ -147,6 +148,10 @@ describe("MatchesPageComponent", () => {
         { provide: MatDialog, useValue: { open: vi.fn() } },
         { provide: ConfirmDialogService, useValue: { confirm: vi.fn() } },
         { provide: SnackbarService, useValue: {} },
+        {
+          provide: SanctionPlayerService,
+          useValue: { open: vi.fn(() => of(undefined)) },
+        },
       ],
     });
     TestBed.inject(CurrentUserService).setUser({
@@ -163,6 +168,13 @@ describe("MatchesPageComponent", () => {
 
     return fixture;
   }
+
+  const sanctionable = match("played", {
+    home_score: 2,
+    away_score: 1,
+    can_sanction: true,
+    sanctions_count: 2,
+  });
 
   const labels = (actions: Array<{ labelKey: string }>) =>
     actions.map((action) => action.labelKey.split(".").slice(-2).join("."));
@@ -214,6 +226,57 @@ describe("MatchesPageComponent", () => {
     const page = setup({ status: "playoffs" }).componentInstance;
 
     expect(page.matchActions(match("scheduled"))).toEqual([]);
+  });
+
+  it("offers to sanction a player by `can_sanction`, also in the playoffs", () => {
+    const page = setup().componentInstance;
+    const actions = page.matchActions(sanctionable);
+
+    expect(labels(actions)).toEqual(["result.editTooltip", "sanctions.action"]);
+    expect(actions[1]).toMatchObject({
+      icon: "mat:gavel",
+      hint: "2 sanciones",
+    });
+
+    TestBed.resetTestingModule();
+    const playoffs = setup({ status: "playoffs" }).componentInstance;
+    expect(labels(playoffs.matchActions(sanctionable))).toEqual([
+      "sanctions.action",
+    ]);
+  });
+
+  it("shows the gavel on desktop only for a match that allows it", () => {
+    const allowed: HTMLElement = setup({
+      mobile: false,
+      matches: [sanctionable],
+    }).nativeElement;
+    expect(
+      allowed
+        .querySelector("app-sanction-button button")
+        ?.getAttribute("aria-label"),
+    ).toBe("Sancionar jugador, 2 sanciones");
+
+    TestBed.resetTestingModule();
+    const other: HTMLElement = setup({
+      mobile: false,
+      matches: [match("played")],
+    }).nativeElement;
+    expect(other.querySelector("app-sanction-button")).toBeNull();
+  });
+
+  it("opens the sanction dialog with the score and the matchday", () => {
+    const page = setup().componentInstance;
+    const { open } = TestBed.inject(SanctionPlayerService);
+
+    page.sanction(match("scheduled"));
+    expect(open).not.toHaveBeenCalled();
+
+    page.sanction(sanctionable);
+    expect(open).toHaveBeenCalledWith({
+      tournamentId: 1,
+      matchId: 1,
+      match: "Equipo 1 2 - 1 Equipo 2 · Jornada 1",
+    });
   });
 
   it("offers regenerate and delete, and closing the phase when the playoffs wait for it", () => {

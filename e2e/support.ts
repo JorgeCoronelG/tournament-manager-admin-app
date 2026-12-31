@@ -363,6 +363,7 @@ export interface MockTournament {
   start_date: string;
   max_roster_size: number | null;
   min_matches_for_playoffs: number | null;
+  yellow_card_limit: number | null;
   rounds: 1 | 2;
   match_duration_minutes: number;
   walkover_goals: number;
@@ -387,6 +388,7 @@ export function makeTournaments(count: number): MockTournament[] {
     start_date: `2026-10-${String((i % 28) + 1).padStart(2, "0")}`,
     max_roster_size: null,
     min_matches_for_playoffs: null,
+    yellow_card_limit: null,
     rounds: 1,
     match_duration_minutes: 60,
     walkover_goals: 3,
@@ -2756,6 +2758,299 @@ export async function mockRostersApi(
         summary: {
           active: state.filter((e) => e.status === "active").length,
           max_roster_size: 20,
+        },
+      },
+    });
+  });
+
+  return api;
+}
+
+export interface MockSanction {
+  id: number;
+  player: {
+    id: number;
+    name: string;
+    user_code: string;
+    photo_url: null;
+  };
+  registration_id: number;
+  team_name: string;
+  jersey_number: number;
+  origin: "red_card" | "yellow_cards" | "league";
+  reason: string;
+  match: { id: number; label: string; rival: string } | null;
+  duration_type: "matches" | "months" | "tournament";
+  matches: number | null;
+  matches_served: number;
+  months: number | null;
+  starts_on: string | null;
+  ends_on: string | null;
+  status: "active" | "completed" | "lifted" | "expired";
+  is_waiting: boolean;
+  has_next: boolean;
+  closed_at: string | null;
+  lift_reason: string | null;
+}
+
+const sanction = (
+  id: number,
+  name: string,
+  team: number,
+  extra: Partial<MockSanction> = {},
+): MockSanction => ({
+  id,
+  player: {
+    id: 100 + id,
+    name,
+    user_code: `SAN${String(id).padStart(4, "0")}`,
+    photo_url: null,
+  },
+  registration_id: team,
+  team_name: `Equipo ${String(team).padStart(2, "0")} de los Halcones`,
+  jersey_number: id,
+  origin: "league",
+  reason: "Insultos al árbitro",
+  match: { id: 1, label: "Jornada 2", rival: "San Pancho" },
+  duration_type: "matches",
+  matches: 4,
+  matches_served: 2,
+  months: null,
+  starts_on: "2026-09-01",
+  ends_on: null,
+  status: "active",
+  is_waiting: false,
+  has_next: false,
+  closed_at: null,
+  lift_reason: null,
+  ...extra,
+});
+
+/** Seven active sanctions of every kind (Diego has a second one waiting) and three past ones */
+export function makeSanctions(): MockSanction[] {
+  return [
+    sanction(1, "Luis Ramírez Ortega", 1),
+    sanction(2, "Diego Salas Mejía", 2, {
+      origin: "red_card",
+      reason: "Roja directa",
+      matches: 1,
+      matches_served: 0,
+      has_next: true,
+    }),
+    sanction(3, "Marco Téllez Gil", 3, {
+      origin: "yellow_cards",
+      reason: "5 amarillas",
+      matches: 1,
+      matches_served: 0,
+    }),
+    sanction(4, "Óscar Peña Luna", 4, {
+      reason: "Amenazas a un rival",
+      duration_type: "months",
+      matches: null,
+      matches_served: 0,
+      months: 2,
+      starts_on: "2026-09-13",
+      ends_on: "2026-11-13",
+    }),
+    sanction(5, "Iván Cordero Paz", 1, {
+      reason: "Agresión a un rival",
+      duration_type: "tournament",
+      matches: null,
+      matches_served: 0,
+    }),
+    sanction(6, "Diego Salas Mejía", 2, {
+      matches: 2,
+      matches_served: 0,
+      starts_on: null,
+      is_waiting: true,
+    }),
+    sanction(7, "Héctor Nava Ruiz", 4, { matches: 3, matches_served: 1 }),
+    sanction(8, "Raúl Gómez Vera", 2, {
+      origin: "red_card",
+      reason: "Roja directa",
+      matches: 1,
+      matches_served: 1,
+      status: "completed",
+      closed_at: "2026-09-10T18:00:00.000Z",
+    }),
+    sanction(9, "Jaime Mora Solís", 3, {
+      reason: "Conducta antideportiva",
+      status: "lifted",
+      closed_at: "2026-09-15T18:00:00.000Z",
+      lift_reason: "Se revisó el video",
+    }),
+    sanction(10, "Tomás Vega León", 1, {
+      status: "expired",
+      closed_at: "2026-09-16T18:00:00.000Z",
+    }),
+  ];
+}
+
+export interface MockSanctionableTeam {
+  registration_id: number;
+  team_name: string;
+  logo_url: null;
+  can_play: boolean;
+  players: {
+    id: number;
+    name: string;
+    user_code: string;
+    photo_url: null;
+    jersey_number: number;
+    suspension: "active" | "tournament" | null;
+  }[];
+}
+
+/** The two teams of the first match of `mockMatchesApi`; `out` leaves the second one out of the tournament */
+export function makeSanctionableTeams(out = false): MockSanctionableTeam[] {
+  const players = (
+    names: [string, number, "active" | "tournament" | null][],
+    from: number,
+  ) =>
+    names.map(([name, jersey_number, suspension], i) => ({
+      id: from + i,
+      name,
+      user_code: `JUG${from + i}`,
+      photo_url: null,
+      jersey_number,
+      suspension,
+    }));
+
+  return [
+    {
+      registration_id: 1,
+      team_name: "Águilas",
+      logo_url: null,
+      can_play: true,
+      players: players(
+        [
+          ["Bruno Lara Ríos", 7, null],
+          ["Emilio Sosa Cruz", 10, null],
+          ["Iván Cordero Paz", 2, "tournament"],
+          ["Luis Ramírez Ortega", 9, "active"],
+          ["Ramón Ibarra Díaz", 1, null],
+          ["Tomás Vega León", 5, null],
+        ],
+        201,
+      ),
+    },
+    {
+      registration_id: 2,
+      team_name: "Búhos",
+      logo_url: null,
+      can_play: !out,
+      players: out
+        ? []
+        : players(
+            [
+              ["Kevin Rojas Peña", 1, null],
+              ["Nicolás Prado Mier", 11, null],
+            ],
+            301,
+          ),
+    },
+  ];
+}
+
+export interface SanctionsApi {
+  /** Query strings of every `GET /sanctions` so far */
+  queries: URLSearchParams[];
+  /** `[method, path, body]` of every write so far (path after `/tournaments/{id}`) */
+  writes: [string, string, unknown][];
+}
+
+/**
+ * Stubs the sanctions of any tournament (filters and paging work like the real
+ * list; an edit or a lift changes the row) and the players of a match. Register
+ * it after `mockMatchesApi`, whose matches route covers these paths too.
+ */
+export async function mockSanctionsApi(
+  page: Page,
+  {
+    sanctions = [],
+    teams = makeSanctionableTeams(),
+    refuse,
+  }: {
+    sanctions?: MockSanction[];
+    teams?: MockSanctionableTeam[];
+    /** Refuses every write with this `error` of a 422 */
+    refuse?: unknown;
+  } = {},
+): Promise<SanctionsApi> {
+  const state = [...sanctions];
+  const api: SanctionsApi = { queries: [], writes: [] };
+
+  await page.route(
+    /\/tournaments\/\d+\/matches\/\d+\/sanctionable-players$/,
+    (route) => route.fulfill({ json: { teams } }),
+  );
+
+  await page.route(
+    /\/tournaments\/\d+\/(matches\/\d+\/sanctions|sanctions\/\d+(\/lift)?)$/,
+    (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname.replace(
+        /^.*\/tournaments\/\d+/,
+        "",
+      );
+      const body = request.postDataJSON() as Record<string, unknown>;
+      api.writes.push([request.method(), path, body]);
+
+      if (refuse) {
+        return route.fulfill({
+          status: 422,
+          json: { code: 422, error: refuse },
+        });
+      }
+
+      const found = state.find((s) => path.startsWith(`/sanctions/${s.id}`));
+
+      if (found && path.endsWith("/lift")) {
+        Object.assign(found, {
+          status: "lifted",
+          lift_reason: body["reason"],
+          closed_at: FIXED_NOW.toISOString(),
+        });
+      } else if (found) {
+        Object.assign(found, { matches: null, months: null, ...body });
+      }
+
+      return route.fulfill({
+        status: found ? 200 : 201,
+        json: found ?? {},
+      });
+    },
+  );
+
+  await page.route(/\/tournaments\/\d+\/sanctions(\?.*)?$/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    api.queries.push(query);
+    const search = (query.get("search") ?? "").toLowerCase();
+    const perPage = Number(query.get("per_page") ?? 5);
+    const current = Number(query.get("page") ?? 1);
+    const matching = state.filter(
+      (s) =>
+        (s.status === "active") === (query.get("view") !== "history") &&
+        `${s.player.name} ${s.player.user_code}`
+          .toLowerCase()
+          .includes(search) &&
+        (!query.get("registration_id") ||
+          s.registration_id === Number(query.get("registration_id"))) &&
+        (!query.get("origin") || s.origin === query.get("origin")),
+    );
+    const data = matching.slice((current - 1) * perPage, current * perPage);
+
+    return route.fulfill({
+      json: {
+        data,
+        links: { first: null, last: "x", prev: null, next: null },
+        meta: {
+          currentPage: current,
+          from: data.length ? (current - 1) * perPage + 1 : null,
+          lastPage: Math.max(1, Math.ceil(matching.length / perPage)),
+          perPage,
+          to: data.length ? (current - 1) * perPage + data.length : null,
+          total: matching.length,
         },
       },
     });

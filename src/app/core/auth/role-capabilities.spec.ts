@@ -33,6 +33,16 @@ describe("capabilitiesFor", () => {
     },
   );
 
+  it("lets the superadmin and the league admin manage sanctions", () => {
+    expect(capabilitiesFor(["superadmin"]).has("sanctions.manage")).toBe(true);
+    expect(capabilitiesFor(["league_admin"]).has("sanctions.manage")).toBe(
+      true,
+    );
+    expect(
+      capabilitiesFor(["referee", "manager", "player"]).has("sanctions.manage"),
+    ).toBe(false);
+  });
+
   it("keeps the billing for the superadmin only", () => {
     expect(capabilitiesFor(["superadmin"]).has("billing.view")).toBe(true);
     expect(capabilitiesFor(["league_admin"]).has("billing.view")).toBe(false);

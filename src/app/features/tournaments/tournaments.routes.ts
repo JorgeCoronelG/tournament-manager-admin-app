@@ -39,6 +39,15 @@ export const tournamentsRoutes: Routes = [
       ),
   },
   {
+    path: "sanciones",
+    title: "sanctions.title",
+    canActivate: [capabilityGuard("sanctions.manage")],
+    loadComponent: () =>
+      import("../sanctions/sanctions-page/sanctions-page.component").then(
+        (m) => m.SanctionsPageComponent,
+      ),
+  },
+  {
     // The league agenda lives in the calendar now: old links land there
     path: "agenda",
     redirectTo: "calendario",

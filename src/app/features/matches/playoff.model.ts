@@ -175,6 +175,10 @@ export interface BracketMatch {
   /** Won by default: the rival did not show up or was withdrawn */
   is_walkover?: boolean;
   walkover_cause?: "no_show" | "team_withdrawn" | null;
+  /** Played, and a team of it is still in the tournament */
+  can_sanction?: boolean;
+  /** Sanctions that come from this match */
+  sanctions_count?: number;
 }
 
 export interface BracketTie {

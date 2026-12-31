@@ -37,6 +37,10 @@ export interface Match {
   walkover_cause?: "no_show" | "team_withdrawn" | null;
   walkover_loser_registration_id?: number | null;
   walkover_reason?: string | null;
+  /** Played, and a team of it is still in the tournament */
+  can_sanction?: boolean;
+  /** Sanctions that come from this match */
+  sanctions_count?: number;
 }
 
 /** A team that has no match in a matchday */

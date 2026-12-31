@@ -837,6 +837,12 @@
                           <mat-icon svgIcon="mat:scoreboard" />
                         </button>
                       }
+                      @if (match.can_sanction) {
+                        <app-sanction-button
+                          (pressed)="sanction(match)"
+                          [count]="match.sanctions_count ?? 0"
+                        />
+                      }
                     </span>
                   </div>
                 </li>

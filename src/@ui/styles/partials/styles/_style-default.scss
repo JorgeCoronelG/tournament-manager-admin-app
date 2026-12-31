@@ -6,6 +6,8 @@ body {
 
   --app-sidenav-toolbar-background: theme("colors.gray.900");
   --app-sidenav-section-divider-color: theme("colors.white / 0.12");
+  --app-sidenav-scrollbar-color: theme("colors.gray.500");
+  --app-sidenav-scrollbar-color-hover: theme("colors.gray.400");
 
   // Sidenav Item
   --app-sidenav-item-background-hover: theme("colors.gray.950 / 30%");

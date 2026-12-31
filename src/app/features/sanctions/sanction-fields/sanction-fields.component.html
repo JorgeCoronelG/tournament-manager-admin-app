@@ -1,0 +1,84 @@
+<div>
+  <p class="m-0 text-sm font-medium" id="sanction-duration">
+    {{ "sanctions.form.duration" | transloco }}
+  </p>
+  <mat-radio-group
+    (change)="setType($event.value)"
+    [value]="type()"
+    aria-labelledby="sanction-duration"
+    class="flex flex-wrap gap-x-4"
+  >
+    @for (duration of durations; track duration) {
+      <mat-radio-button [value]="duration">{{
+        "sanctions.duration." + duration | transloco
+      }}</mat-radio-button>
+    }
+  </mat-radio-group>
+</div>
+
+@if (type() === "matches") {
+  <mat-form-field>
+    <mat-label>{{ "sanctions.duration.matches" | transloco }}</mat-label>
+    <input
+      [formField]="form().matches"
+      autocomplete="off"
+      inputmode="numeric"
+      matInput
+      type="number"
+    />
+    <button
+      #matchesTip="matTooltip"
+      (click)="$event.stopPropagation(); matchesTip.show()"
+      [attr.aria-label]="matchesHint()"
+      [matTooltip]="matchesHint()"
+      class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+      matIconButton
+      matSuffix
+      matTooltipTouchGestures="off"
+      type="button"
+    >
+      <mat-icon svgIcon="mat:info" />
+    </button>
+    @if (form().matches().errors().length) {
+      <mat-error>{{ errorText(form().matches().errors()) }}</mat-error>
+    }
+  </mat-form-field>
+} @else if (type() === "months") {
+  <mat-form-field>
+    <mat-label>{{ "sanctions.duration.months" | transloco }}</mat-label>
+    <input
+      [formField]="form().months"
+      autocomplete="off"
+      inputmode="numeric"
+      matInput
+      type="number"
+    />
+    <button
+      #monthsTip="matTooltip"
+      (click)="$event.stopPropagation(); monthsTip.show()"
+      [attr.aria-label]="'sanctions.form.monthsHint' | transloco"
+      [matTooltip]="'sanctions.form.monthsHint' | transloco"
+      class="text-secondary [&_.mat-mdc-button-touch-target]:hidden"
+      matIconButton
+      matSuffix
+      matTooltipTouchGestures="off"
+      type="button"
+    >
+      <mat-icon svgIcon="mat:info" />
+    </button>
+    @if (until()) {
+      <mat-hint>{{ until() }}</mat-hint>
+    }
+    @if (form().months().errors().length) {
+      <mat-error>{{ errorText(form().months().errors()) }}</mat-error>
+    }
+  </mat-form-field>
+}
+
+<mat-form-field>
+  <mat-label>{{ "sanctions.fields.reason" | transloco }}</mat-label>
+  <textarea [formField]="form().reason" matInput rows="3"></textarea>
+  @if (form().reason().errors().length) {
+    <mat-error>{{ errorText(form().reason().errors()) }}</mat-error>
+  }
+</mat-form-field>

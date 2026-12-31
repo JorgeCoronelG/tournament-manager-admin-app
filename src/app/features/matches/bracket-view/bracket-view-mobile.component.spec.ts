@@ -10,6 +10,7 @@ import { provideApp } from "@ui/app.provider";
 import { provideTestI18n } from "../../../../testing/i18n";
 import { LeagueContextService } from "../../../core/league-context/league-context.service";
 import { SnackbarService } from "../../../core/snackbar/snackbar.service";
+import { SanctionPlayerService } from "../../sanctions/sanction-player.service";
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import { MatchesApi } from "../matches.api";
 import { BracketMatch, BracketPlayoff, BracketRound } from "../playoff.model";
@@ -68,6 +69,10 @@ describe("BracketViewComponent on phones", () => {
           useValue: { activeLeague: signal({ name: "Liga Demo" }) },
         },
         { provide: StandingsExportService, useValue: {} },
+        {
+          provide: SanctionPlayerService,
+          useValue: { open: vi.fn(() => of(undefined)) },
+        },
       ],
     });
 
@@ -186,6 +191,51 @@ describe("BracketViewComponent on phones", () => {
       expect(labels(actionsOf(setup({ data: [data] }), data, match))).toEqual([
         "program.action",
       ]);
+    });
+
+    it("offers to sanction a player of a played match, unless it is read only", () => {
+      const match = bracketMatch(1, {
+        status: "played",
+        home_goals: 2,
+        away_goals: 1,
+        can_sanction: true,
+        sanctions_count: 1,
+      });
+      const data = playoff([semi([match]), final()]);
+      const view = setup({ data: [data] });
+      const actions = actionsOf(view, data, match);
+
+      expect(labels(actions)).toEqual([
+        "result.editTooltip",
+        "sanctions.action",
+      ]);
+      expect(actions[1].hint).toBe("1 sanción");
+
+      view.componentRef.setInput("readOnly", true);
+      view.detectChanges();
+      expect(labels(actionsOf(view, data, match))).not.toContain(
+        "sanctions.action",
+      );
+    });
+
+    it("asks to reload the bracket after sanctioning", () => {
+      const match = bracketMatch(1, {
+        status: "played",
+        home_goals: 2,
+        away_goals: 1,
+        can_sanction: true,
+      });
+      const data = playoff([semi([match]), final()]);
+      const view = setup({ data: [data] }).componentInstance;
+      const changed = vi.fn();
+      view.changed.subscribe(changed);
+
+      view.sanction(data.rounds[0], match);
+
+      expect(TestBed.inject(SanctionPlayerService).open).toHaveBeenCalledWith(
+        expect.objectContaining({ tournamentId: 1, matchId: 1 }),
+      );
+      expect(changed).toHaveBeenCalledOnce();
     });
 
     it("has no menu when the bracket cannot change", () => {

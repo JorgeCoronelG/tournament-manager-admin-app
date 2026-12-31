@@ -1,0 +1,201 @@
+<h2 mat-dialog-title>{{ "sanctions.action" | transloco }}</h2>
+
+@if (player(); as player) {
+  <form (submit)="$event.preventDefault(); save()" novalidate>
+    <mat-dialog-content class="flex flex-col gap-2 !pt-0">
+      <p class="m-0 text-sm text-secondary break-words">{{ data.match }}</p>
+
+      @if (serverError(); as message) {
+        <div
+          class="flex items-center gap-3 p-3 rounded border border-red-500 bg-red-50 text-red-900 dark:border-red-400 dark:bg-red-950 dark:text-red-200"
+          role="alert"
+        >
+          <mat-icon class="shrink-0" svgIcon="mat:error" />
+          <p class="m-0 min-w-0 break-words text-sm">{{ message }}</p>
+        </div>
+      }
+
+      <div class="flex items-center gap-4 mb-2 py-2 border-b">
+        <app-logo-image
+          [alt]="player.name"
+          [src]="player.photo_url"
+          class="w-10 h-10 rounded-full shrink-0"
+        />
+        <div class="flex-1 min-w-0 break-words">
+          <div class="font-medium">{{ player.name }}</div>
+          <div class="text-secondary text-sm">
+            {{ team()?.team_name }}
+            @if (player.jersey_number !== null) {
+              ·
+              {{
+                "sanctions.jersey" | transloco: { number: player.jersey_number }
+              }}
+            }
+          </div>
+          @if (player.suspension) {
+            <div class="text-xs text-red-600 dark:text-red-400">
+              {{ "sanctions.player.waits" | transloco }}
+            </div>
+          }
+        </div>
+        <button #changeButton (click)="change()" mat-button type="button">
+          {{ "sanctions.player.change" | transloco }}
+        </button>
+      </div>
+
+      <app-sanction-fields [form]="sanctionForm" [startsOn]="startsOn()" />
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+      <button mat-button mat-dialog-close type="button">
+        {{ "common.cancel" | transloco }}
+      </button>
+      <button
+        [disabled]="sanctionForm().submitting()"
+        color="primary"
+        mat-flat-button
+        type="submit"
+      >
+        {{ "sanctions.player.confirm" | transloco }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+} @else {
+  <mat-dialog-content class="flex flex-col !pt-0">
+    <p class="m-0 text-sm text-secondary break-words">{{ data.match }}</p>
+    <mat-progress-bar
+      [class.invisible]="!resource.isLoading()"
+      class="shrink-0"
+      mode="indeterminate"
+    />
+
+    @if (resource.error()) {
+      <div class="py-10 text-center" role="alert">
+        <p class="text-secondary mb-4">
+          {{ "sanctions.player.error" | transloco }}
+        </p>
+        <button (click)="resource.reload()" mat-stroked-button type="button">
+          {{ "common.retry" | transloco }}
+        </button>
+      </div>
+    } @else if (team()) {
+      <div class="flex items-center mb-4 border-b">
+        <nav
+          [tabPanel]="panel"
+          class="min-w-0"
+          mat-stretch-tabs="false"
+          mat-tab-nav-bar
+        >
+          @for (item of teams(); track item.registration_id; let i = $index) {
+            <button
+              (click)="pickTeam(i)"
+              [active]="item === team()"
+              mat-tab-link
+              type="button"
+            >
+              {{ item.team_name }}
+            </button>
+          }
+        </nav>
+        @if (teamOut(); as out) {
+          @let hint =
+            "sanctions.player.teamOut" | transloco: { team: out.team_name };
+          <button
+            #teamOutTip="matTooltip"
+            (click)="$event.stopPropagation(); teamOutTip.show()"
+            [attr.aria-label]="hint"
+            [matTooltip]="hint"
+            class="shrink-0 text-secondary"
+            mat-icon-button
+            matTooltipTouchGestures="off"
+            type="button"
+          >
+            <mat-icon svgIcon="mat:info" />
+          </button>
+        }
+      </div>
+
+      <mat-tab-nav-panel #panel class="flex flex-col">
+        <mat-form-field class="w-full">
+          <mat-label>{{ "sanctions.player.search" | transloco }}</mat-label>
+          <mat-icon matPrefix svgIcon="mat:search" />
+          <input
+            #searchField
+            (input)="search.set(searchField.value)"
+            [value]="search()"
+            autocomplete="off"
+            matInput
+            type="search"
+          />
+        </mat-form-field>
+
+        <!-- Fixed height: the dialog does not jump while searching -->
+        <ul class="m-0 p-0 list-none h-76 max-h-[38dvh] overflow-y-auto">
+          @for (item of players(); track item.id) {
+            @let blocked = item.suspension === "tournament";
+            <li class="border-b last:border-b-0">
+              <button
+                (click)="pick(item)"
+                [class.cursor-pointer]="!blocked"
+                [class.hover:bg-hover]="!blocked"
+                [disabled]="blocked"
+                class="flex w-full items-center gap-4 p-2 text-left"
+                type="button"
+              >
+                <app-logo-image
+                  [alt]="item.name"
+                  [src]="item.photo_url"
+                  class="w-10 h-10 rounded-full shrink-0"
+                />
+                <!-- The chip goes below the name when both do not fit -->
+                <span
+                  class="flex flex-1 min-w-0 flex-wrap items-center gap-x-4 gap-y-1"
+                >
+                  <span class="flex-1 basis-40 min-w-0 break-words">
+                    <span
+                      [class.text-secondary]="blocked"
+                      class="block text-sm font-medium"
+                      >{{ item.name }}</span
+                    >
+                    @if (item.jersey_number !== null) {
+                      <span class="block text-sm text-secondary">{{
+                        "sanctions.jersey"
+                          | transloco: { number: item.jersey_number }
+                      }}</span>
+                    }
+                  </span>
+                  @if (item.suspension; as suspension) {
+                    <span
+                      [class]="
+                        blocked
+                          ? 'bg-gray-500/10 text-gray-600 dark:text-gray-400'
+                          : 'bg-red-600/10 text-red-800 dark:text-red-400'
+                      "
+                      class="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
+                      >{{
+                        "sanctions.player.suspension." + suspension | transloco
+                      }}</span
+                    >
+                  }
+                </span>
+              </button>
+            </li>
+          } @empty {
+            <li class="py-6 text-center text-sm text-secondary">
+              {{
+                (search() ? "table.emptyFiltered" : "sanctions.player.empty")
+                  | transloco
+              }}
+            </li>
+          }
+        </ul>
+      </mat-tab-nav-panel>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close type="button">
+      {{ "common.cancel" | transloco }}
+    </button>
+  </mat-dialog-actions>
+}

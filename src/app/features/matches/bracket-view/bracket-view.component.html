@@ -626,6 +626,13 @@
                         </button>
                       </span>
                     }
+                    @if (canSanction(match)) {
+                      <app-sanction-button
+                        (pressed)="sanction(round, match)"
+                        [compact]="true"
+                        [count]="match.sanctions_count ?? 0"
+                      />
+                    }
                   </span>
                 </div>
               </div>
@@ -713,20 +720,33 @@
                       }
                     </span>
                   </div>
-                  @if (editable() && match.status === "played") {
+                  @if (
+                    match.status === "played" &&
+                    (editable() || canSanction(match))
+                  ) {
                     <div class="flex justify-end">
-                      <button
-                        (click)="editResult(tie, match)"
-                        [attr.aria-label]="
-                          'matches.result.editTooltip' | transloco
-                        "
-                        [matTooltip]="'matches.result.editTooltip' | transloco"
-                        class="app-action-primary"
-                        mat-icon-button
-                        type="button"
-                      >
-                        <mat-icon svgIcon="mat:scoreboard" />
-                      </button>
+                      @if (editable()) {
+                        <button
+                          (click)="editResult(tie, match)"
+                          [attr.aria-label]="
+                            'matches.result.editTooltip' | transloco
+                          "
+                          [matTooltip]="
+                            'matches.result.editTooltip' | transloco
+                          "
+                          class="app-action-primary"
+                          mat-icon-button
+                          type="button"
+                        >
+                          <mat-icon svgIcon="mat:scoreboard" />
+                        </button>
+                      }
+                      @if (canSanction(match)) {
+                        <app-sanction-button
+                          (pressed)="sanction(round, match)"
+                          [count]="match.sanctions_count ?? 0"
+                        />
+                      }
                     </div>
                   } @else if (editable()) {
                     <div class="flex gap-2">

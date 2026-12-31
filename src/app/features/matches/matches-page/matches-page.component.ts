@@ -34,6 +34,9 @@ import { SnackbarService } from "../../../core/snackbar/snackbar.service";
 import { ConfirmDialogService } from "../../../shared/confirm-dialog/confirm-dialog.service";
 import { LeagueRequiredComponent } from "../../../shared/league-required/league-required.component";
 import { LogoImageComponent } from "../../../shared/logo-image/logo-image.component";
+import { SanctionButtonComponent } from "../../sanctions/sanction-button/sanction-button.component";
+import { sanctionLabel } from "../../sanctions/sanction-label";
+import { SanctionPlayerService } from "../../sanctions/sanction-player.service";
 import { TournamentsApi } from "../../tournaments/tournaments.api";
 import {
   GenerateMatchesDialogComponent,
@@ -137,6 +140,7 @@ const OPEN_ALL_UP_TO = 4;
     MatTooltipModule,
     NgTemplateOutlet,
     RowActionsComponent,
+    SanctionButtonComponent,
     TranslocoPipe,
   ],
 })
@@ -151,6 +155,7 @@ export class MatchesPageComponent {
   private readonly dialog = inject(MatDialog);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly sanctionPlayer = inject(SanctionPlayerService);
   private readonly snackbar = inject(SnackbarService);
   private readonly transloco = inject(TranslocoService);
   private readonly exporter = inject(StandingsExportService);
@@ -616,8 +621,20 @@ export class MatchesPageComponent {
 
   /** The "⋮" menu of a match on phones: the same as the desktop icons */
   matchActions(match: Match): RowAction[] {
+    // It stays after the regular phase, when the rest is gone
+    const sanction: RowAction[] = match.can_sanction
+      ? [
+          {
+            icon: "mat:gavel",
+            labelKey: "sanctions.action",
+            run: () => this.sanction(match),
+            hint: sanctionLabel(this.transloco, match.sanctions_count),
+          },
+        ]
+      : [];
+
     if (!this.editable()) {
-      return [];
+      return sanction;
     }
 
     const scheduled = match.status === "scheduled";
@@ -651,6 +668,7 @@ export class MatchesPageComponent {
           ? this.transloco.translate("matches.result.withdrawnTooltip")
           : undefined,
       },
+      ...sanction,
     ];
   }
 
@@ -1077,6 +1095,28 @@ export class MatchesPageComponent {
           this.snackbar.notifySuccess("matches.result.saved");
         }
       });
+  }
+
+  /** Sanctions a player of a played match */
+  sanction(match: Match): void {
+    const tournament = this.tournament();
+
+    if (!tournament || !match.can_sanction) {
+      return;
+    }
+
+    const score = `${match.home?.team_name ?? "—"} ${match.home_score} - ${match.away_score} ${match.away?.team_name ?? "—"}`;
+    const round = this.transloco.translate("matches.matchday", {
+      number: match.matchday,
+    });
+
+    this.sanctionPlayer
+      .open({
+        tournamentId: tournament.id,
+        matchId: match.id,
+        match: `${score} · ${round}`,
+      })
+      .subscribe(() => this.reloadAll());
   }
 
   /** The only withdrawn side of the match, to preselect it as the loser */
